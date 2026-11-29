@@ -8,7 +8,12 @@ if not os.path.exists(XML):
 cas = cv2.CascadeClassifier(XML)
 os.makedirs("img/bust", exist_ok=True)
 found = 0; miss = []
-SKIP = {"268", "281", "352", "70", "111"}  # うまく切り出せない絵は全身絵をそのまま使う
+SKIP = set()
+# 自動では顔が入らない絵は、顔の中心(横・縦の割合)を手で決めて切り出す(2026-11-29 全員を目で確認)
+FACE = {"23": (.45, .08), "70": (.42, .11), "81": (.385, .065), "89": (.385, .06), "111": (.46, .10),
+        "229": (.49, .065), "230": (.40, .08), "232": (.45, .12), "268": (.52, .11), "275": (.46, .21),
+        "277": (.46, .07), "281": (.40, .18), "286": (.42, .10), "337": (.40, .08), "347": (.42, .15),
+        "351": (.54, .10), "352": (.50, .10), "355": (.37, .09), "364": (.50, .07)}
 for p in sorted(glob.glob("img/main/*.webp")):
     n = os.path.basename(p).split(".")[0]
     out = f"img/bust/{n}.webp"
@@ -16,8 +21,14 @@ for p in sorted(glob.glob("img/main/*.webp")):
         if os.path.exists(out): os.remove(out)
         continue
     src_m = os.path.getmtime(p)
-    if os.path.exists(out) and os.path.getmtime(out) >= src_m: continue
+    if n not in FACE and os.path.exists(out) and os.path.getmtime(out) >= src_m: continue
     im = Image.open(p).convert("RGB"); W, H = im.size
+    if n in FACE:
+        fx, fy = FACE[n]; cw = W * 0.32; ch = cw * 1.2
+        left = max(0, min(W - cw, W * fx - cw / 2)); top = max(0, min(H - ch, H * fy - ch * 0.38))
+        crop = im.crop((int(left), int(top), int(left + cw), int(top + ch)))
+        crop.resize((480, int(480 * crop.height / crop.width)), Image.LANCZOS).save(out, "WEBP", quality=84, method=6)
+        continue
     g = cv2.cvtColor(cv2.imread(p) if cv2.imread(p) is not None else cv2.cvtColor(__import__("numpy").array(im), cv2.COLOR_RGB2BGR), cv2.COLOR_BGR2GRAY)
     g = cv2.equalizeHist(g)
     faces = []
