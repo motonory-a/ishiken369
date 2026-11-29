@@ -2206,6 +2206,11 @@
 "path": "01"
 },
 {
+"name": "4コマ_242_おおそうじ.png",
+"id": "1HNutmNkqrZuSfHlm7r6ai1rLgujIjt9B",
+"path": "01"
+},
+{
 "name": "ishiken369_en_アイコン_005ルチカ_1080.png",
 "id": "1ahLotGZknlfYx0-IzElBuB-dby7bPeqk",
 "path": "01"
@@ -9380,6 +9385,21 @@
 "path": "03"
 },
 {
+"name": "211_エレナ_場面1.png",
+"id": "1epOTwCWIEKo5cnsPWzAAwDH0--u4nYwM",
+"path": "03"
+},
+{
+"name": "211_エレナ_場面2.png",
+"id": "1_H5cV_IsTrV7Qk_w4nCS5DpybndBydj7",
+"path": "03"
+},
+{
+"name": "211_エレナ_場面3.png",
+"id": "10AOVSxV9cJAOPbtdBobwtPnGayb9kzug",
+"path": "03"
+},
+{
 "name": "211_エレナ_表情.png",
 "id": "1OZ7s5yvgvDWt9qRnsJV6CN3YFjvZZ3F2",
 "path": "03"
@@ -9942,6 +9962,11 @@
 {
 "name": "236_ヒイロ_場面2.png",
 "id": "1Psfqp7yyzKJvW9Bw7VtUxmCZgM9hUm--",
+"path": "03"
+},
+{
+"name": "236_ヒイロ_場面2b.png",
+"id": "1TCckfToeewAkhrImTaDMYqro2A27Tq1_",
 "path": "03"
 },
 {
