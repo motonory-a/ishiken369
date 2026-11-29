@@ -2171,6 +2171,11 @@
 "path": "01"
 },
 {
+"name": "4コマ_235_しろくろ.png",
+"id": "1mbrFRugAuFkuTse0G16yGr_ExmiyDMBc",
+"path": "01"
+},
+{
 "name": "ishiken369_en_アイコン_005ルチカ_1080.png",
 "id": "1ahLotGZknlfYx0-IzElBuB-dby7bPeqk",
 "path": "01"
@@ -9105,6 +9110,21 @@
 "path": "03"
 },
 {
+"name": "203_ヒメカ_場面1.png",
+"id": "1JUjBqPI4lxCUYWTEIFqbzQhrCrnnJ6L7",
+"path": "03"
+},
+{
+"name": "203_ヒメカ_場面2.png",
+"id": "1ZLmvs3rQmQ504gPHD2OtBtUUClUWhmtY",
+"path": "03"
+},
+{
+"name": "203_ヒメカ_場面3.png",
+"id": "1xDI4KlJkFfSuLD53ufAsLDezS-KU1AX1",
+"path": "03"
+},
+{
 "name": "203_ヒメカ_表情.png",
 "id": "1vvuDmpYj7zdNgxZ-f_pdouwcgfSHPW59",
 "path": "03"
@@ -9570,6 +9590,21 @@
 "path": "03"
 },
 {
+"name": "224_ホシネ_場面1.png",
+"id": "108W4MVxhpC0Ion_WvFixu9vsE521bL39",
+"path": "03"
+},
+{
+"name": "224_ホシネ_場面2.png",
+"id": "1Iqcq1PmSMHeSoZBrN0KAR4gmArBxYfua",
+"path": "03"
+},
+{
+"name": "224_ホシネ_場面3.png",
+"id": "183TxyBOZtMpD6TPLB-QEVK1EKQjgdsRJ",
+"path": "03"
+},
+{
 "name": "224_ホシネ_表情.png",
 "id": "1kwPg0S2JYUzYvMm5225lyJRMVpkx3yuk",
 "path": "03"
@@ -9597,6 +9632,21 @@
 {
 "name": "226_テンマ_三面図.png",
 "id": "1bF8cVsCs_mLq57BzL0c0V8x7F5Ig9PYj",
+"path": "03"
+},
+{
+"name": "226_テンマ_場面1.png",
+"id": "11MNpKw3DJENA6mgPHHDrN5NhHAnoZSR2",
+"path": "03"
+},
+{
+"name": "226_テンマ_場面2.png",
+"id": "1FmES1gLfx2jR8q4N1ZK8XdKNBUyUi_4g",
+"path": "03"
+},
+{
+"name": "226_テンマ_場面3.png",
+"id": "1hFVewHc4M-TNdRouO6xt5DAe1dP-maaP",
 "path": "03"
 },
 {
