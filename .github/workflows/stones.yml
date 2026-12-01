@@ -1,0 +1,31 @@
+# 担当の石の写真をウィキペディアから集める(手動で動かす)
+name: 石の写真を集める
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: images
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pillow
+      - run: python tools/stone_photos.py
+      - name: 変わったものを保存
+        run: |
+          git config user.name "ishiken-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data img
+          git diff --cached --quiet && exit 0
+          git commit -m "石の写真を取り込み"
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase origin main || exit 1
+          done
+          exit 1
