@@ -41,6 +41,8 @@ def info(fname):
                 "by": strip(m.get("Artist", {}).get("value"))[:80], "lic": lic}
     return None
 
+BAD = {10,112,143,184,201,202,228,279,333,362}  # 石でない写真が出た番号(手で確認済み)
+
 def main():
     js = open("data/chars.js", encoding="utf8").read()
     chars = json.loads(js[js.index("["): js.rindex("]") + 1])
@@ -51,6 +53,7 @@ def main():
         out = {int(k): v for k, v in json.loads(t[t.index("{"): t.rindex("}") + 1]).items()}
     for c in chars:
         n, stone = c["n"], c["stone"]
+        if n in BAD: miss.append({"n": n, "stone": stone, "why": "wrong_photo"}); continue
         if n in out and os.path.exists(f"img/stone/{n}.webp"): continue
         fname, title = page_image(stone)
         if not fname or fname.lower().endswith((".svg", ".gif")) or re.search(r"map|地図|structure|構造|logo", fname, re.I):

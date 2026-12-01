@@ -259,11 +259,14 @@ function vGirl(n){
   ${c.hook && c.n>200? `<h2 class="sec-t">好きになるきっかけ</h2><div class="card pad">${esc(clean(c.hook))}</div>`:""}
   <h2 class="sec-t">担当の石</h2>
   <div class="card pad"><div class="stone-box">
-    <a class="stone-img" href="#/stone/${encodeURIComponent(c.stone)}" style="--sc:${colorOf(c)};background:linear-gradient(160deg,#fff,${colorOf(c)}44)" aria-label="${esc(c.stone)}のページへ"></a>
+    ${(()=>{ const ph = (window.STONEPH||{})[c.n]; return ph
+      ? `<a class="stone-img has-ph" href="${esc(ph.src)}" data-scenezoom="1" aria-label="${esc(c.stone)}の写真を大きく見る"><img src="${esc(ph.src)}" alt="${esc(c.stone)}の写真" loading="lazy"></a>`
+      : `<a class="stone-img" href="#/stone/${encodeURIComponent(c.stone)}" style="--sc:${colorOf(c)};background:linear-gradient(160deg,#fff,${colorOf(c)}44)" aria-label="${esc(c.stone)}のページへ"></a>`; })()}
     <div><h3>${esc(c.stone)}</h3>
       <p class="muted">色：${esc(c.color||"—")}　仲間：${esc(c.group)}</p>
       ${w.length? `<p><b>言い伝え</b>　${esc(WISH[w[0]].t)}</p>`:""}
     </div></div>
+    ${(()=>{ const ph = (window.STONEPH||{})[c.n]; return ph? `<p class="ph-credit">写真：${esc(ph.by)}（<a href="${esc(ph.url)}" target="_blank" rel="noopener">${esc(ph.lic)}</a>・ウィキメディア・コモンズ）。写真は同じ種類の石の一例です</p>`:""; })()}
     ${isArtificial(c)? `<div class="note-art">この子の担当は、人の手でつくられた素材です（天然石ではありません）。</div>`:""}
   </div>
   ${(()=>{ const m = MG.filter(e=>e.c.includes(c.n)); return m.length? `<h2 class="sec-t">${esc(c.name)}が出てくる4コマ</h2><div class="mg-grid">${[...m].reverse().map(mgCard).join("")}</div>`:""; })()}

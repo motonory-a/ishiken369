@@ -64,14 +64,6 @@ window.STONEPH = {
 "wiki": "アメトリン",
 "file": "Ametrine_cut.jpg"
 },
-"10": {
-"src": "img/stone/10.webp",
-"by": "不明",
-"lic": "CC0",
-"url": "https://commons.wikimedia.org/wiki/Special:Redirect/page/58743499",
-"wiki": "モリオン",
-"file": "Morion_for_the_Bodyguard_of_the_Prince-Elector_of_Saxony_MET_14.25.649_006AA2015.jpg"
-},
 "14": {
 "src": "img/stone/14.webp",
 "by": "Didier Descouens",
@@ -296,14 +288,6 @@ window.STONEPH = {
 "wiki": "リシア電気石",
 "file": "Elbaite_with_albite_-_São_José_da_Safira,_Minas_Gerais,_Brazil.jpg"
 },
-"112": {
-"src": "img/stone/112.webp",
-"by": "だみやんれーん",
-"lic": "CC0",
-"url": "https://commons.wikimedia.org/wiki/Special:Redirect/page/151723279",
-"wiki": "パライバトルマリン",
-"file": "パライバトルマリン（競走馬）-20240601.jpg"
-},
 "115": {
 "src": "img/stone/115.webp",
 "by": "Adrian Pingstone",
@@ -495,14 +479,6 @@ window.STONEPH = {
 "url": "https://commons.wikimedia.org/wiki/Special:Redirect/page/3090028",
 "wiki": "ブラック・オパール",
 "file": "Opal-black1.jpg"
-},
-"143": {
-"src": "img/stone/143.webp",
-"by": "Herranderssvensson",
-"lic": "CC BY-SA 3.0",
-"url": "https://commons.wikimedia.org/wiki/Special:Redirect/page/39443159",
-"wiki": "ロータス・セブン",
-"file": "1962_Lotus_Super_Seven_fr.jpg"
 },
 "144": {
 "src": "img/stone/144.webp",
@@ -696,14 +672,6 @@ window.STONEPH = {
 "wiki": "タイガーズアイ",
 "file": "Tigers-Eye.jpg"
 },
-"184": {
-"src": "img/stone/184.webp",
-"by": "Chenspec",
-"lic": "CC BY-SA 4.0",
-"url": "https://commons.wikimedia.org/wiki/Special:Redirect/page/51969700",
-"wiki": "ジェット",
-"file": "כיכר_דיזנגוף_-_אתרי_מורשת_בתל_אביב_2016_(14).jpg"
-},
 "186": {
 "src": "img/stone/186.webp",
 "by": "MASAYUKI KATO",
@@ -743,30 +711,6 @@ window.STONEPH = {
 "url": "https://commons.wikimedia.org/wiki/Special:Redirect/page/52057330",
 "wiki": "オパライト",
 "file": "10-20MM_Tumble_Polished_Opalite.jpg"
-},
-"201": {
-"src": "img/stone/201.webp",
-"by": "さかおり",
-"lic": "CC BY-SA 4.0",
-"url": "https://commons.wikimedia.org/wiki/Special:Redirect/page/75401435",
-"wiki": "薭田野の菫青石仮晶",
-"file": "Cerasite_owned_by_Sakura_Tenmangu_Shrine_D.jpg"
-},
-"202": {
-"src": "img/stone/202.webp",
-"by": "日:Jnn",
-"lic": "CC BY 2.1 jp",
-"url": "https://commons.wikimedia.org/wiki/Special:Redirect/page/827143",
-"wiki": "菊花石",
-"file": "Gifu-kegonji5728.JPG"
-},
-"228": {
-"src": "img/stone/228.webp",
-"by": "Brocken Inaglory (edited by Noodle snacks)",
-"lic": "CC BY-SA 3.0",
-"url": "https://commons.wikimedia.org/wiki/Special:Redirect/page/8099929",
-"wiki": "コンクリーション",
-"file": "Bowling_Balls_Beach_2_edit.jpg"
 },
 "233": {
 "src": "img/stone/233.webp",
@@ -855,14 +799,6 @@ window.STONEPH = {
 "url": "https://commons.wikimedia.org/wiki/Special:Redirect/page/9988947",
 "wiki": "アンブリゴナイト",
 "file": "Amblygonite-mun05-36b.jpg"
-},
-"279": {
-"src": "img/stone/279.webp",
-"by": "Ogiyoshisan",
-"lic": "CC BY-SA 4.0",
-"url": "https://commons.wikimedia.org/wiki/Special:Redirect/page/48967944",
-"wiki": "シンハライト",
-"file": "Sinhalite_IMG_9802r_20160410.jpg"
 },
 "281": {
 "src": "img/stone/281.webp",
@@ -976,14 +912,6 @@ window.STONEPH = {
 "wiki": "ストロマトライト",
 "file": "Stromatolites.jpg"
 },
-"333": {
-"src": "img/stone/333.webp",
-"by": "不明",
-"lic": "CC BY-SA 3.0",
-"url": "https://commons.wikimedia.org/wiki/Special:Redirect/page/954454",
-"wiki": "真珠層",
-"file": "Powder_flask_img_2091.jpg"
-},
 "337": {
 "src": "img/stone/337.webp",
 "by": "Dlloyd at English Wikipedia",
@@ -1015,14 +943,6 @@ window.STONEPH = {
 "url": "https://commons.wikimedia.org/wiki/Special:Redirect/page/577768",
 "wiki": "自然銀",
 "file": "Native_silver.jpg"
-},
-"362": {
-"src": "img/stone/362.webp",
-"by": "Materialscientist",
-"lic": "CC BY-SA 3.0",
-"url": "https://commons.wikimedia.org/wiki/Special:Redirect/page/11437996",
-"wiki": "ジルコニア",
-"file": "ZrO2powder.jpg"
 },
 "365": {
 "src": "img/stone/365.webp",

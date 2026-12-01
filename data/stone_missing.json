@@ -5,6 +5,11 @@
   "why": "no_image"
  },
  {
+  "n": 10,
+  "stone": "モリオン",
+  "why": "wrong_photo"
+ },
+ {
   "n": 11,
   "stone": "ミルキークォーツ",
   "why": "no_image"
@@ -370,6 +375,11 @@
   "why": "no_image"
  },
  {
+  "n": 112,
+  "stone": "パライバトルマリン",
+  "why": "wrong_photo"
+ },
+ {
   "n": 113,
   "stone": "ウォーターメロントルマリン",
   "why": "no_image"
@@ -398,6 +408,11 @@
   "n": 142,
   "stone": "ファイアーオパール",
   "why": "no_image"
+ },
+ {
+  "n": 143,
+  "stone": "ロータス・セブン",
+  "why": "wrong_photo"
  },
  {
   "n": 147,
@@ -480,6 +495,11 @@
   "why": "no_image"
  },
  {
+  "n": 184,
+  "stone": "ジェット",
+  "why": "wrong_photo"
+ },
+ {
   "n": 185,
   "stone": "パール",
   "why": "no_image"
@@ -533,6 +553,16 @@
   "n": 200,
   "stone": "合成オパール",
   "why": "no_image"
+ },
+ {
+  "n": 201,
+  "stone": "薭田野の菫青石仮晶",
+  "why": "wrong_photo"
+ },
+ {
+  "n": 202,
+  "stone": "菊花石",
+  "why": "wrong_photo"
  },
  {
   "n": 203,
@@ -658,6 +688,11 @@
   "n": 227,
   "stone": "ゼブラストーン",
   "why": "no_image"
+ },
+ {
+  "n": 228,
+  "stone": "コンクリーション",
+  "why": "wrong_photo"
  },
  {
   "n": 229,
@@ -855,6 +890,11 @@
   "why": "no_image"
  },
  {
+  "n": 279,
+  "stone": "シンハライト",
+  "why": "wrong_photo"
+ },
+ {
   "n": 280,
   "stone": "クリノヒューマイト",
   "why": "no_image"
@@ -1050,6 +1090,11 @@
   "why": "no_image"
  },
  {
+  "n": 333,
+  "stone": "真珠層",
+  "why": "wrong_photo"
+ },
+ {
   "n": 334,
   "stone": "ガーネットインクォーツ",
   "why": "no_image"
@@ -1168,6 +1213,11 @@
   "n": 361,
   "stone": "ラボグロウンダイヤモンド",
   "why": "no_image"
+ },
+ {
+  "n": 362,
+  "stone": "ジルコニア",
+  "why": "wrong_photo"
  },
  {
   "n": 363,
