@@ -486,3 +486,6 @@ body.lb-open .mosaic{animation-play-state:paused}
 .stone-img.has-ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ph-credit{font-size:11px;color:#8a83a3;margin:8px 0 0;line-height:1.5;word-break:break-all}
 .ph-credit a{color:inherit}
+
+.top-logo{margin:10px auto 2px;max-width:560px;padding:0 10px;line-height:0}
+.top-logo img{width:100%;height:auto;display:block}

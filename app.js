@@ -162,6 +162,7 @@ function vHome(){
              : `<a class="empty" href="#/girls"><span class="rank">${i+1}位</span><div class="pic"><div class="ph"><b>＋</b></div></div>さがす</a>`;
   }
   return `
+  <h1 class="top-logo"><img src="img/logo.webp" alt="いしけん！〜天然石研究部〜" width="1200" height="400"></h1>
   <section class="hero369" aria-label="369人の部員">
     <div class="sparkles" aria-hidden="true">${"<i></i>".repeat(14)}</div>
     ${marqRows()}
