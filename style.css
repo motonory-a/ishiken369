@@ -489,3 +489,5 @@ body.lb-open .mosaic{animation-play-state:paused}
 
 .top-logo{margin:10px auto 2px;max-width:560px;padding:0 10px;line-height:0}
 .top-logo img{width:100%;height:auto;display:block}
+.logo-img{height:46px;width:auto;display:block}
+@media (min-width:700px){.logo-img{height:56px}}
