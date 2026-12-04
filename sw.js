@@ -1,5 +1,5 @@
 /* いしけん！ ホーム画面アプリ用。ページや文字は新しいものを優先し、画像は一度見たものを保存してすばやく出す */
-const VER = "ishiken-v2";
+const VER = "ishiken-v3";
 const SHELL = ["./", "index.html", "style.css", "app.js", "data/chars.js", "data/manga.js", "data/mosaic.js", "data/images.js", "img/icon/icon-192.png", "img/logo.webp"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VER).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

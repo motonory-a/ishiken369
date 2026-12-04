@@ -491,3 +491,6 @@ body.lb-open .mosaic{animation-play-state:paused}
 .top-logo img{width:100%;height:auto;display:block}
 .logo-img{height:46px;width:auto;display:block}
 @media (min-width:700px){.logo-img{height:56px}}
+.logo-img{transition:opacity .35s ease,transform .35s ease}
+body.at-home:not(.logo-out) .logo-img{opacity:0;transform:translateY(-8px);pointer-events:none}
+.top-logo img{filter:drop-shadow(0 6px 14px rgba(120,96,190,.18))}

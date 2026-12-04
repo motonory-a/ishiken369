@@ -575,6 +575,7 @@ function route(){
     default: html = vNotFound();
   }
   app.innerHTML = html;
+  document.body.classList.toggle("at-home", !p); topLogoCheck();
   if(!p){ const el=document.querySelector('[data-count]'); if(el){ const to=+el.dataset.count, t0=performance.now(); const step=t=>{ const k=Math.min(1,(t-t0)/1400); el.textContent=Math.round(to*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(step); }; requestAnimationFrame(step); } }
   if(p==="girls") renderList();
   if(p==="stones") renderStones();
@@ -804,3 +805,11 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeMenu(); });
 window.addEventListener("hashchange", route);
 route();
 })();
+
+// トップでは大きなロゴを見せ、上部の小さなロゴは大きなロゴが画面から出たときだけ出す(ロゴが二重に見えないように)
+function topLogoCheck(){
+  const big = document.querySelector(".top-logo");
+  const out = !big || big.getBoundingClientRect().bottom < 70;
+  document.body.classList.toggle("logo-out", out);
+}
+window.addEventListener("scroll", topLogoCheck, {passive:true});
