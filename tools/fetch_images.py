@@ -3,7 +3,7 @@ GitHub Actions の中で動かす(ドライブのフォルダは「リンクを�
 import re, json, os, io, sys, time, html, urllib.request
 from PIL import Image
 
-FOLDERS = {"01": "1CrRVjNlhDhyunw0fhIkwbxfrqkQ5Rrq7", "02": "1aib9t0UEj1KjsfD7wr6h2U1KfqDbIq27", "03": "16Jsd8DxAKasdRNx6tmwI1pAiO7pClykW"}
+FOLDERS = {"01": "1CrRVjNlhDhyunw0fhIkwbxfrqkQ5Rrq7", "02": "1aib9t0UEj1KjsfD7wr6h2U1KfqDbIq27", "03": "16Jsd8DxAKasdRNx6tmwI1pAiO7pClykW", "04": "1IiFvuBJsO0qmA1K_5qbYuXqMeiotHKaZ"}
 UA = {"User-Agent": "Mozilla/5.0"}
 
 def get(url, tries=3):
@@ -73,6 +73,12 @@ def main():
         out = f"img/sheet/{n}_{safe}.webp"
         if save(it["id"], out, 1100):
             images.setdefault(n, {}).setdefault("sheets", []).append(out)
+    # 顔アップ(04 顔アップ): 「001_スイ_face.jpg」→ 女の子ページの一番上に出す(2026-12-07 アッキー決定)
+    os.makedirs("img/face", exist_ok=True)
+    for it in man.get("04", []):
+        m = re.match(r"(\d{3})_", it["name"])
+        if m and save(it["id"], f"img/face/{int(m.group(1))}.webp", 480):
+            images.setdefault(int(m.group(1)), {})["face"] = f"img/face/{int(m.group(1))}.webp"
     for n, v in images.items():
         if "sheets" in v: v["sheets"].sort()
         if "scenes" in v: v["scenes"].sort()

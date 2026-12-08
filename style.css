@@ -494,3 +494,7 @@ body.lb-open .mosaic{animation-play-state:paused}
 .logo-img{transition:opacity .35s ease,transform .35s ease}
 body.at-home:not(.logo-out) .logo-img{opacity:0;transform:translateY(-8px);pointer-events:none}
 .top-logo img{filter:drop-shadow(0 6px 14px rgba(120,96,190,.18))}
+
+/* 女の子ページの一番上の顔アップ(2026-12-07 アッキー決定) */
+.face-top{background:#fff;display:flex;justify-content:center}
+.face-top img{display:block;width:100%;max-width:480px;aspect-ratio:1/1;object-fit:cover;object-position:50% 30%}

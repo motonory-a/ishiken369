@@ -242,6 +242,7 @@ function vGirl(n){
   return `
   <a class="back" href="#/girls">‹ 一覧へ</a>
   <section class="card hero2">
+    ${v&&v.face? `<div class="face-top"><img src="${esc(v.face)}" alt="${esc(c.name)}の顔アップ" decoding="async" fetchpriority="high"></div>`:""}
     <div class="hero2-pics">
       <div class="hp-bust">${pic(c)}</div>
       ${IMG[c.n]&&IMG[c.n].bust? `<a class="hp-full" href="${esc(mainSrc(c))}" data-scenezoom="1" aria-label="${esc(c.name)}の全身を大きく見る">${pic(c,"",true)}</a>`:""}
