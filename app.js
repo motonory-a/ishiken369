@@ -128,7 +128,13 @@ function addOhayo(){
 let installEvt = null;
 function isStandalone(){ try{ return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; }catch(e){ return false; } }
 function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1); }
+function isAndroid(){ return /android/i.test(navigator.userAgent); }
+const PLAY_URL = "https://play.google.com/store/apps/details?id=jp.co.ryuride.ishikentalk";
 function installCard(){
+  if(isAndroid()){
+    return `<section class="card pad install-card"><h2 class="sec-t" style="margin-top:0">いしけん！トークで推しと話そう</h2>
+    <p class="muted" style="margin:0 0 8px">推しの子とチャットでおしゃべりできるアプリができました。あなたの名前で呼んでくれて、キャラの声も聞けます。無料ではじめられます。</p><a class="btn pri" href="${PLAY_URL}" target="_blank" rel="noopener" data-playlink="1">Google Playで見る</a></section>`;
+  }
   if(isStandalone()) return "";
   const btn = installEvt ? `<button class="btn pri" id="installBtn">ホーム画面に追加する</button>` : "";
   const how = isIOS()
@@ -139,6 +145,7 @@ function installCard(){
 }
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if(typeof rerender==="function" && (location.hash===""||location.hash==="#/")) rerender(); });
 window.addEventListener("appinstalled", () => { installEvt = null; try{ gtag("event","app_installed"); }catch(e){} toast("ホーム画面に追加しました"); });
+document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-playlink]")){ try{ gtag("event","play_store_click"); }catch(err){} } });
 if("serviceWorker" in navigator){ window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(()=>{}); }); }
 try{ if(isStandalone()) gtag("event","open_from_homescreen"); }catch(e){}
 
