@@ -1,6 +1,6 @@
 /* 画面の流れ・指の操作・記録 */
 {
-const $ = id => document.getElementById(id), { Game, GOAL, LAYERS, SPECIAL, SKILLS, BONUS, OTOMO, UPGRADES, UP_MAX, upCost, layerAt, skillOf } = Core;
+const $ = id => document.getElementById(id), { Game, GOAL, LAYERS, GIMMICK, SPECIAL, SKILLS, BONUS, OTOMO, UPGRADES, UP_MAX, upCost, layerAt, skillOf } = Core;
 const G = window.CHARS.map(([n, name, stone, color, pers, grade]) => ({ n, name, stone, color, pers, grade })), by = n => G[n - 1];
 const KEY = 'ishiken-chika-1';
 const S = Object.assign({ found: { 1: 1 }, coins: 0, up: { lamp: 0, drill: 0, sense: 0, spark: 0 }, mate: 1, best: 0, runs: 0, clears: 0, combo: 0, snd: true, notes: {}, tips: {}, mode: 'easy' }, (() => { let a = {}, b = {}; try { a = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {} try { b = window.__ishikenSave || {}; } catch (e) {} return (b.runs || 0) > (a.runs || 0) ? b : a; })()); // アプリから開いた時は、アプリに控えた記録と比べて、多く遊んだほうを使う
@@ -158,7 +158,8 @@ function events() {
       case 'ready': Snd.play('ready'); tipOnce('sk2', easy() ? '必殺技がたまった！画面のどこでも、指を上へシュッとはらってね' : '必殺技がたまった！右の光る顔を押してね'); break;
       case 'fever': st0.fever++; Snd.play('fever'); banner('きらめきタイム', '50連鎖！'); break;
       case 'feverEnd': break;
-      case 'layer': if (g.depth > 1) { Snd.play('layer'); banner(LAYERS[e.i].name, `地下${e.i + 1}階`); } break;
+      case 'layer': if (g.depth > 1) { Snd.play('layer'); banner(LAYERS[e.i].name, `地下${e.i + 1}階${GIMMICK[e.i] ? '・' + GIMMICK[e.i][0] : ''}`); if (GIMMICK[e.i]) tipOnce('gim' + e.i, `${GIMMICK[e.i][0]}：${GIMMICK[e.i][1]}`); } break;
+      case 'echo': Snd.play('ready'); break;
       case 'bonus': st0.box++; Snd.play('oil'); Snd.play('fever'); banner(BONUS[e.b].name, BONUS[e.b].desc); break;
       case 'girl': found(e.n); break;
       case 'crack': case 'blast': case 'oil': case 'hurt': case 'land': Snd.play(e.k); break;

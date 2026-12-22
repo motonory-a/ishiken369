@@ -14,6 +14,17 @@ const LAYERS = [
   { to: 330, name: '炎の道',         cols: ['赤', '橙', '黒'] },
   { to: 999, name: '虹の間',         cols: ['虹', '青', '赤', '黄'] },
 ];
+// 地層ごとの仕掛け(名前と説明)。はじめて入った時に教える
+const GIMMICK = [
+  null,
+  ['共鳴する水晶', '7個以上まとめてくだくと、下にある同じ色もいっしょにひびいてくだけるよ'],
+  ['光る苔', 'ここの結晶は、くだくとランプが多めに回復するよ'],
+  ['地底の滝', '水の流れる列に入ると、下まで一気にすべり落ちるよ'],
+  ['大きな結晶', '3マス×3マスの大きな結晶がある。ねらってくだこう'],
+  ['導火線', 'はぜ石がななめに並んでいる。1つくだくと、つぎつぎに爆発するよ'],
+  ['虹のかけ橋', '虹の結晶は、どの色ともつながるよ'],
+];
+const same = (a, b) => a === b || a === '虹' || b === '虹';
 const layerAt = r => { for (let i = 0; i < LAYERS.length; i++) if (r < LAYERS[i].to) return i; return LAYERS.length - 1; };
 
 // 特別な3人がいる深さ
@@ -66,7 +77,7 @@ class Game {
     this.lampMax = 100 + u.lamp * 16; this.lamp = this.lampMax;
     this.digTime = 0.205 - u.drill * 0.0095; this.moveTime = 0.105 - u.drill * 0.004;
     this.power = 1 + u.drill * 0.2;
-    this.rows = []; this.base = 0; this.nextN = 7; this.nextOil = 13; this.lastK = -9;
+    this.rows = []; this.base = 0; this.nextN = 7; this.nextOil = 13; this.nextG = 0; this.fall = null; this.big = null; this.fuse = null; this.lastK = -9;
     this.p = { c: 3, r: -1, x: 3, y: -1, fx: 3, fy: -1, t: 0, d: 0, cd: 0, face: 'down', falling: 0 };
     this.time = 0; this.depth = 0; this.gems = 0; this.score = 0; this.combo = 0; this.comboT = 0; this.best = 0;
     this.fever = 0; this.gauge = 0; this.bright = 0; this.bombs = []; this.rocks = []; this.streamN = 0;
@@ -123,8 +134,21 @@ class Game {
         else cell = { t: 'D', hp: 1, v };
         row.push(cell);
       }
+      // 地層の仕掛け(宝箱の段のすぐ下までは出さない)
+      const top = L ? LAYERS[L - 1].to : 0;
+      if (r > top + 13 && r < LAYERS[L].to - 7) {
+        if (r >= this.nextG && !this.fall && !this.big && !this.fuse) {
+          if (L === 3) { this.fall = { c: R() * COLS | 0, n: 6 }; this.nextG = r + 15; }
+          else if (L === 4) { this.big = { c: R() * (COLS - 2) | 0, n: 3, col: cols[R() * cols.length | 0] }; this.nextG = r + 11; }
+          else if (L === 5) { const d = R() < .5 ? 1 : -1; this.fuse = { c: d > 0 ? R() * 3 | 0 : 6 - (R() * 3 | 0), d, n: 4 }; this.nextG = r + 13; }
+        }
+      }
+      let gim = false;
+      if (this.fall) { const f = this.fall; gim = true; row[f.c] = { t: 0, w: 1 }; for (const c of [f.c - 1, f.c + 1]) if (c >= 0 && c < COLS && R() < .45) row[c] = { t: 'G', c: '水色', hp: 1, v: r & 3 }; if (!--f.n) this.fall = null; }
+      if (this.big) { const b = this.big; gim = true; for (let i = 0; i < 3; i++) row[b.c + i] = { t: 'G', c: b.col, hp: 1, v: (r + i) & 3 }; if (!--b.n) this.big = null; }
+      if (this.fuse) { const f = this.fuse; gim = true; row[f.c] = { t: 'X', hp: 1, v: 0 }; f.c += f.d; if (!--f.n || f.c < 0 || f.c >= COLS) this.fuse = null; }
       // 岩盤:続けて出さない。1段に多くても4マス = 必ずよけられる
-      if (r > 30 && r - this.lastK > 4 && !LAYERS.some(l => l.to + 10 > r && l.to + 10 - r < 5) && R() < 0.16 + hard * 0.14) {
+      if (!gim && r > 30 && r - this.lastK > 4 && !LAYERS.some(l => l.to + 10 > r && l.to + 10 - r < 5) && R() < 0.16 + hard * 0.14) {
         const w = 2 + (R() * 3 | 0), s = R() * (COLS - w + 1) | 0;
         for (let i = 0; i < w; i++) row[s + i] = { t: 'K' };
         this.lastK = r;
@@ -145,7 +169,7 @@ class Game {
   gem(r, c, col) {
     this.gems++; this.combo++; this.comboT = 1.25 + (this.bn.chain || 0) * .7; this.best = Math.max(this.best, this.combo);
     this.score += 10 + Math.min(90, this.combo * 2);
-    this.lamp = Math.min(this.lampMax, this.lamp + 0.1);
+    this.lamp = Math.min(this.lampMax, this.lamp + (layerAt(Math.max(0, r)) === 2 ? 0.22 : 0.1)); // みどりの回廊は多めに回復
     if (this.gauge < 100) { this.gauge = Math.min(100, this.gauge + 1.9 * (1 + this.up.spark * 0.14 + this.love * .08 + (this.bn.spark || 0) * .5)); if (this.gauge >= 100) this.emit('ready', {}); }
     this.emit('gem', { r, c, col, combo: this.combo });
     if (this.combo >= 50 && !this.fever) { this.fever = 6; this.lamp = Math.min(this.lampMax, this.lamp + 12); this.emit('fever', {}); }
@@ -159,10 +183,14 @@ class Game {
         const [a, b, d] = list[i];
         for (const [y, x] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) {
           if (x < 0 || x >= COLS || y < 0 || y >= this.rows.length || seen.has(y + ',' + x)) continue;
-          const n = this.rows[y][x]; if (n.t === 'G' && n.c === q.c) { seen.add(y + ',' + x); list.push([y, x, d + 1]); }
+          const n = this.rows[y][x]; if (n.t === 'G' && same(n.c, q.c)) { seen.add(y + ',' + x); list.push([y, x, d + 1]); }
         }
       }
-      for (const [a, b] of list) { this.set(a, b, { t: 0 }); this.gem(a, b, q.c); }
+      if (list.length >= 7 && layerAt(r) === 1) { // 共鳴:下の5段の同じ色も
+        const n0 = list.length; for (let y = r + 1; y <= r + 5; y++) for (let x = 0; x < COLS; x++) if (!seen.has(y + ',' + x) && this.at(y, x).t === 'G' && this.at(y, x).c === q.c) { seen.add(y + ',' + x); list.push([y, x, 9]); }
+        if (list.length > n0) this.emit('echo', { r, c, col: q.c });
+      }
+      for (const [a, b] of list) { const k = this.rows[a][b].c; this.set(a, b, { t: 0 }); this.gem(a, b, k); }
       if (list.length >= 5) this.emit('cluster', { r, c, n: list.length, col: q.c });
       return true;
     }
@@ -182,7 +210,7 @@ class Game {
     for (const [r, c] of start) {
       const q = this.at(r, c); if (q.t !== 'G' || out.has(r * 7 + c)) continue; const list = [[r, c]]; out.set(r * 7 + c, q.c);
       for (let i = 0; i < list.length && list.length < 60; i++) for (const [y, x] of [[list[i][0] + 1, list[i][1]], [list[i][0] - 1, list[i][1]], [list[i][0], list[i][1] + 1], [list[i][0], list[i][1] - 1]]) {
-        if (x < 0 || x >= COLS || y < 0 || y >= this.rows.length || out.has(y * 7 + x)) continue; const n = this.rows[y][x]; if (n.t === 'G' && n.c === q.c) { out.set(y * 7 + x, q.c); list.push([y, x]); }
+        if (x < 0 || x >= COLS || y < 0 || y >= this.rows.length || out.has(y * 7 + x)) continue; const n = this.rows[y][x]; if (n.t === 'G' && same(n.c, q.c)) { out.set(y * 7 + x, q.c); list.push([y, x]); }
       }
     }
     return out;
@@ -219,7 +247,7 @@ class Game {
   update(dt, dir) {
     if (this.over) return;
     const p = this.p; this.time += dt;
-    this.lamp -= dt * (this.drain || 1) * (1 + this.star * .14) * (this.fever ? 0.4 : 1) * (3.5 + Math.min(7.2, Math.max(0, p.r) * 0.021));
+    this.lamp -= dt * (this.drain || 1) * (1 + this.star * .14) * (this.fever ? 0.4 : 1) * (3.5 + Math.min(8.1, Math.max(0, p.r) * 0.0238));
     if (this.bright > 0) this.bright -= dt;
     if (this.fever > 0) { this.fever -= dt; if (this.fever <= 0) { this.fever = 0; this.combo = 0; this.emit('feverEnd', {}); } }
     else if (this.comboT > 0) { this.comboT -= dt; if (this.comboT <= 0) this.combo = 0; }
@@ -310,6 +338,6 @@ class Game {
     return 'down';
   }
 }
-const api = { Game, COLS, GOAL, LAYERS, SPECIAL, SKILLS, BONUS, OTOMO, UPGRADES, UP_MAX, upCost, layerAt, skillOf, rng };
+const api = { Game, COLS, GOAL, LAYERS, GIMMICK, SPECIAL, SKILLS, BONUS, OTOMO, UPGRADES, UP_MAX, upCost, layerAt, skillOf, rng };
 if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof window !== 'undefined' ? window : this);

@@ -106,6 +106,7 @@ const Draw = (() => {
       case 'clink': burst(x, y - 0.3, '#ffe9a0', 4, 5, 0.06); break;
       case 'gem': burst(x, y, COLOR[e.col], 4, 6, 0.14); home(x, y, COLOR[e.col]); break;
       case 'cluster': pop(x, y - 0.4, e.n + '個！' + (e.n >= 20 ? 'さいこう！！' : e.n >= 13 ? 'すごい！' : e.n >= 8 ? 'いいね！' : ''), COLOR[e.col], 18 + Math.min(16, e.n)); shake = Math.max(shake, Math.min(0.16, e.n * 0.012)); break;
+      case 'echo': for (let i = 0; i < 3; i++) rings.push({ x, y: y + i * 1.6, r: 4.5, l: -i * .18, col: COLOR[e.col] }); pop(x, y + 2, '共鳴！', '#ffffff', 28); break;
       case 'blast': rings.push({ x, y, r: e.rad + 0.9, l: 0, col: '#ffd890' }); burst(x, y, '#ff9a4a', 22, 12, 0.2); burst(x, y, '#fff3b0', 10, 8, 0.14); shake = Math.max(shake, 0.12 + e.rad * 0.08); break;
       case 'bonus': chests.push({ x, y, l: 0 }); rings.push({ x, y, r: 5, l: 0, col: Core.BONUS[e.b].col }); for (let i = 0; i < 3; i++) burst(x, y, ['#ffffff', '#ffd35c', Core.BONUS[e.b].col][i], 16, 11, 0.2); flash = .35; flashC = Core.BONUS[e.b].col; break;
       case 'oil': pop(x, y - 0.4, 'ランプ回復', '#ffd34d', 18); rings.push({ x, y, r: 1.6, l: 0, col: '#ffd34d' }); break;
@@ -196,7 +197,7 @@ const Draw = (() => {
       const L = layerAt(r), y = r * S, row = g.rows[r]; const sc = scene[L], sk = SW / W, sy = (y - .5 + oy) * sk;
       if (!sc || sy < 0 || sy + (S + 1) * sk > sc.height) cx.drawImage(bg[L], 0, (r % 7) * S * dpr, W * dpr, S * dpr, -1, y - .5, W + 2, S + 1); if (sc) { const a = Math.max(0, sy), z = Math.min(sc.height, sy + (S + 1) * sk); if (z > a) cx.drawImage(sc, 0, a, SW, z - a, -1, a / sk - oy, W + 2, (z - a) / sk); }
       for (let c = 0; c < COLS; c++) {
-        const q = row[c], x = c * S; if (!q.t) continue;
+        const q = row[c], x = c * S; if (q.w && !q.t) { cx.fillStyle = '#7fdcff'; cx.globalAlpha = .26; cx.fillRect(x, y - .5, S, S + 1); cx.fillStyle = '#ffffff'; cx.globalAlpha = .5; for (let i = 0; i < 4; i++) { const u = (tm * 2.6 + i * .37 + c * .2) % 1; cx.fillRect(x + S * (.12 + i * .23), y + S * u * .7, S * .05, S * .32); } cx.globalAlpha = 1; } if (!q.t) continue;
         if (q.t === 'D' || q.t === 'S') cx.drawImage(spr[q.t + L][q.v], x - .5, y - .5, S + 1, S + 1);
         else if (q.t === 'G') { cx.drawImage(spr['G' + q.c][q.v], x - .5, y - .5, S + 1, S + 1); gl.push(q.c, x + S / 2, y + S / 2); }
         else if (q.t === 'K') cx.drawImage(spr.K, x - .5, y - .5, S + 1, S + 1);
@@ -222,7 +223,7 @@ const Draw = (() => {
     lx.globalCompositeOperation = 'destination-out'; const hole = (x, y, r, a) => { lx.globalAlpha = a; lx.drawImage(spr.hole, x - r, y - r, r * 2, r * 2); };
     hole((p.x + .5) * S * k, ((p.y + .5) * S + oy) * k, R * k, 1);
     for (let r = r0; r <= r1; r++) for (let c = 0; c < COLS; c++) { const t = g.rows[r][c].t; if (t === 'G') hole((c + .5) * S * k, ((r + .5) * S + oy) * k, S * .95 * k, .42); else if (t === 'N' || t === 'O') hole((c + .5) * S * k, ((r + .5) * S + oy) * k, S * (t === 'N' ? 2.6 : 1.5) * k, .95); else if (t === 'X') hole((c + .5) * S * k, ((r + .5) * S + oy) * k, S * .9 * k, .5); }
-    for (const q of rings) hole((q.x) * S * k, (q.y * S + oy) * k, q.r * S * 1.5 * k, 1 - q.l);
+    for (const q of rings) if (q.l >= 0) hole((q.x) * S * k, (q.y * S + oy) * k, q.r * S * 1.5 * k, 1 - q.l);
     lx.globalAlpha = 1; cx.imageSmoothingEnabled = true; cx.drawImage(light, 0, 0, W, H);
 
     // 光るもの
@@ -231,7 +232,7 @@ const Draw = (() => {
     cx.globalAlpha = g.fever ? .9 : .5; cx.drawImage(spr.gw, (p.x + .5) * S - S * 3, (p.y + .5) * S - S * 3, S * 6, S * 6);
     for (let r = r0; r <= r1; r++) for (let c = 0; c < COLS; c++) if (g.rows[r][c].t === 'N') { cx.save(); cx.translate((c + .5) * S, (r + .5) * S); cx.rotate(tm * .6); cx.globalAlpha = .34; for (let i = 0; i < 6; i++) { cx.rotate(Math.PI / 3); poly(cx, [[0, 0], [S * 2.1, -S * .22], [S * 2.1, S * .22]], ['#ff9ccb', '#8fd8ff', '#ffe27a'][i % 3]); } cx.restore(); }
     cx.globalAlpha = 1;
-    rings = rings.filter(q => (q.l += dt * 2.4) < 1); for (const q of rings) { cx.strokeStyle = q.col; cx.globalAlpha = 1 - q.l; cx.lineWidth = S * .35 * (1 - q.l) + 1; cx.beginPath(); cx.arc(q.x * S, q.y * S, q.r * S * (1 - Math.pow(1 - q.l, 3)), 0, 7); cx.stroke(); }
+    rings = rings.filter(q => (q.l += dt * 2.4) < 1); for (const q of rings) { if (q.l < 0) continue; cx.strokeStyle = q.col; cx.globalAlpha = 1 - q.l; cx.lineWidth = S * .35 * (1 - q.l) + 1; cx.beginPath(); cx.arc(q.x * S, q.y * S, q.r * S * (1 - Math.pow(1 - q.l, 3)), 0, 7); cx.stroke(); }
     cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
     for (let r = r0; r <= r1; r++) if (g.rows[r][0].t === 'P') for (const [c, w, q] of [[0, 2, g.rows[r][0]], [3, 1, g.rows[r][3]], [5, 2, g.rows[r][5]]]) if (q.t === 'P') box(c * S, r * S, w * S, Core.BONUS[q.b]);
     chests = chests.filter(q => (q.l += dt) < .9); if (ok(pic.p2)) for (const q of chests) { const z = S * (1.7 + Math.min(1, q.l * 5) * .5); cx.globalAlpha = Math.min(1, (.9 - q.l) * 4); cx.drawImage(pic.p2, 360, 262, 352, 246, q.x * S - z / 2, (q.y + .5) * S - z * .7 - q.l * S * .5, z, z * .7); cx.globalAlpha = 1; }
