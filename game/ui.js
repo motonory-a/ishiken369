@@ -198,14 +198,16 @@ const st = $('stage'); let pt = null;
 const setDir = d => { if (d && d !== held) { once = d; onceT = .35; } held = d; paint(); };
 function paint() { document.querySelectorAll('#pad button').forEach(b => b.classList.toggle('on', b.dataset.d === held)); }
 function stick(e) { const s = $('stick'); s.hidden = !e; if (!e) return; const r = st.getBoundingClientRect(), dx = e.clientX - pt.x, dy = e.clientY - pt.y, k = Math.min(1, 34 / (Math.hypot(dx, dy) || 1)); s.style.left = pt.x - r.left + 'px'; s.style.top = pt.y - r.top + 'px'; s.firstElementChild.style.transform = `translate(${dx * k}px,${dy * k}px)`; }
-st.addEventListener('pointerdown', e => { if (state !== 'play' || e.target.closest('button')) return; e.preventDefault(); Snd.init(); pt = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), mv: false }; if (easy()) { try { st.setPointerCapture(pt.id); } catch (x) {} aimAt(e); } else stick(e); });
+// 1本目の指が動いている間は、2本目を無視する。離した合図が届かなかったときは、次の1本目(isPrimary)で受け付けなおす
+const busy = e => { if (!pt && bp === null) return false; if (!e.isPrimary) return true; pt = null; bp = null; held = once = null; onceT = 0; paint(); stick(null); return false; };
+st.addEventListener('pointerdown', e => { if (state !== 'play' || e.target.closest('button') || busy(e)) return; e.preventDefault(); Snd.init(); pt = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), mv: false }; if (easy()) { try { st.setPointerCapture(pt.id); } catch (x) {} aimAt(e); } else stick(e); });
 // さわった列へ向かう。指をはなしても、その列を掘りつづける
 const aimAt = e => { const r = st.getBoundingClientRect(), c = Math.max(0, Math.min(6, Math.floor((e.clientX - r.left) / r.width * 7))); if (c !== g.aim) mv++; g.aim = c; g.esc = null; };
 // 下の3つのボタン。押したまま、となりのボタンへ指をすべらせてもよい
 let bp = null; const pad = $('pad'), under = e => { const b = document.elementFromPoint(e.clientX, e.clientY); return b && b.closest && b.closest('#pad button'); };
-pad.addEventListener('pointerdown', e => { if (state !== 'play') return; e.preventDefault(); e.stopPropagation(); Snd.init(); const b = under(e); if (!b) return; bp = e.pointerId; try { pad.setPointerCapture(bp); } catch (x) {} setDir(b.dataset.d); });
+pad.addEventListener('pointerdown', e => { if (state !== 'play' || busy(e)) return; e.preventDefault(); e.stopPropagation(); Snd.init(); const b = under(e); if (!b) return; bp = e.pointerId; try { pad.setPointerCapture(bp); } catch (x) {} setDir(b.dataset.d); });
 pad.addEventListener('pointermove', e => { if (e.pointerId !== bp) return; const b = under(e); if (b) setDir(b.dataset.d); });
-for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(k, e => { if (e.pointerId === bp) { bp = null; held = null; paint(); } });
+for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(k, e => { if (e.pointerId === bp) { bp = null; held = null; if (k !== 'pointerup') { once = null; onceT = 0; } paint(); } });
 pad.addEventListener('contextmenu', e => e.preventDefault());
 // 上へシュッとはらうと必殺技。画面のどこでもよい。はらう間に列がずれないよう、はらい始めの列へ戻す
 const flick = e => {
@@ -227,7 +229,8 @@ const up = e => {
   if (!pt.mv && state === 'play' && performance.now() - pt.t < 350) { const r = $('cv').getBoundingClientRect(), dx = (e.clientX - r.left) / Draw.S - (g.p.x + .5), dy = (e.clientY - r.top) / Draw.S + Draw.cam - (g.p.y + .5); once = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : 'down'; onceT = .35; }
   pt = null; held = null; paint(); stick(null);
 };
-addEventListener('pointerup', up); addEventListener('pointercancel', up);
+const cancelTouch = e => { if (!pt || e.pointerId !== pt.id) return; pt = null; held = once = null; onceT = 0; paint(); stick(null); };
+addEventListener('pointerup', up); addEventListener('pointercancel', cancelTouch); st.addEventListener('lostpointercapture', cancelTouch);
 const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', a: 'left', d: 'right', s: 'down' };
 addEventListener('keydown', e => {
   if (state !== 'play') return; if (KEYS[e.key] && easy()) { e.preventDefault(); const d = { left: -1, right: 1 }[KEYS[e.key]] || 0; if (d) { g.aim = Math.max(0, Math.min(6, g.aim + d)); mv++; } } else if (KEYS[e.key]) { e.preventDefault(); if (!e.repeat) setDir(KEYS[e.key]); } else if (e.key === ' ') { e.preventDefault(); skill(); } else if (e.key === 'Escape') pause();
