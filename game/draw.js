@@ -30,7 +30,9 @@ const Draw = (() => {
   const pic = { parts: new Image(), p2: new Image(), ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(i => ['b' + i, new Image()])) }, GEMS = ['茶', '橙', '黄', '透明', '白', 'ピンク', '緑', '金銀', '水色', '青', '紫', '黒', '赤', '虹'], SW = 460; let scene = [], opens = [], chests = [], turn = 0;
   const ok = i => i.complete && i.naturalWidth > 0, cell = (g, i, x, y, w) => g.drawImage(pic.parts, i % 6 * 180, (i / 6 | 0) * 180, 176, 176, x, y, w, w);
   const tint = (g, col, a, w) => { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 1; const t = make(w, w, h => { h.drawImage(g.canvas, 0, 0); h.globalCompositeOperation = 'color'; h.fillStyle = col; h.fillRect(0, 0, w, w); }); g.globalAlpha = a; g.drawImage(t, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; };
-  function dress() { // 届いた絵で上書きする
+  // 届いた絵で上書きする。絵が1枚届くたびに全部を作り直すと始めに引っかかるので、届いた分だけ作る
+  const dress = () => { gems(); PAL.forEach((p, L) => back(L)); };
+  function gems() {
     const s = S * dpr;
     if (ok(pic.parts)) {
       PAL.forEach((p, L) => {
@@ -42,10 +44,11 @@ const Draw = (() => {
       spr.X = make(s, s, (g, w) => cell(g, 27, 0, 0, w)); spr.B = make(s, s, (g, w) => cell(g, 28, 0, 0, w)); spr.O = make(s, s, (g, w) => cell(g, 29, 0, 0, w));
       spr.N = make(s * 1.5, s * 1.5, (g, w) => cell(g, 22, 0, 0, w)); spr.N2 = make(s * 1.5, s * 1.5, (g, w) => cell(g, 23, 0, 0, w)); spr.N3 = make(s * 2, s * 2, (g, w) => cell(g, 24, 0, 0, w));
     }
-    // 地層ごとの背景7枚。石のマスを見やすくするため、うすく暗くする
-    scene = PAL.map((p, L) => ok(pic['b' + L]) ? make(SW, SW * H / W, (g, w, h) => {
+  }
+  function back(L) { // 地層ごとの背景7枚。石のマスを見やすくするため、うすく暗くする
+    scene[L] = ok(pic['b' + L]) ? make(SW, SW * H / W, (g, w, h) => {
       const i = pic['b' + L], k = Math.max(w / i.naturalWidth, h / i.naturalHeight), iw = i.naturalWidth * k; g.drawImage(i, (w - iw) / 2, 0, iw, i.naturalHeight * k); g.globalAlpha = .12; g.fillStyle = '#060312'; g.fillRect(0, 0, w, h);
-    }) : null);
+    }) : null;
   }
   function build() {
     spr = {}; bg = []; const R = Core.rng(42), s = S * dpr;
@@ -86,10 +89,11 @@ const Draw = (() => {
     dress();
   }
   function resize() {
-    const r = cv.getBoundingClientRect(); if (!r.width) return; dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; S = W / COLS;
-    cv.width = W * dpr; cv.height = H * dpr; light = document.createElement('canvas'); light.width = Math.ceil(W / 5); light.height = Math.ceil(H / 5); lx = light.getContext('2d'); build();
+    const r = cv.getBoundingClientRect(), was = S * dpr; if (!r.width) return; dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; S = W / COLS;
+    cv.width = W * dpr; cv.height = H * dpr; light = document.createElement('canvas'); light.width = Math.ceil(W / 5); light.height = Math.ceil(H / 5); lx = light.getContext('2d');
+    if (bg.length && was === S * dpr) PAL.forEach((p, L) => back(L)); else build(); // 高さだけ変わったとき(アドレス欄の出入り)は背景だけ作る
   }
-  for (const k in pic) pic[k].onload = () => { if (W) dress(); };
+  pic.parts.onload = () => { if (W) gems(); }; for (let L = 0; L < 7; L++) pic['b' + L].onload = () => { if (W) back(L); };
   pic.parts.src = 'img/parts.webp'; pic.p2.src = 'img/parts2.webp'; for (let i = 0; i < 7; i++) pic['b' + i].src = `img/lay${i}.webp`;
   new ResizeObserver(resize).observe(cv);
 
