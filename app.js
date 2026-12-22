@@ -130,22 +130,25 @@ function isStandalone(){ try{ return window.matchMedia("(display-mode: standalon
 function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1); }
 function isAndroid(){ return /android/i.test(navigator.userAgent); }
 const PLAY_URL = "https://play.google.com/store/apps/details?id=jp.co.ryuride.ishikentalk";
+const APPSTORE_URL = "https://apps.apple.com/jp/app/id6848507377";
+function talkCard(){ // アプリの案内。iPhoneはApp Store、AndroidはGoogle Play、パソコンは両方
+  const ap = `<a class="btn pri" href="${APPSTORE_URL}" target="_blank" rel="noopener" data-applink="1">App Storeで見る</a>`, gp = `<a class="btn pri" href="${PLAY_URL}" target="_blank" rel="noopener" data-playlink="1">Google Playで見る</a>`;
+  return `<section class="card pad install-card"><h2 class="sec-t" style="margin-top:0">いしけん！トークで推しと話そう</h2>
+    <p class="muted" style="margin:0 0 8px">推しの子とチャットでおしゃべりできるアプリです。あなたの名前で呼んでくれて、キャラの声も聞けます。無料ではじめられます。</p><div class="row-btns">${isIOS() ? ap : isAndroid() ? gp : ap + gp}</div></section>`;
+}
 function installCard(){
-  if(isAndroid()){
-    return `<section class="card pad install-card"><h2 class="sec-t" style="margin-top:0">いしけん！トークで推しと話そう</h2>
-    <p class="muted" style="margin:0 0 8px">推しの子とチャットでおしゃべりできるアプリができました。あなたの名前で呼んでくれて、キャラの声も聞けます。無料ではじめられます。</p><a class="btn pri" href="${PLAY_URL}" target="_blank" rel="noopener" data-playlink="1">Google Playで見る</a></section>`;
-  }
-  if(isStandalone()) return "";
+  if(isAndroid()) return talkCard();
+  if(isStandalone()) return talkCard();
   const btn = installEvt ? `<button class="btn pri" id="installBtn">ホーム画面に追加する</button>` : "";
   const how = isIOS()
     ? `<ol class="install-how"><li>Safariの下にある <b>共有ボタン</b>（四角から矢印が出ているマーク）を押す</li><li><b>「ホーム画面に追加」</b>を選ぶ</li><li>右上の<b>「追加」</b>を押す</li></ol>`
     : (installEvt ? "" : `<ol class="install-how"><li>ブラウザのメニュー（︙）を開く</li><li><b>「ホーム画面に追加」</b>または<b>「アプリをインストール」</b>を選ぶ</li></ol>`);
-  return `<section class="card pad install-card"><h2 class="sec-t" style="margin-top:0">いしけん！をアプリのように使う</h2>
+  return talkCard() + `<section class="card pad install-card"><h2 class="sec-t" style="margin-top:0">いしけん！をホーム画面に置く</h2>
     <p class="muted" style="margin:0 0 8px">ホーム画面にアイコンを置くと、ワンタップで部室に来られます。推しベスト5もそのまま残ります。</p>${btn}${how}</section>`;
 }
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if(typeof rerender==="function" && (location.hash===""||location.hash==="#/")) rerender(); });
 window.addEventListener("appinstalled", () => { installEvt = null; try{ gtag("event","app_installed"); }catch(e){} toast("ホーム画面に追加しました"); });
-document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-playlink]")){ try{ gtag("event","play_store_click"); }catch(err){} } });
+document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-playlink]")){ try{ gtag("event","play_store_click"); }catch(err){} } if(e.target.closest && e.target.closest("[data-applink]")){ try{ gtag("event","app_store_click"); }catch(err){} } });
 if("serviceWorker" in navigator){ window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(()=>{}); }); }
 try{ if(isStandalone()) gtag("event","open_from_homescreen"); }catch(e){}
 
