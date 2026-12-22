@@ -27,7 +27,7 @@ const Draw = (() => {
     g.restore();
   }
   // GPT作の部品(img/parts.webp:6列、1マス176px・間4px)と背景2枚。読みこめるまでは手描きの絵で動く
-  const pic = { parts: new Image(), l: new Image(), w: new Image() }, GEMS = ['茶', '橙', '黄', '透明', '白', 'ピンク', '緑', '金銀', '水色', '青', '紫', '黒', '赤', '虹'], SW = 400; let scene = [], opens = [];
+  const pic = { parts: new Image(), p2: new Image(), ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(i => ['b' + i, new Image()])) }, GEMS = ['茶', '橙', '黄', '透明', '白', 'ピンク', '緑', '金銀', '水色', '青', '紫', '黒', '赤', '虹'], SW = 460; let scene = [], opens = [], chests = [], turn = 0;
   const ok = i => i.complete && i.naturalWidth > 0, cell = (g, i, x, y, w) => g.drawImage(pic.parts, i % 6 * 180, (i / 6 | 0) * 180, 176, 176, x, y, w, w);
   const tint = (g, col, a, w) => { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 1; const t = make(w, w, h => { h.drawImage(g.canvas, 0, 0); h.globalCompositeOperation = 'color'; h.fillStyle = col; h.fillRect(0, 0, w, w); }); g.globalAlpha = a; g.drawImage(t, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; };
   function dress() { // 届いた絵で上書きする
@@ -42,10 +42,10 @@ const Draw = (() => {
       spr.X = make(s, s, (g, w) => cell(g, 27, 0, 0, w)); spr.B = make(s, s, (g, w) => cell(g, 28, 0, 0, w)); spr.O = make(s, s, (g, w) => cell(g, 29, 0, 0, w));
       spr.N = make(s * 1.5, s * 1.5, (g, w) => cell(g, 22, 0, 0, w)); spr.N2 = make(s * 1.5, s * 1.5, (g, w) => cell(g, 23, 0, 0, w)); spr.N3 = make(s * 2, s * 2, (g, w) => cell(g, 24, 0, 0, w));
     }
-    scene = ok(pic.l) && ok(pic.w) ? PAL.map((p, L) => make(SW, SW * H / W, (g, w, h) => {
-      const i = L % 2 ? pic.w : pic.l, k = Math.max(w / i.naturalWidth, h / i.naturalHeight), iw = i.naturalWidth * k; g.drawImage(i, (w - iw) / 2, 0, iw, i.naturalHeight * k);
-      if (L > 1) { g.globalCompositeOperation = 'color'; g.globalAlpha = .75; g.fillStyle = p[0]; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; } g.globalAlpha = .34; g.fillStyle = '#060312'; g.fillRect(0, 0, w, h);
-    })) : [];
+    // 地層ごとの背景7枚。石のマスを見やすくするため、うすく暗くする
+    scene = PAL.map((p, L) => ok(pic['b' + L]) ? make(SW, SW * H / W, (g, w, h) => {
+      const i = pic['b' + L], k = Math.max(w / i.naturalWidth, h / i.naturalHeight), iw = i.naturalWidth * k; g.drawImage(i, (w - iw) / 2, 0, iw, i.naturalHeight * k); g.globalAlpha = .12; g.fillStyle = '#060312'; g.fillRect(0, 0, w, h);
+    }) : null);
   }
   function build() {
     spr = {}; bg = []; const R = Core.rng(42), s = S * dpr;
@@ -90,7 +90,7 @@ const Draw = (() => {
     cv.width = W * dpr; cv.height = H * dpr; light = document.createElement('canvas'); light.width = Math.ceil(W / 5); light.height = Math.ceil(H / 5); lx = light.getContext('2d'); build();
   }
   for (const k in pic) pic[k].onload = () => { if (W) dress(); };
-  pic.parts.src = 'img/parts.webp'; pic.l.src = 'img/bg_l.webp'; pic.w.src = 'img/bg_w.webp';
+  pic.parts.src = 'img/parts.webp'; pic.p2.src = 'img/parts2.webp'; for (let i = 0; i < 7; i++) pic['b' + i].src = `img/lay${i}.webp`;
   new ResizeObserver(resize).observe(cv);
 
   /* ---- 火花など ---- */
@@ -107,7 +107,7 @@ const Draw = (() => {
       case 'gem': burst(x, y, COLOR[e.col], 4, 6, 0.14); home(x, y, COLOR[e.col]); break;
       case 'cluster': pop(x, y - 0.4, e.n + '個！' + (e.n >= 20 ? 'さいこう！！' : e.n >= 13 ? 'すごい！' : e.n >= 8 ? 'いいね！' : ''), COLOR[e.col], 18 + Math.min(16, e.n)); shake = Math.max(shake, Math.min(0.16, e.n * 0.012)); break;
       case 'blast': rings.push({ x, y, r: e.rad + 0.9, l: 0, col: '#ffd890' }); burst(x, y, '#ff9a4a', 22, 12, 0.2); burst(x, y, '#fff3b0', 10, 8, 0.14); shake = Math.max(shake, 0.12 + e.rad * 0.08); break;
-      case 'bonus': rings.push({ x, y, r: 5, l: 0, col: Core.BONUS[e.b].col }); for (let i = 0; i < 3; i++) burst(x, y, ['#ffffff', '#ffd35c', Core.BONUS[e.b].col][i], 16, 11, 0.2); flash = .35; flashC = Core.BONUS[e.b].col; break;
+      case 'bonus': chests.push({ x, y, l: 0 }); rings.push({ x, y, r: 5, l: 0, col: Core.BONUS[e.b].col }); for (let i = 0; i < 3; i++) burst(x, y, ['#ffffff', '#ffd35c', Core.BONUS[e.b].col][i], 16, 11, 0.2); flash = .35; flashC = Core.BONUS[e.b].col; break;
       case 'oil': pop(x, y - 0.4, 'ランプ回復', '#ffd34d', 18); rings.push({ x, y, r: 1.6, l: 0, col: '#ffd34d' }); break;
       case 'hurt': flash = 0.5; flashC = '#ff3b3b'; shake = 0.3; pop(x, y - 0.8, 'いたっ！', '#ff8a7a', 24); break;
       case 'girl': opens.push({ x, y, l: 0 }); rings.push({ x, y, r: 4, l: 0, col: '#ffffff' }); flash = 0.4; flashC = '#ffffff'; for (const c of ['#ff9ccb', '#8fd8ff', '#ffe27a']) burst(x, y, c, 14, 10, 0.18); break;
@@ -121,8 +121,9 @@ const Draw = (() => {
   function box(x, y, w, b) { // 宝箱と、中身の名前
     const m = x + w / 2, k = S * (.94 + Math.sin(tm * 5 + x) * .03), X = m - k / 2, Y = y + S - k; cx.save();
     cx.fillStyle = b.col; cx.globalAlpha = .28; cx.fillRect(x, y, w, S); cx.globalAlpha = 1;
+    if (ok(pic.p2)) { const z = Math.min(w * 1.02, S * 1.45) * (1 + Math.sin(tm * 5 + x) * .025); cx.drawImage(pic.p2, 0, 262, 352, 246, m - z / 2, y + S - z * .7, z, z * .7); } else {
     cx.fillStyle = '#6b3514'; cx.beginPath(); cx.roundRect(X, Y + k * .12, k, k * .88, k * .12); cx.fill(); cx.fillStyle = b.col; cx.beginPath(); cx.roundRect(X + k * .07, Y + k * .18, k * .86, k * .3, k * .1); cx.fill(); cx.fillStyle = '#c8752e'; cx.fillRect(X + k * .07, Y + k * .54, k * .86, k * .38);
-    cx.fillStyle = '#ffe08a'; cx.beginPath(); cx.arc(m, Y + k * .55, k * .14, 0, 7); cx.fill(); cx.fillStyle = '#6b3514'; cx.fillRect(m - k * .03, Y + k * .5, k * .06, k * .12);
+    cx.fillStyle = '#ffe08a'; cx.beginPath(); cx.arc(m, Y + k * .55, k * .14, 0, 7); cx.fill(); cx.fillStyle = '#6b3514'; cx.fillRect(m - k * .03, Y + k * .5, k * .06, k * .12); }
     cx.font = '800 14px "M PLUS Rounded 1c",sans-serif'; cx.textAlign = 'center'; const t = cx.measureText(b.name).width / 2 + 8, tx = Math.max(t + 3, Math.min(W - t - 14, m)); cx.fillStyle = '#fff6e6'; cx.beginPath(); cx.roundRect(tx - t, y - 29, t * 2, 25, 9); cx.fill(); cx.fillStyle = '#2a1a3e'; cx.fillText(b.name, tx, y - 11); cx.restore();
   }
   function lane(g) { // 行きたい列を、下へのびる光で見せる
@@ -157,6 +158,15 @@ const Draw = (() => {
   function pod(g, x, y) { // もぐりん号
     const p = g.p, s = S, cxp = x * s, cyp = y * s, dirA = p.face === 'left' ? Math.PI : p.face === 'right' ? 0 : Math.PI / 2, dig = p.d > 0 || p.cd > 0;
     cx.save(); cx.translate(cxp, cyp + Math.sin(tm * 9) * s * 0.012); const q = 1 + squash * 0.09; cx.scale(q, 2 - q);
+    if (ok(pic.p2)) { // GPT作の掘削機。窓の中に相棒の顔。掘る向きへ車体ごと向きを変える(顔はまっすぐのまま)
+      const to = p.face === 'left' ? Math.PI / 2 : p.face === 'right' ? -Math.PI / 2 : 0, z = s * 1.34, jig = dig ? Math.sin(tm * 60) * s * .012 : 0; turn += (to - turn) * .3;
+      cx.fillStyle = '#ffe9d6'; cx.save(); cx.beginPath(); cx.arc(0, 0, z * .262, 0, 7); cx.clip(); cx.fillRect(-s, -s, s * 2, s * 2); cx.rotate(lean * .12);
+      if (face && face.img.complete && face.img.naturalWidth) { const i = (face.n - 1) % 123, h = z * .285; cx.drawImage(face.img, (i % 11) * 144, (i / 11 | 0) * 144, 144, 144, -h, -h, h * 2, h * 2); } cx.restore();
+      cx.rotate(turn);
+      cx.drawImage(pic.p2, (g.skin || 0) * 256, 0, 256, 256, -z * .5 + jig, -z * .43, z, z);
+      if (dig) { cx.strokeStyle = '#ffffffb0'; cx.lineWidth = s * .03; cx.beginPath(); for (let i = 0; i < 3; i++) { const u = (i / 3 + spin * .5) % 1, y = z * (.36 + u * .18), w = z * .075 * (1 - u); cx.moveTo(-w, y); cx.lineTo(w, y + z * .03); } cx.stroke(); }
+      cx.restore(); return;
+    }
     // ドリル
     cx.save(); cx.rotate(dirA); const L = s * (dig ? 0.5 : 0.4), w = s * 0.28, o = s * 0.27; cx.beginPath(); cx.moveTo(o, -w); cx.lineTo(o + L, 0); cx.lineTo(o, w); cx.closePath(); cx.fillStyle = g.fever ? '#ffd35c' : '#d7dbea'; cx.fill(); cx.clip(); cx.strokeStyle = g.fever ? '#ff8a3c' : '#767b98'; cx.lineWidth = s * 0.05; for (let i = -2; i < 5; i++) { const k = o + ((i + spin % 1) * L * 0.3); cx.beginPath(); cx.moveTo(k, -w); cx.lineTo(k + s * 0.09, w); cx.stroke(); } cx.restore();
     // 本体
@@ -195,7 +205,7 @@ const Draw = (() => {
         else if (q.t === 'O') { const k = Math.sin(tm * 3 + c) * S * .04; cx.drawImage(spr.O, x + S * .08, y + S * .08 + k, S * .84, S * .84); }
         else if (q.t === 'N') { const k = 1.35 + Math.sin(tm * 4) * .09; cx.save(); cx.translate(x + S / 2, y + S / 2); cx.rotate(Math.sin(tm * 1.7) * .16); cx.drawImage(spr.N, -S * k / 2, -S * k / 2, S * k, S * k); if (spr.N2) { cx.globalAlpha = .5 + .5 * Math.sin(tm * 5); cx.drawImage(spr.N2, -S * k / 2, -S * k / 2, S * k, S * k); } cx.restore(); }
         if (solid(q)) { // 掘った面のふち
-          const p4 = PAL[L], t = S * .1; if (!solid(r ? g.rows[r - 1][c] : null)) { cx.fillStyle = r === 0 ? '#7fd06a' : q.t === 'G' ? '#ffffff77' : p4[1]; cx.globalAlpha = r === 0 || !scene.length ? 1 : .35; cx.fillRect(x, y, S, r === 0 ? S * .2 : t * .6); cx.globalAlpha = 1; }
+          const p4 = PAL[L], t = S * .1; if (!solid(r ? g.rows[r - 1][c] : null)) { cx.fillStyle = r === 0 ? '#7fd06a' : q.t === 'G' ? '#ffffff77' : p4[1]; cx.globalAlpha = r === 0 || !sc ? 1 : .35; cx.fillRect(x, y, S, r === 0 ? S * .2 : t * .6); cx.globalAlpha = 1; }
           cx.fillStyle = '#0005'; if (g.rows[r + 1] && !solid(g.rows[r + 1][c])) cx.fillRect(x, y + S - t, S, t); if (c && !solid(row[c - 1])) cx.fillRect(x, y, t * .6, S); if (c < COLS - 1 && !solid(row[c + 1])) cx.fillRect(x + S - t * .6, y, t * .6, S);
         }
         if (q.hp && q.hp < (q.t === 'S' ? 2 : q.t === 'B' ? 1.5 : 1)) { cx.strokeStyle = '#1a1033cc'; cx.lineWidth = S * .05; cx.beginPath(); cx.moveTo(x + S * .5, y + S * .1); cx.lineTo(x + S * .4, y + S * .4); cx.lineTo(x + S * .65, y + S * .55); cx.lineTo(x + S * .45, y + S * .9); cx.moveTo(x + S * .4, y + S * .4); cx.lineTo(x + S * .12, y + S * .5); cx.stroke(); }
@@ -224,6 +234,7 @@ const Draw = (() => {
     rings = rings.filter(q => (q.l += dt * 2.4) < 1); for (const q of rings) { cx.strokeStyle = q.col; cx.globalAlpha = 1 - q.l; cx.lineWidth = S * .35 * (1 - q.l) + 1; cx.beginPath(); cx.arc(q.x * S, q.y * S, q.r * S * (1 - Math.pow(1 - q.l, 3)), 0, 7); cx.stroke(); }
     cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
     for (let r = r0; r <= r1; r++) if (g.rows[r][0].t === 'P') for (const [c, w, q] of [[0, 2, g.rows[r][0]], [3, 1, g.rows[r][3]], [5, 2, g.rows[r][5]]]) if (q.t === 'P') box(c * S, r * S, w * S, Core.BONUS[q.b]);
+    chests = chests.filter(q => (q.l += dt) < .9); if (ok(pic.p2)) for (const q of chests) { const z = S * (1.7 + Math.min(1, q.l * 5) * .5); cx.globalAlpha = Math.min(1, (.9 - q.l) * 4); cx.drawImage(pic.p2, 360, 262, 352, 246, q.x * S - z / 2, (q.y + .5) * S - z * .7 - q.l * S * .5, z, z * .7); cx.globalAlpha = 1; }
     opens = opens.filter(q => (q.l += dt) < .8); if (spr.N3) for (const q of opens) { const z = S * (1.7 + q.l * 2.2); cx.globalAlpha = Math.min(1, (.8 - q.l) * 3); cx.drawImage(spr.N3, q.x * S - z / 2, q.y * S - z / 2, z, z); cx.globalAlpha = 1; }
     if (!demo) (g.easy ? lane : aim)(g); if (!demo) friends(g); pod(g, p.x + .5, p.y + .5); if (!demo && g.easy) ahead(g);
     parts = parts.filter(q => (q.l += dt) < q.m);
@@ -239,7 +250,7 @@ const Draw = (() => {
   }
   return {
     frame, on, pop, COLOR, get S() { return S; }, get cam() { return cam; },
-    reset(y) { cam = y - H / S * .34; parts = []; pops = []; rings = []; opens = []; shake = flash = 0; },
+    reset(y) { cam = y - H / S * .34; parts = []; pops = []; rings = []; opens = []; chests = []; shake = flash = 0; },
     mates(l) { trail = []; mates = l.map(([n, c]) => { const img = new Image(); img.src = `img/f${(n - 1) / 123 | 0}.webp`; return { n, img, col: COLOR[c] }; }); },
     face(n) { const img = new Image(); img.src = `img/f${(n - 1) / 123 | 0}.webp`; face = { n, img }; },
   };
