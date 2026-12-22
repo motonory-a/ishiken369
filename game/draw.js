@@ -106,7 +106,7 @@ const Draw = (() => {
       case 'clink': burst(x, y - 0.3, '#ffe9a0', 4, 5, 0.06); break;
       case 'gem': burst(x, y, COLOR[e.col], 4, 6, 0.14); home(x, y, COLOR[e.col]); break;
       case 'cluster': pop(x, y - 0.4, e.n + '個！' + (e.n >= 20 ? 'さいこう！！' : e.n >= 13 ? 'すごい！' : e.n >= 8 ? 'いいね！' : ''), COLOR[e.col], 18 + Math.min(16, e.n)); shake = Math.max(shake, Math.min(0.16, e.n * 0.012)); break;
-      case 'echo': for (let i = 0; i < 3; i++) rings.push({ x, y: y + i * 1.6, r: 4.5, l: -i * .18, col: COLOR[e.col] }); pop(x, y + 2, '共鳴！', '#ffffff', 28); break;
+      case 'echo': for (let i = 0; i < 3; i++) rings.push({ x, y: y + i * 1.6, r: 4.5, l: -i * .18, col: COLOR[e.col] }); pop(x, y - 1.6, '共鳴！', '#ffffff', 28); break;
       case 'blast': rings.push({ x, y, r: e.rad + 0.9, l: 0, col: '#ffd890' }); burst(x, y, '#ff9a4a', 22, 12, 0.2); burst(x, y, '#fff3b0', 10, 8, 0.14); shake = Math.max(shake, 0.12 + e.rad * 0.08); break;
       case 'bonus': chests.push({ x, y, l: 0 }); rings.push({ x, y, r: 5, l: 0, col: Core.BONUS[e.b].col }); for (let i = 0; i < 3; i++) burst(x, y, ['#ffffff', '#ffd35c', Core.BONUS[e.b].col][i], 16, 11, 0.2); flash = .35; flashC = Core.BONUS[e.b].col; break;
       case 'oil': pop(x, y - 0.4, 'ランプ回復', '#ffd34d', 18); rings.push({ x, y, r: 1.6, l: 0, col: '#ffd34d' }); break;
@@ -241,7 +241,10 @@ const Draw = (() => {
     parts = parts.filter(q => (q.l += dt) < q.m);
     for (const q of parts) { const u = q.l / q.m; if (q.home) { const h = Math.min(1, u * 1.3); q.vx += (p.x + .5 - q.x) * 260 * dt * h; q.vy += (p.y + .5 - q.y) * 260 * dt * h; q.vx *= 1 - 7 * dt; q.vy *= 1 - 7 * dt; } else q.vy += 22 * dt; q.x += q.vx * dt; q.y += q.vy * dt; const z = q.s * S * (1 - u * .7); cx.save(); cx.translate(q.x * S, q.y * S); cx.rotate(q.rot + q.l * 7); cx.fillStyle = q.col; cx.beginPath(); cx.moveTo(0, -z); cx.lineTo(z * .6, 0); cx.lineTo(0, z); cx.lineTo(-z * .6, 0); cx.fill(); cx.restore(); }
     pops = pops.filter(q => (q.l += dt) < .95); cx.textAlign = 'center'; cx.lineJoin = 'round';
-    for (const q of pops) { const s = Math.min(1, q.l * 9) * (1 + Math.max(0, .15 - q.l) * 3); cx.font = `400 ${q.size * s}px "Dela Gothic One",sans-serif`; cx.globalAlpha = Math.min(1, (0.95 - q.l) * 4); const w = cx.measureText(q.text).width / 2 + 6, X = Math.max(w, Math.min(W - w, q.x * S)), Y = Math.max(-oy + 225, (q.y - q.l * .9) * S); cx.lineWidth = 6; cx.strokeStyle = '#1a0f2e'; cx.strokeText(q.text, X, Y); cx.fillStyle = q.col; cx.fillText(q.text, X, Y); }
+    // 上の端で止まった文字が同じ高さに重ならないよう、上から順にすき間をあけて並べる
+    for (const q of pops) { q.s = Math.min(1, q.l * 9) * (1 + Math.max(0, .15 - q.l) * 3); cx.font = `400 ${q.size}px "Dela Gothic One",sans-serif`; q.w = cx.measureText(q.text).width / 2 + 6; q.X = Math.max(q.w, Math.min(W - q.w, q.x * S)); q.Y = Math.max(-oy + 225, (q.y - q.l * .9) * S); }
+    const put = []; for (const q of [...pops].sort((a, b) => a.Y - b.Y)) { for (const o of put) if (Math.abs(o.X - q.X) < o.w + q.w && q.Y - o.Y < q.size * 1.15 + 4) q.Y = o.Y + q.size * 1.15 + 4; put.push(q); put.sort((a, b) => a.Y - b.Y); }
+    for (const q of pops) { cx.font = `400 ${q.size * q.s}px "Dela Gothic One",sans-serif`; cx.globalAlpha = Math.min(1, (0.95 - q.l) * 4); cx.lineWidth = 6; cx.strokeStyle = '#1a0f2e'; cx.strokeText(q.text, q.X, q.Y); cx.fillStyle = q.col; cx.fillText(q.text, q.X, q.Y); }
     cx.globalAlpha = 1; cx.restore();
 
     // 画面の外の原石の方角
@@ -251,7 +254,7 @@ const Draw = (() => {
   }
   return {
     frame, on, pop, COLOR, get S() { return S; }, get cam() { return cam; },
-    reset(y) { cam = y - H / S * .34; parts = []; pops = []; rings = []; opens = []; chests = []; shake = flash = 0; },
+    pops: () => pops, reset(y) { cam = y - H / S * .34; parts = []; pops = []; rings = []; opens = []; chests = []; shake = flash = 0; },
     mates(l) { trail = []; mates = l.map(([n, c]) => { const img = new Image(); img.src = `img/f${(n - 1) / 123 | 0}.webp`; return { n, img, col: COLOR[c] }; }); },
     face(n) { const img = new Image(); img.src = `img/f${(n - 1) / 123 | 0}.webp`; face = { n, img }; },
   };
