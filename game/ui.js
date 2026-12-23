@@ -245,8 +245,32 @@ $('bpau').onclick = pause; $('bres').onclick = () => { Snd.sleep(false); resume(
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); Snd.sleep(true); } else if (state !== 'pau') Snd.sleep(false); });
 // はじめて画面にさわった時から、部室の曲を流す
 st.addEventListener('pointerup', () => { Snd.init(); if (state !== 'play' && state !== 'pau' && state !== 'res') Snd.track(0); }, true);
-const sndIcon = () => { $('bmus').textContent = S.snd ? '音楽 入' : '音楽 切'; $('bsnd').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z"/>${S.snd ? '<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`; };
-$('bsnd').onclick = () => { S.snd = !S.snd; Snd.set(S.snd); save(); sndIcon(); }; $('bmus').onclick = () => { S.snd = !S.snd; Snd.init(); Snd.set(S.snd); if (S.snd) Snd.track(0); save(); sndIcon(); }; sndIcon();
+const sndIcon = () => { $('bmus').textContent = S.snd ? '音の設定' : '音の設定・無音'; $('bsnd').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z"/>${S.snd ? '<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`; };
+const levels = { focus: S.audio?.focus === true };
+function applyAudio() {
+  Snd.set(S.snd);
+  Snd.configure(levels);
+  Draw.setFocus(levels.focus);
+  document.documentElement.classList.toggle('focus', levels.focus);
+  $('music').disabled = levels.focus;
+  $('silent').checked = !S.snd;
+  sndIcon();
+}
+function changeAudio() { applyAudio(); save(); }
+for (const key of ['music', 'effects', 'speech']) {
+  const value = S.audio?.[key];
+  levels[key] = Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 100;
+  $(key).value = levels[key];
+  $(key).oninput = () => { levels[key] = $(key).valueAsNumber; changeAudio(); };
+}
+S.audio = levels;
+$('focusMode').checked = levels.focus;
+$('focusMode').onchange = () => { levels.focus = $('focusMode').checked; changeAudio(); };
+$('silent').onchange = () => { S.snd = !$('silent').checked; changeAudio(); };
+$('bsnd').onclick = () => { S.snd = !S.snd; changeAudio(); };
+$('bmus').onclick = $('pauseSound').onclick = () => $('soundPanel').showModal();
+$('soundClose').onclick = () => $('soundPanel').close();
+applyAudio();
 $('bhow').onclick = () => { state = 'how'; show('how'); }; $('how').querySelector('[data-back]').onclick = title; $('hgo').onclick = () => { S.tips.tut = 0; start(); };
 
 /* ---- 図鑑・強化・ノート ---- */
@@ -306,7 +330,7 @@ function notes() { state = 'notes'; $('notes').innerHTML = `<div class="hd">${ba
 $('bgo').onclick = start; $('bstar').onclick = () => { S.star = ((S.star || 0) + 1) % (starMax() + 1); save(); title(); }; $('bmate').onclick = () => { flt = 'got'; tab = 'list'; zuk(); }; $('bzuk').onclick = () => { flt = 'all'; tab = waitG() ? 'gift' : waitT() ? 'team' : 'list'; zuk(); }; $('bup').onclick = ups; $('bnote').onclick = notes;
 addEventListener('claude:export', e => e.detail.setRows('#grid', G.map(m => ({ 番号: m.n, 名前: S.found[m.n] ? m.name : '?', 石: S.found[m.n] ? m.stone : '?', 発見: S.found[m.n] ? 'はい' : 'まだ' }))));
 // アプリの「戻る」ボタン:遊んでいる時は「ひと休み」、ほかの画面からは部室へ。部室にいる時は false を返し、アプリのホームへ戻る
-window.__ishikenBack = () => { if (!$('det').hidden) { $('det').hidden = true; return true; } if (state === 'play') { pause(); return true; } if (state === 'title') return false; if (state === 'pau') { $('bend').click(); return true; } title(); return true; };
+window.__ishikenBack = () => { if ($('soundPanel').open) { $('soundPanel').close(); return true; } if (!$('det').hidden) { $('det').hidden = true; return true; } if (state === 'play') { pause(); return true; } if (state === 'title') return false; if (state === 'pau') { $('bend').click(); return true; } title(); return true; };
 window.__t = { step, get g() { return g; }, get state() { return state; }, S, set held(v) { held = v; }, start, finish, skill };
 title(); requestAnimationFrame(loop);
 }

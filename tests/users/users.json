@@ -1,0 +1,22 @@
+[
+ {"id":"fast","delay":0},
+ {"id":"senior","delay":180,"zoom":1.25},
+ {"id":"english","lang":"en-US"},
+ {"id":"large","zoom":1.5},
+ {"id":"back","backs":2},
+ {"id":"disconnect","offline":true},
+ {"id":"careful","delay":300},
+ {"id":"low-motion","calm":true},
+ {"id":"night","dark":true},
+ {"id":"touch","touch":true},
+ {"id":"short","height":480},
+ {"id":"landscape","height":360,"width":768},
+ {"id":"tablet","width":768,"touch":true},
+ {"id":"desktop","width":1280},
+ {"id":"small","width":320},
+ {"id":"zoom200","zoom":2},
+ {"id":"contrast","contrast":"more"},
+ {"id":"return","reload":true},
+ {"id":"slow","delay":500},
+ {"id":"hi-dpi","dpi":3}
+]
