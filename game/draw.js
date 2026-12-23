@@ -2,7 +2,8 @@
 const Draw = (() => {
   const { COLS, GOAL, LAYERS, layerAt } = Core;
   const cv = document.getElementById('cv'), cx = cv.getContext('2d');
-  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+  let focus = false;
   const COLOR = { '緑': '#5fe39a', '茶': '#d99a5b', 'ピンク': '#ff9ccb', '赤': '#ff5a6a', '黒': '#8f8ba8', '白': '#f4efff', '青': '#4f7dff', '黄': '#ffdf4d', '透明': '#c9efff', '水色': '#6fe0ff', '虹': '#d9a8ff', '紫': '#b27bff', '橙': '#ffa04a', '金銀': '#ffe39a' };
   // 地層の色:土・明るい所・暗い所・掘ったあとの奥の壁
   const PAL = [
@@ -190,7 +191,7 @@ const Draw = (() => {
     if (!W) return; tm += dt; spin += dt * (g.p.d > 0 || g.p.cd > 0 ? 7 : 1.5); squash = Math.max(0, squash - dt * 9); const p = g.p;
     lean += ((p.c - p.fx) * (p.d > 0 ? 1 : 0) - lean) * Math.min(1, dt * 12);
     const want = p.y + 0.5 - H / S * (demo ? 0.5 : 0.34); cam += (want - cam) * Math.min(1, dt * (Math.abs(want - cam) > 3 ? 14 : 8));
-    shake = Math.max(0, shake - dt * 0.9); const sh = calm ? 0 : shake;
+    shake = Math.max(0, shake - dt * 0.9); const calm = focus || reduced.matches; const sh = calm ? 0 : shake;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); const ox = Math.sin(tm * 71) * sh * S * 0.5, oy = -cam * S + Math.cos(tm * 83) * sh * S * 0.5;
     cx.fillStyle = '#ffb46a'; cx.fillRect(0, 0, W, H);
     if (cam < 1) { const q = cx.createLinearGradient(0, oy - S * 7, 0, oy); q.addColorStop(0, '#33306e'); q.addColorStop(.6, '#e0708a'); q.addColorStop(1, '#ffc27a'); cx.fillStyle = q; cx.fillRect(0, 0, W, Math.max(0, oy)); cx.fillStyle = '#4a2f5e'; const b = oy; cx.fillRect(W * .08, b - S * 1.9, W * .84, S * 1.9); poly(cx, [[W * .4, b - S * 1.9], [W * .5, b - S * 2.9], [W * .6, b - S * 1.9]], '#4a2f5e'); cx.fillStyle = '#ffdf9a'; for (let i = 0; i < 9; i++) if (i !== 4) cx.fillRect(W * (.13 + i * .0855), b - S * 1.4, S * .28, S * .42); cx.beginPath(); cx.arc(W / 2, b - S * 2.15, S * .19, 0, 7); cx.fill(); }
@@ -258,6 +259,7 @@ const Draw = (() => {
   }
   return {
     frame, on, pop, COLOR, get S() { return S; }, get cam() { return cam; },
+    setFocus(value) { focus = value; },
     pops: () => pops, reset(y) { cam = y - H / S * .34; parts = []; pops = []; rings = []; opens = []; chests = []; shake = flash = 0; },
     mates(l) { trail = []; mates = l.map(([n, c]) => { const img = new Image(); img.src = `img/f${(n - 1) / 123 | 0}.webp`; return { n, img, col: COLOR[c] }; }); },
     face(n) { const img = new Image(); img.src = `img/f${(n - 1) / 123 | 0}.webp`; face = { n, img }; },

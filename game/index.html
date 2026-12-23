@@ -145,7 +145,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .nt{display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line)}.nt.ok{color:var(--gold)}
 #det{z-index:3;align-content:safe center}#det h2{text-wrap:balance}#det i{width:min(56%,230px);aspect-ratio:5/6;border-radius:26px}#det h2{font-size:32px}#det p{margin:0;max-width:20em}
 </style>
-<section class="scr over" id="pau" hidden><h2 style="font-size:32px">ひと休み</h2><p id="pbn" style="margin:0;max-width:20em"></p><button class="pri" id="bres" style="max-width:300px">つづける</button><button class="sec" id="bpad" style="width:300px;max-width:100%"></button><button class="sec" id="bend" style="width:300px;max-width:100%">ここで部室にもどる</button></section>
+<section class="scr over" id="pau" hidden><h2 style="font-size:32px">ひと休み</h2><p id="pbn" style="margin:0;max-width:20em"></p><button class="pri" id="bres" style="max-width:300px">つづける</button><button class="sec" id="bpad" style="width:300px;max-width:100%"></button><button class="sec" id="pauseSound">音の設定</button><button class="sec" id="bend" style="width:300px;max-width:100%">ここで部室にもどる</button></section>
 <section class="scr over" id="res" hidden></section>
 <section class="scr pg" id="zuk" hidden></section>
 <section class="scr pg" id="how" hidden><div class="hd"><button class="ib" data-back aria-label="もどる"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>あそびかた</h2></div>
@@ -154,9 +154,28 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <section class="scr pg" id="notes" hidden></section>
 <section class="scr over" id="det" hidden></section>
 </main>
+<style>
+#soundPanel{background:#241a42;color:white;border:1px solid #a998d8;border-radius:18px;width:min(90vw,340px);max-height:90dvh;overflow:auto;padding:18px;margin:auto;touch-action:pan-y}
+#soundPanel::backdrop{background:#090419cc}
+#soundPanel label{display:flex;gap:10px;align-items:center;min-height:44px}
+#soundPanel input[type=range]{flex:1;min-width:0;height:40px;touch-action:pan-y}
+#soundPanel input[type=checkbox]{width:22px;height:22px}
+#soundPanel button{width:100%;margin-top:8px}
+#pau{align-content:safe center}
+html.focus *,html.focus *::before,html.focus *::after{animation:none!important;transition:none!important}
+</style>
+<dialog id="soundPanel" aria-label="音の設定">
+ <label><input type="checkbox" id="silent">無音</label>
+ <label>音楽<input type="range" id="music" min="0" max="100" step="5"></label>
+ <label>効果音<input type="range" id="effects" min="0" max="100" step="5"></label>
+ <label>声<input type="range" id="speech" min="0" max="100" step="5"></label>
+ <label><input type="checkbox" id="focusMode">集中モード</label>
+ <p>音楽を止め、揺れや点滅を抑えます。</p>
+ <button class="sec" id="soundClose">閉じる</button>
+</dialog>
 <script src="chars.js?v=6"></script>
 <script src="core.js?v=6"></script>
-<script src="sound.js?v=6"></script>
-<script src="draw.js?v=6"></script>
-<script src="ui.js?v=6"></script>
+<script src="sound.js?v=7"></script>
+<script src="draw.js?v=7"></script>
+<script src="ui.js?v=7"></script>
 </body></html>
