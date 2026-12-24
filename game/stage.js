@@ -10,7 +10,7 @@
     normal:['ふつう','🙂'], smile:['笑う','😊'], joy:['大喜び','😆'], surprise:['驚く','😮'],
     sweat:['汗','😅'], hurt:['痛い','😣'], focus:['決め顔','😎'], regret:['くやしい','😫']
   };
-  const art = {};
+  const art = window.stageFaces || {};
   if (!window.stageOffline) for (const name of Object.keys(faces)) {
     const img = new Image();
     img.onload = () => { art[name] = img.src; if ($('face')?.dataset.mood === name) face(name); };
@@ -61,7 +61,7 @@
   }
   function prize(event) {
     if (!event) return '';
-    const state=book.award(event,{saved:game.saved,best:game.best},clock.now());
+    const state=book.award(event,{saved:game.saved,best:game.best,triples:game.triples},clock.now());
     const msg={earned:'手に入れた！',owned:'獲得済み',closed:'開催期間が終了しました',
       short:'条件 ・ '+Season.describe(event),session:'保存できないため、この画面を開いている間のみ有効です'};
     return `<div class="season-prize">${badge(event.item)}<small>${esc(msg[state])}</small></div>`;
@@ -108,6 +108,7 @@
       }
       const files=new Set([location.pathname+'?stage=1',...window.stageScripts,
         'stage-core.js','season.js','stage.js','stage.css','stages.json','seasons.json',
+        ...Object.keys(faces).map(name=>'img/stage-face/'+name+'.webp'),
         'img/parts.webp','img/parts2.webp','img/b0.webp',...seasonal.map(r=>r.background),
         ...rows.filter(r=>r.status==='playable').map(r=>r.background)]);
       const cache=await caches.open('hakkutsu-stage-v1');
@@ -125,18 +126,24 @@
     mine.style.setProperty('--bg-img',visible.length ? scene(visible[0]) : 'none');
     mine.innerHTML = `<div class="menu">
       <div class="head"><span class="eyebrow">いしけん！ キラキラ発掘</span>${soundButton()}</div>
+      ${window.stageOffline?'':'<button id="classic" class="switch">← 369m版に戻る</button>'}
       <div class="menu-title"><div class="eyebrow">STAGE SELECT</div><h1 class="hero-title">どこを掘る？</h1></div>
       ${shelf()}
       ${visible.map(r => r.status==='playable' ? `<section class="panel tile">
         <div class="eyebrow">${r.event ? esc(r.start.slice(5).replace('-','/')+' 〜 '+r.end.slice(5).replace('-','/')+'　日本時間'+(r.event.temporaryArt?' ・ 仮の絵':'')) : 'STAGE '+r.id}</div><h2>${esc(r.name)}</h2>
         <div class="poster"><div class="portrait" style="${portrait(r)}"></div><div class="pod"></div></div>
         <strong>${esc(r.goal.text)}</strong>
-        <p>左右の道をタップして、落ちる先を選ぼう。<br>油で灯りを回復。最後は仲間のところへ！</p>
+        <p>毎段、中央からスタート。道をタップして選ぼう。<br>油で灯りを回復。最後は仲間のところへ！</p>
         ${r.event?`<div class="season-note">${badge(r.event.item)}<br>無料 ・ ${Season.describe(r.event)}</div>`:''}
         <button data-start="${r.id}" class="primary">掘りにいく</button></section>` :
         `<div class="later"><span>${r.id}　${esc(r.name)}</span><b>準備中</b><small>${esc(r.goal.text)}</small></div>`).join('') || '開催中のステージはありません'}
       </div>`;
     $('sound').onclick = toggle;
+    if ($('classic')) $('classic').onclick = () => {
+      const url=new URL(location.href);
+      url.searchParams.delete('stage');
+      location.assign(url.href);
+    };
     if (!window.stageOffline && navigator.serviceWorker && window.caches) {
       const button=document.createElement('button');
       button.className='switch';
@@ -222,9 +229,13 @@
     game.cells.forEach((c,i)=>{
       $('cell'+i).classList.toggle('hit',preview.includes(c) || c.x===lanes[game.lane] && c.y===0);
     });
+    const rule=game.row.event?.rule;
     $('hint').textContent = game.targets.some(t=>t.kind==='friend')?'仲間のいる道をタップ！':
       game.percent<40 && game.targets.some(t=>t.kind==='oil')?'油を取ってランプを回復しよう！':
-      game.round===1?'左・中央・右をタップして道を選ぼう':'同じ色の結晶がつながる道を探そう';
+      game.round===1?'毎段、中央からスタート。行きたい道をタップ！':
+      rule?.metric==='triples' && game.triples>=rule.min ? '3連鎖の目標を達成！':
+      rule?.metric==='triples' ? '3連鎖以上をねらおう　'+game.triples+' / '+rule.min+'回':
+      '同じ色の結晶がつながる道を探そう';
     face(game.targets.some(t=>t.kind==='friend')?'surprise':game.percent<40?'sweat':preview.length>=3?'focus':'normal');
   }
   function impact() {
@@ -295,8 +306,12 @@
       <div class="eyebrow">星の条件</div>
       <small>救出 ・ ${game.row.reward.chain}連鎖 ・ 灯り${game.row.reward.lampPercent}%以上</small>
       </div>`;
-    $('retry').onclick=()=>start(game.row);
-    $('backMenu').onclick=menu;
+    const retry=$('retry'),back=$('backMenu'),row=game.row;
+    retry.disabled=back.disabled=true;
+    // Keep the buttons visible while absorbing taps intended for the last descent.
+    setTimeout(()=>{retry.disabled=back.disabled=false},700);
+    retry.onclick=()=>start(row);
+    back.onclick=menu;
   }
   function pause() {
     if (!game || paused || ['done','rescue'].includes(game.phase)) return;

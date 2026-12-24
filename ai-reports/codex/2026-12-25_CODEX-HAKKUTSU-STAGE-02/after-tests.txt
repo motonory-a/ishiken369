@@ -1,0 +1,55 @@
+✔ kororin 2026-12-31 (6.453612ms)
+✔ kororin 2027-01-01 (0.928765ms)
+✔ kororin 2027-01-07 (0.453508ms)
+✔ kororin 2027-01-08 (0.528782ms)
+✔ kororin newyear-2027 閾値・再取得・終了後の再起動 (0.828645ms)
+✔ kororin 2027-01-24 (0.259995ms)
+✔ kororin 2027-01-25 (0.437209ms)
+✔ kororin 2027-02-03 (0.339444ms)
+✔ kororin 2027-02-04 (0.395112ms)
+✔ kororin setsubun-2027 閾値・再取得・終了後の再起動 (4.596548ms)
+✔ hakkutsu 2026-12-31 (0.303172ms)
+✔ hakkutsu 2027-01-01 (0.294316ms)
+✔ hakkutsu 2027-01-07 (0.318207ms)
+✔ hakkutsu 2027-01-08 (0.175853ms)
+✔ hakkutsu newyear-2027 閾値・再取得・終了後の再起動 (0.854586ms)
+✔ hakkutsu 2027-01-24 (0.383834ms)
+✔ hakkutsu 2027-01-25 (0.227953ms)
+✔ hakkutsu 2027-02-03 (5.209336ms)
+✔ hakkutsu 2027-02-04 (0.235276ms)
+✔ hakkutsu setsubun-2027 閾値・再取得・終了後の再起動 (0.082287ms)
+✔ 1行追加で両ゲームに反映、元の表を削除しても獲得品は残る (0.859947ms)
+✔ 時計ずれ -86400000ms、再同期・オフライン再起動 (4.660353ms)
+✔ 時計ずれ 86400000ms、再同期・オフライン再起動 (0.217505ms)
+✔ 新規オフライン、保存不可でも同じセッションで表示 (0.662684ms)
+✔ 有料、重複、日付不正、未知の条件を拒否 (0.93723ms)
+left 0 clear,3+,award / 1000 0 498 0
+right 0 clear,3+,award / 1000 0 502 0
+idle 0 clear,3+,award / 1000 0 0 0
+aim 0 clear,3+,award / 1000 1000 1000 1000
+left 8 clear,3+,award / 1000 0 498 0
+right 8 clear,3+,award / 1000 0 502 0
+idle 8 clear,3+,award / 1000 0 0 0
+aim 8 clear,3+,award / 1000 1000 1000 1000
+new: first, second, cumulative / 300 234 64 298
+✔ level 0 left (144.269599ms)
+✔ level 0 right (75.930531ms)
+✔ level 0 idle (44.633706ms)
+✔ level 0 aim (49.721491ms)
+✔ level 8 left (41.300724ms)
+✔ level 8 right (54.186967ms)
+✔ level 8 idle (37.401178ms)
+✔ level 8 aim (37.674117ms)
+✔ beginners, same policy as stage-check (15.215125ms)
+✔ reset between steps; crossing the third wave counts once per step (0.856656ms)
+✔ cached Date + Age at JST midnight; malformed ages cannot replace a good anchor (0.912856ms)
+✔ 逆順の100件から平均、中央値、P95、P99、最大を計算 (2.454188ms)
+✔ 順位の端数は切り上げ、空の地層は失敗 (0.984284ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 813.359795

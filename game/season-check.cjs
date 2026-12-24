@@ -54,7 +54,11 @@ for(const drift of [-86400000,86400000]){
     const store=mock(), base=jst('2027-01-07T23:59:59');
     let elapsed=0,wall=base+drift;
     const c=S.clock(store,()=>wall,()=>elapsed);
-    assert.equal(c.sync(new Date(base).toUTCString(),120),false);
+    assert(c.sync(new Date(base).toUTCString(),120));
+    assert.equal(c.now(),base+120000);
+    assert.equal(S.clock(store,()=>wall+5000,()=>0).now(),base+125000);
+    assert.equal(c.sync(new Date(0).toUTCString(),601),false);
+    assert.equal(c.now(),base+120000);
     assert(c.sync(new Date(base).toUTCString(),0));
     assert.equal(c.now(),base);
     elapsed+=1000;wall-=3600000;
