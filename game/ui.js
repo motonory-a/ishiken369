@@ -1,11 +1,14 @@
 /* 画面の流れ・指の操作・記録 */
 if (new URLSearchParams(location.search).get('stage') === '1') {
+  // Remember this version of the game shell before removing the old menu.
+  window.stageScripts = Array.from(document.scripts, s=>s.src)
+    .filter(src=>src && new URL(src).origin===location.origin);
   document.body.replaceChildren();
   const css = document.createElement('link');
   css.rel = 'stylesheet';
   css.href = 'stage.css';
   document.head.append(css);
-  for (const src of ['stage-core.js', 'stage.js']) {
+  for (const src of ['stage-core.js', 'season.js', 'stage.js']) {
     const script = document.createElement('script');
     script.async = false;
     script.src = src;

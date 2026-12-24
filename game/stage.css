@@ -82,3 +82,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 #mine:has(.overlay:not([hidden]):not(.result)) .face-slot{visibility:hidden}
 #mine .overlay.result{align-items:start;padding-top:268px;background:linear-gradient(transparent 230px,#10112ca8 340px);overflow:auto}
 @media(max-height:680px){#mine .overlay.result{padding-top:186px}}
+#mine .season-book{background:#181c39ee;border:1px solid #ffffff40;border-radius:14px;padding:12px;margin-bottom:14px;text-align:left}
+#mine .season-book summary{color:var(--gold);cursor:pointer}
+#mine .season-book div,#mine .season-prize{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;margin:8px 0;font-size:14px}
+#mine .season-item{display:inline-flex;align-items:center;vertical-align:middle;gap:6px;color:#ffe095}
+#mine .season-item i.ore{position:static;width:32px;display:inline-block}
+#mine .season-prize{justify-content:center;margin:0 0 15px}
+#mine .season-note{margin:10px 0 16px;font-size:14px}
