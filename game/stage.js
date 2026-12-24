@@ -44,23 +44,107 @@
       (i%4*100/3)+'% '+(Math.floor(i%12/4)*50)+'%';
   }
   const scene = r => 'url("'+r.background+'")';
+  // Only the ?stage=1 entry loads this adapter.
+  let storage;
+  try { storage=window.localStorage; } catch {}
+  const clock=Season.clock(storage);
+  const book=Season.collection('hakkutsu',storage);
+  let seasonal=[], configError=false;
+  const available=()=>active(rows,clock.now()).concat(
+    seasonal.filter(r=>Season.within(r.event,clock.now())));
+  const badge = item => `<span class="season-item"><i class="ore" style="${ore(item.sprite)}"></i>${esc(item.name)}</span>`;
+  function shelf() {
+    const items=book.list();
+    return (configError?'<p>季節の表を読み込めませんでした。</p>':'')+
+      (items.length?`<details class="season-book"><summary>集めた季節の結晶　${items.length}個</summary>
+        ${items.map(i=>`<div>${badge(i)}<small>${esc(i.earned)}${i.temporaryArt?' ・ 仮の絵':''}</small></div>`).join('')}</details>`:'');
+  }
+  function prize(event) {
+    if (!event) return '';
+    const state=book.award(event,{saved:game.saved,best:game.best},clock.now());
+    const msg={earned:'手に入れた！',owned:'獲得済み',closed:'開催期間が終了しました',
+      short:'条件 ・ '+Season.describe(event),session:'保存できないため、この画面を開いている間のみ有効です'};
+    return `<div class="season-prize">${badge(event.item)}<small>${esc(msg[state])}</small></div>`;
+  }
+  async function readJSON(path) {
+    const k='season.v1.data.'+path;
+    let data;
+    try {
+      const response=await fetch(path,{cache:'no-store'});
+      if (!response.ok) throw Error(path);
+      data=await response.json();
+      if (!Array.isArray(data)) throw Error(path);
+    } catch (error) {
+      data=JSON.parse(storage?.getItem(k) || 'null');
+      if (!Array.isArray(data)) throw error;
+    }
+    if(path==='seasons.json') Season.load(data,'hakkutsu');
+    try {storage?.setItem(k,JSON.stringify(data))} catch {}
+    return data;
+  }
+  async function syncClock() {
+    if (window.stageOffline) return;
+    const abort=new AbortController(), timeout=setTimeout(()=>abort.abort(),2500);
+    try {
+      const r=await fetch('seasons.json',{method:'HEAD',cache:'no-store',signal:abort.signal});
+      if (r.ok) clock.sync(r.headers.get('Date'),r.headers.get('Age'));
+    } catch {} finally { clearTimeout(timeout); }
+  }
+  // Use the site's existing worker, which falls back to caches.match(request).
+  // Its image cache alone is insufficient for an offline restart.
+  let offlineLabel='通信なしで開く準備', preparing=false;
+  async function prepareOffline() {
+    if (preparing || window.stageOffline || !navigator.serviceWorker || !window.caches) return;
+    preparing=true;
+    const label=text=>{
+      offlineLabel=text;
+      if ($('prepare')) $('prepare').textContent=text;
+    };
+    label('端末に保存中…');
+    try {
+      if (!navigator.serviceWorker.controller) {
+        await navigator.serviceWorker.register('../sw.js');
+        await navigator.serviceWorker.ready;
+      }
+      const files=new Set([location.pathname+'?stage=1',...window.stageScripts,
+        'stage-core.js','season.js','stage.js','stage.css','stages.json','seasons.json',
+        'img/parts.webp','img/parts2.webp','img/b0.webp',...seasonal.map(r=>r.background),
+        ...rows.filter(r=>r.status==='playable').map(r=>r.background)]);
+      const cache=await caches.open('hakkutsu-stage-v1');
+      // One atomic batch. Do not overwrite a known working copy with a fallback HTML page.
+      if (!navigator.onLine) throw Error('offline');
+      await cache.addAll([...files].map(src=>new Request(src,{cache:'no-cache'})));
+      label('端末に保存済み ・ 更新する');
+    } catch { label('通信を確認して保存を再試行'); }
+    finally { preparing=false; }
+  }
   function menu() {
     game = null;
     paused = false;
-    const visible = active(rows);
+    const visible = available().sort((a,b)=>Number(!!b.event)-Number(!!a.event));
     mine.style.setProperty('--bg-img',visible.length ? scene(visible[0]) : 'none');
     mine.innerHTML = `<div class="menu">
       <div class="head"><span class="eyebrow">いしけん！ キラキラ発掘</span>${soundButton()}</div>
       <div class="menu-title"><div class="eyebrow">STAGE SELECT</div><h1 class="hero-title">どこを掘る？</h1></div>
+      ${shelf()}
       ${visible.map(r => r.status==='playable' ? `<section class="panel tile">
-        <div class="eyebrow">STAGE ${r.id}</div><h2>${esc(r.name)}</h2>
+        <div class="eyebrow">${r.event ? esc(r.start.slice(5).replace('-','/')+' 〜 '+r.end.slice(5).replace('-','/')+'　日本時間'+(r.event.temporaryArt?' ・ 仮の絵':'')) : 'STAGE '+r.id}</div><h2>${esc(r.name)}</h2>
         <div class="poster"><div class="portrait" style="${portrait(r)}"></div><div class="pod"></div></div>
         <strong>${esc(r.goal.text)}</strong>
         <p>左右の道をタップして、落ちる先を選ぼう。<br>油で灯りを回復。最後は仲間のところへ！</p>
+        ${r.event?`<div class="season-note">${badge(r.event.item)}<br>無料 ・ ${Season.describe(r.event)}</div>`:''}
         <button data-start="${r.id}" class="primary">掘りにいく</button></section>` :
         `<div class="later"><span>${r.id}　${esc(r.name)}</span><b>準備中</b><small>${esc(r.goal.text)}</small></div>`).join('') || '開催中のステージはありません'}
       </div>`;
     $('sound').onclick = toggle;
+    if (!window.stageOffline && navigator.serviceWorker && window.caches) {
+      const button=document.createElement('button');
+      button.className='switch';
+      button.id='prepare';
+      button.textContent=offlineLabel;
+      button.onclick=prepareOffline;
+      mine.querySelector('.menu').append(button);
+    }
     for (const button of mine.querySelectorAll('[data-start]')) {
       const r = visible.find(r=>String(r.id)===button.dataset.start);
       button.closest(".tile").querySelector(".poster").style.setProperty('--scene',scene(r));
@@ -69,13 +153,13 @@
   }
 
   function start(row) {
-    if (!active(rows).includes(row)) return menu();
+    if (!available().includes(row)) return menu();
     game = new Run(row,level);
     paused = false;
     last = performance.now();
     mine.style.setProperty('--bg-img',scene(row));
     mine.innerHTML = `<div class="hud">
-      <div class="head"><span class="eyebrow">${row.id}　${esc(row.name)}</span><button id="pause" class="switch">一時停止</button></div>
+      <div class="head"><span class="eyebrow">${row.event?"季節":row.id}　${esc(row.name)}</span><button id="pause" class="switch">一時停止</button></div>
       <div class="meter">ランプ<div class="bar"><div id="fuel"></div></div><strong id="percent"></strong></div>
       </div>
       <div class="face-slot"><div id="face" role="img"></div></div>
@@ -201,11 +285,12 @@
     face(game.clear?'joy':'regret');
     const why=game.lamp<=0?'硬い岩をよけて油を取ろう':'最後は仲間のいる道を選ぼう';
     layer.innerHTML=`<div class="panel">
-      <div class="eyebrow">STAGE ${game.row.id}　${esc(game.row.name)}</div>
+      <div class="eyebrow">${game.row.event?"季節":"STAGE "+game.row.id}　${esc(game.row.name)}</div>
       <h2 class="hero-title">${game.clear?'救出成功！':'あと少し！'}</h2>
       <div class="stars" aria-label="星${game.stars}つ">${'★'.repeat(game.stars)}${'☆'.repeat(3-game.stars)}</div>
       <p>${game.clear?'最長 '+game.best+'連鎖　ランプ '+game.percent+'%':why}</p>
-      <button class="primary" id="retry">もう一度</button>
+      ${prize(game.row.event)}
+      <button class="primary" id="retry">${available().includes(game.row)?'もう一度':'ステージ一覧へ'}</button>
       <button id="backMenu">ステージを選ぶ</button>
       <div class="eyebrow">星の条件</div>
       <small>救出 ・ ${game.row.reward.chain}連鎖 ・ 灯り${game.row.reward.lampPercent}%以上</small>
@@ -258,12 +343,26 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
   addEventListener('resize',()=>{ if(game && !paused && game.phase==='fall') build() });
   async function boot(){
-    rows = window.stageOffline || await fetch('stages.json',{cache:'no-store'}).then(r=>r.json());
+    const sync=syncClock();
+    rows = window.stageOffline || await readJSON('stages.json');
+    try {
+      const table=window.stageOffline ? window.seasonOffline || [] : await readJSON('seasons.json');
+      seasonal=Season.load(table,'hakkutsu').map(event=>{
+        const base=rows.find(r=>r.id===event.rule.base && r.status==='playable');
+        if (!base) throw Error('季節の土台がありません');
+        const {name,start,end,background}=event;
+        return {...base,id:'season-'+event.id,name,start,end,background,event};
+      });
+    } catch { configError=true; }
+    await sync;
+    addEventListener('online',syncClock);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncClock()});
     menu();
+    if (!window.stageOffline && navigator.serviceWorker?.controller && navigator.onLine) prepareOffline();
     // Refresh the list across midnight in Japan, including after a background tab wakes.
-    let ids=active(rows).map(r=>r.id).join(',');
+    let ids=available().map(r=>r.id).join(',');
     setInterval(()=>{
-      const current=active(rows).map(r=>r.id).join(',');
+      const current=available().map(r=>r.id).join(',');
       if (!game && ids!==current) menu();
       ids=current;
     },1000);

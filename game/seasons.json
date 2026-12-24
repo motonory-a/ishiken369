@@ -1,0 +1,22 @@
+[
+  {
+    "id": "newyear-2027", "name": "お正月の宝さがし",
+    "start": "2027-01-01", "end": "2027-01-07",
+    "background": "img/lay3.webp", "temporaryArt": true,
+    "item": {"id":"newyear-2027-gem","name":"初日の出の結晶","sprite":10,"free":true},
+    "games": {
+      "hakkutsu": {"base":1,"metric":"saved","min":1},
+      "kororin": {"metric":"best","min":2}
+    }
+  },
+  {
+    "id": "setsubun-2027", "name": "節分の福集め",
+    "start": "2027-01-25", "end": "2027-02-03",
+    "background": "img/lay2.webp", "temporaryArt": true,
+    "item": {"id":"setsubun-2027-gem","name":"福豆の結晶","sprite":15,"free":true},
+    "games": {
+      "hakkutsu": {"base":1,"metric":"best","min":3},
+      "kororin": {"metric":"best","min":3}
+    }
+  }
+]
