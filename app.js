@@ -248,7 +248,6 @@ function vGirl(n){
   const fr = friendsOf(c);
   const on = store.get().includes(c.n);
   const prof = [["学年",c.grade],["身長",c.height],["誕生日",c.date],["部活の役割",c.role],["見た目",c.look],["小物",c.acc]].filter(x=>x[1]);
-  const w = wishesOf(c);
   return `
   <a class="back" href="#/girls">‹ 一覧へ</a>
   <section class="card hero2">
@@ -276,7 +275,6 @@ function vGirl(n){
       : `<a class="stone-img" href="#/stone/${encodeURIComponent(c.stone)}" style="--sc:${colorOf(c)};background:linear-gradient(160deg,#fff,${colorOf(c)}44)" aria-label="${esc(c.stone)}のページへ"></a>`; })()}
     <div><h3>${esc(c.stone)}</h3>
       <p class="muted">色：${esc(c.color||"—")}　仲間：${esc(c.group)}</p>
-      ${w.length? `<p><b>言い伝え</b>　${esc(WISH[w[0]].t)}</p>`:""}
     </div></div>
     ${(()=>{ const ph = (window.STONEPH||{})[c.n]; return ph? `<p class="ph-credit">写真：${esc(ph.by)}（<a href="${esc(ph.url)}" target="_blank" rel="noopener">${esc(ph.lic)}</a>・ウィキメディア・コモンズ）。写真は同じ種類の石の一例です</p>`:""; })()}
     ${isArtificial(c)? `<div class="note-art">この子の担当は、人の手でつくられた素材です（天然石ではありません）。</div>`:""}
@@ -317,6 +315,7 @@ function renderStones(){
   let r = stones().filter(s => (!q || s.name.includes(q)) && (!SS.color || s.color===SS.color) && (!SS.wish || WISH[SS.wish].c.includes(s.color)) && (!SS.month || s.list.some(c=>dateNum(c)>=SS.month*100 && dateNum(c)<SS.month*100+100)));
   const el = document.getElementById("slist"); if(!el) return;
   el.innerHTML = `<div class="count-row"><span>全 <b>${r.length}</b> 種類の石</span>${(SS.color||SS.wish||SS.month)?`<button class="chip" id="sclear">条件をクリア</button>`:""}</div>
+  ${SS.wish? `<p class="muted">${esc(WISH[SS.wish].t)}</p>`:""}
   ${r.length? `<div class="grid3">${r.map(s=>`<a class="scard" href="#/stone/${encodeURIComponent(s.name)}"><div class="stone-img" style="--sc:${colorOf(s.rep)};background:linear-gradient(160deg,#fff,${colorOf(s.rep)}55)"></div>${pic(s.rep,"face")}<b>${esc(s.name)}</b></a>`).join("")}</div>`:`<p class="center muted">該当する石がありません。条件を変えてみてね。</p>`}`;
 }
 function vStone(name){
@@ -329,7 +328,7 @@ function vStone(name){
     <div class="stone-img" style="--sc:${colorOf(c)};background:linear-gradient(160deg,#fff,${colorOf(c)}55)"></div>
     <div><h2 style="font-size:24px">${esc(s.name)}</h2><p class="muted">色：${esc(c.color||"—")}<br>仲間：${esc(c.group)}</p></div></div>
     ${(()=>{const h=s.list.find(x=>x.n>200&&x.hook);return h? `<p><b>特徴</b>　${esc(clean(h.hook).split("。")[0])}。</p>`:"";})()}
-    ${w.length? `<p><b>言い伝え</b>　${w.map(x=>esc(WISH[x].t)).slice(0,2).join("")}</p><p class="muted">願い事：${w.join("・")}</p>`:""}
+    ${w.length? `<p class="muted">願い事：${w.join("・")}</p>`:""}
     ${isArtificial(c)? `<div class="note-art">人の手でつくられた素材です（天然石ではありません）。</div>`:""}
   </section>
   <h2 class="sec-t">この石の担当の子</h2>
