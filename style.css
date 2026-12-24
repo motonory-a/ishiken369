@@ -498,3 +498,16 @@ body.at-home:not(.logo-out) .logo-img{opacity:0;transform:translateY(-8px);point
 /* 女の子ページの一番上の顔アップ(2026-12-07 アッキー決定) */
 .face-top{background:#fff;display:flex;justify-content:center}
 .face-top img{display:block;width:100%;max-width:480px;aspect-ratio:1/1;object-fit:cover;object-position:50% 30%}
+
+.store-tile{
+ display:grid;box-sizing:border-box;width:100%;max-width:358px;margin:24px auto;
+ padding:12px 13px 17px;gap:17px 13px;grid-template-columns:64px minmax(0,1fr);
+ border:1px solid #dccffb;border-radius:16px;background:#f3edff;color:#6751a0;
+ font:14px/1.4 system-ui,sans-serif;text-align:left;letter-spacing:normal
+}
+.store-tile .store-icon{width:64px;height:64px;border-radius:14px}
+.store-tile strong{display:block;font-size:17px;margin-bottom:5px}
+.store-tile:lang(en) strong{font-size:15px}
+.store-tile .store-link{grid-column:1/-1;display:grid;align-items:center;gap:clamp(6px,4vw,16px);grid-template-columns:1fr min(38%,113px);text-decoration:none}
+.store-tile .store-link span{color:white;background:#6751a0;text-align:center;border-radius:24px;font:bold 15px/1.4 system-ui,sans-serif;padding:13px 2px;min-height:48px;box-sizing:border-box}
+.store-tile .store-link img{width:100%;height:48px;object-fit:contain;display:block}

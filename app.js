@@ -131,10 +131,19 @@ function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navig
 function isAndroid(){ return /android/i.test(navigator.userAgent); }
 const PLAY_URL = "https://play.google.com/store/apps/details?id=jp.co.ryuride.ishikentalk";
 const APPSTORE_URL = "https://apps.apple.com/jp/app/id6848507377";
-function talkCard(){ // アプリの案内。iPhoneはApp Store、AndroidはGoogle Play、パソコンは両方
-  const ap = `<a class="btn pri" href="${APPSTORE_URL}" target="_blank" rel="noopener" data-applink="1">App Storeで見る</a>`, gp = `<a class="btn pri" href="${PLAY_URL}" target="_blank" rel="noopener" data-playlink="1">Google Playで見る</a>`;
-  return `<section class="card pad install-card"><h2 class="sec-t" style="margin-top:0">いしけん！トークで推しと話そう</h2>
-    <p class="muted" style="margin:0 0 8px">推しの子とチャットでおしゃべりできるアプリです。あなたの名前で呼んでくれて、キャラの声も聞けます。無料ではじめられます。</p><div class="row-btns">${isIOS() ? ap : isAndroid() ? gp : ap + gp}</div></section>`;
+function talkCard(){
+  const ios=isIOS();
+  const os=navigator.userAgent.match(/OS (\d+)[_.](\d+)/);
+  if(ios && os && (+os[1]<16 || (+os[1]===16 && +os[2]<4))) return "";
+  // Japanese Play listing verified. Do not infer the user's country from a network request.
+  if(!ios && !(isAndroid() && /^ja(-JP)?$/i.test(navigator.language))) return "";
+  return `<aside class="store-tile">
+    <img class="store-icon" src="img/icon/talk.jpg" alt="" width="64" height="64">
+    <div><strong>いしけん！トーク</strong>部員とAIでおしゃべり</div>
+    <a class="store-link" href="${ios?APPSTORE_URL:PLAY_URL}" target="_blank" rel="noopener noreferrer" ${ios?"data-applink":"data-playlink"}="1">
+      <span>アプリを見る</span>
+      <img alt="${ios?"App Store":"Google Play"}" src="img/icon/${ios?"apple-ja.svg":"play-ja.png"}">
+    </a></aside>`;
 }
 function installCard(){
   if(isAndroid()) return talkCard();
@@ -148,7 +157,18 @@ function installCard(){
 }
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if(typeof rerender==="function" && (location.hash===""||location.hash==="#/")) rerender(); });
 window.addEventListener("appinstalled", () => { installEvt = null; try{ gtag("event","app_installed"); }catch(e){} toast("ホーム画面に追加しました"); });
-document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-playlink]")){ try{ gtag("event","play_store_click"); }catch(err){} } if(e.target.closest && e.target.closest("[data-applink]")){ try{ gtag("event","app_store_click"); }catch(err){} } });
+let lastStoreClick=-Infinity;
+document.addEventListener("click", e => {
+  const link=e.target.closest(".store-tile .store-link");
+  if(!link)return;
+  if(performance.now()-lastStoreClick<800){e.preventDefault();return}
+  lastStoreClick=performance.now();
+  const apple=link.hasAttribute("data-applink");
+  if(typeof gtag==="function"){
+    gtag("event",apple?"app_store_click":"play_store_click");
+    gtag("event","app_card_click",{app:"ishiken",language:"ja",store:apple?"apple":"google"});
+  }
+});
 if("serviceWorker" in navigator){ window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(()=>{}); }); }
 try{ if(isStandalone()) gtag("event","open_from_homescreen"); }catch(e){}
 
