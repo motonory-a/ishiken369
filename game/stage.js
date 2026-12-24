@@ -1,0 +1,273 @@
+(() => {
+  'use strict';
+  const {Run, active, lanes} = Excavation;
+  const mine = document.createElement('main');
+  mine.id = 'mine';
+  document.body.append(mine);
+  const $ = id => document.getElementById(id);
+  const esc = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+  const faces = {
+    normal:['ふつう','🙂'], smile:['笑う','😊'], joy:['大喜び','😆'], surprise:['驚く','😮'],
+    sweat:['汗','😅'], hurt:['痛い','😣'], focus:['決め顔','😎'], regret:['くやしい','😫']
+  };
+  const art = {};
+  if (!window.stageOffline) for (const name of Object.keys(faces)) {
+    const img = new Image();
+    img.onload = () => { art[name] = img.src; if ($('face')?.dataset.mood === name) face(name); };
+    img.src = 'img/stage-face/'+name+'.webp';
+  }
+  function face(name) {
+    const slot = $('face');
+    slot.dataset.mood = name;
+    slot.setAttribute('aria-label',faces[name][0]);
+    slot.classList.toggle('art',!!art[name]);
+    slot.style.backgroundImage = art[name] ? 'url("'+art[name]+'")' : '';
+    slot.textContent = art[name] ? '' : faces[name][1];
+  }
+  let rows, game, paused = false, sound = false, level = 0, last = 0, phase, beat, rescueStep;
+  try {
+    const prev = JSON.parse(localStorage.getItem('ishiken-chika-1') || '{}');
+    level = Math.max(0,Number(prev.up?.lamp)||0);
+  } catch {}
+  function toggle() {
+    sound = !sound;
+    if (sound) Snd.init();
+    Snd.set(sound);
+    $('sound').textContent = sound ? '音あり' : '音なし';
+    $('sound').setAttribute('aria-pressed',String(sound));
+    if (sound) Snd.play('tap');
+  }
+  const soundButton = () => `<button class="switch" id="sound" aria-pressed="${sound}">${sound?'音あり':'音なし'}</button>`;
+  function portrait(r) {
+    const i=r.mechanics.friend-1;
+    return 'background-image:url(img/b'+Math.floor(i/12)+'.webp);background-position:'+
+      (i%4*100/3)+'% '+(Math.floor(i%12/4)*50)+'%';
+  }
+  const scene = r => 'url("'+r.background+'")';
+  function menu() {
+    game = null;
+    paused = false;
+    const visible = active(rows);
+    mine.style.setProperty('--bg-img',visible.length ? scene(visible[0]) : 'none');
+    mine.innerHTML = `<div class="menu">
+      <div class="head"><span class="eyebrow">いしけん！ キラキラ発掘</span>${soundButton()}</div>
+      <div class="menu-title"><div class="eyebrow">STAGE SELECT</div><h1 class="hero-title">どこを掘る？</h1></div>
+      ${visible.map(r => r.status==='playable' ? `<section class="panel tile">
+        <div class="eyebrow">STAGE ${r.id}</div><h2>${esc(r.name)}</h2>
+        <div class="poster"><div class="portrait" style="${portrait(r)}"></div><div class="pod"></div></div>
+        <strong>${esc(r.goal.text)}</strong>
+        <p>左右の道をタップして、落ちる先を選ぼう。<br>油で灯りを回復。最後は仲間のところへ！</p>
+        <button data-start="${r.id}" class="primary">掘りにいく</button></section>` :
+        `<div class="later"><span>${r.id}　${esc(r.name)}</span><b>準備中</b><small>${esc(r.goal.text)}</small></div>`).join('') || '開催中のステージはありません'}
+      </div>`;
+    $('sound').onclick = toggle;
+    for (const button of mine.querySelectorAll('[data-start]')) {
+      const r = visible.find(r=>String(r.id)===button.dataset.start);
+      button.closest(".tile").querySelector(".poster").style.setProperty('--scene',scene(r));
+      button.onclick = () => start(r);
+    }
+  }
+
+  function start(row) {
+    if (!active(rows).includes(row)) return menu();
+    game = new Run(row,level);
+    paused = false;
+    last = performance.now();
+    mine.style.setProperty('--bg-img',scene(row));
+    mine.innerHTML = `<div class="hud">
+      <div class="head"><span class="eyebrow">${row.id}　${esc(row.name)}</span><button id="pause" class="switch">一時停止</button></div>
+      <div class="meter">ランプ<div class="bar"><div id="fuel"></div></div><strong id="percent"></strong></div>
+      </div>
+      <div class="face-slot"><div id="face" role="img"></div></div>
+      <div class="objective"><span>${esc(row.goal.text)}</span><span id="progress"></span><span id="combo"></span></div>
+      <div class="pit" id="pit"><div id="field"></div><div class="pod" id="drill"></div></div>
+      <div class="controls"><div id="hint" class="hint" aria-live="polite"></div>
+      <div class="choices">${['左','中央','右'].map((s,i)=>`<button id="lane${i}">${s}<small id="label${i}"></small></button>`).join('')}</div></div>
+      <div class="overlay" id="overlay" hidden></div>`;
+    $('pause').onclick = pause;
+    $('pit').onpointerdown = e => {
+      const rect = $('pit').getBoundingClientRect();
+      choose(Math.min(2,Math.floor(3*(e.clientX-rect.left)/rect.width)));
+    };
+    lanes.forEach((_,i)=>$('lane'+i).onclick=()=>choose(i));
+    build();
+  }
+  function ore(n) {
+    return 'background-position:'+((n%6)*180/904*100)+'% '+(Math.floor(n/6)*180/724*100)+'%;';
+  }
+  const pos = x => (x+.5)*100/7+'%';
+  const labels = {stone:'硬い岩',oil:'油で回復',friend:'仲間',single:'結晶',pair:'結晶',vein:'結晶'};
+  function build() {
+    phase = 'fall';
+    $('drill').classList.remove('digging');
+    beat = rescueStep = 0;
+    $('overlay').hidden = true;
+    $('overlay').className = 'overlay';
+    $('overlay').onclick = null;
+    $('progress').textContent = game.round+' / '+game.row.terrain.length;
+    const pit = $('pit'), size = Math.min(pit.clientWidth/7,pit.clientHeight/6.15);
+    const top = pit.clientHeight-4*size;
+    const style = (x,y,w=1) => `left:${pos(x)};top:${top+y*size}px;width:${size*w}px;transform:translateX(-50%);`;
+    let html = lanes.map((x,i)=>`<div class="shaft" id="path${i}" style="left:${(x-.5)*100/7}%"></div>`).join('');
+    for(let y=0;y<4;y++) for(let x=0;x<7;x++) {
+      if (!game.cells.some(c=>c.x===x && c.y===y)) html+=`<div class="ore block" style="${style(x,y)}${ore((x+3*y+game.round)%4)}"></div>`;
+    }
+    game.cells.forEach((c,i)=>{
+      const sprite = c.kind==='gem'?c.color:c.kind==='oil'?29:26;
+      html+=`<div id="cell${i}" style="position:absolute;${style(c.x,c.y)}aspect-ratio:1">
+        <div class="${c.kind==='friend'?'friend':'ore'}" style="width:100%;${c.kind==='friend'?portrait(game.row):ore(sprite)}"></div></div>`;
+    });
+    $('field').innerHTML = html;
+    $('drill').style.width = Math.min(size*1.5,top*.85)+'px';
+    lanes.forEach((_,i)=>{
+      const t=game.targets[i];
+      $('label'+i).textContent=t.groups.length>1?t.groups.length+'連鎖':labels[t.kind];
+    });
+    choose(game.lane);
+    draw();
+  }
+  function choose(i) {
+    if (paused || game.phase!=='fall') return;
+    game.choose(i);
+    lanes.forEach((_,j)=>{
+      $('lane'+j).setAttribute('aria-pressed',String(j===game.lane));
+      $('path'+j).classList.toggle('on',j===game.lane);
+    });
+    $('drill').style.left = pos(lanes[game.lane]);
+    const preview = game.target.groups.flat();
+    game.cells.forEach((c,i)=>{
+      $('cell'+i).classList.toggle('hit',preview.includes(c) || c.x===lanes[game.lane] && c.y===0);
+    });
+    $('hint').textContent = game.targets.some(t=>t.kind==='friend')?'仲間のいる道をタップ！':
+      game.percent<40 && game.targets.some(t=>t.kind==='oil')?'油を取ってランプを回復しよう！':
+      game.round===1?'左・中央・右をタップして道を選ぼう':'同じ色の結晶がつながる道を探そう';
+    face(game.targets.some(t=>t.kind==='friend')?'surprise':game.percent<40?'sweat':preview.length>=3?'focus':'normal');
+  }
+  function impact() {
+    const t=game.target;
+    if (phase!=='break') {
+      $('drill').classList.add('digging');
+      phase='break';
+      if (!t.groups.length) {
+        const stone=t.kind==='stone';
+        face(stone?'hurt':'smile');
+        $('hint').textContent = stone?'硬い岩でランプ −'+game.m.rockCost:'油を発見！ ランプ回復';
+        const i=game.cells.findIndex(c=>c.y===0 && c.x===lanes[game.lane]);
+        $('cell'+i).firstElementChild.classList.add('broken');
+        if (sound) Snd.play(stone?'clink':'tap');
+      }
+    }
+    while (beat<game.beats) {
+      for(const cell of game.effects[beat].group) {
+        const el=$('cell'+game.cells.indexOf(cell));
+        el.firstElementChild.classList.add('broken');
+        el.classList.remove('hit');
+        el.classList.add('burst');
+      }
+      const next=game.target.groups[beat+1] || [];
+      for(const cell of next) $('cell'+game.cells.indexOf(cell)).classList.add('next-wave');
+      if (sound) Snd.play('gem',beat);
+      beat++;
+      face(beat>=3?'joy':'smile');
+      $('hint').textContent=beat===1?'結晶をくだいた！':beat+'連鎖！　光が次の結晶へ';
+    }
+  }
+  function rescue() {
+    const time=game.elapsed;
+    const step=time<.22?0:time<.52?1:time<.72?2:3;
+    if (phase==='rescue' && step===rescueStep) return;
+    phase='rescue';
+    rescueStep=step;
+    const layer=$('overlay');
+    layer.hidden=false;
+    layer.classList.toggle('flash',step===2);
+    layer.setAttribute('aria-label','救出の演出を飛ばす');
+    layer.onclick=()=>{ if(game?.phase==='rescue'){game.after();settle();} };
+    if (step===1 && sound) Snd.play('clink');
+    if (step===3) face('joy');
+    if (step===3 && sound) Snd.play('gem',3);
+    layer.innerHTML=step<3?`<div class="split"><div class="ore" style="${ore(22+step)}"></div></div>`:
+      `<div class="thanks"><b>${esc(window.CHARS[game.m.friend-1][1])}を助けた！</b><div class="portrait" style="${portrait(game.row)}"></div><p>${esc(game.m.line)}</p><small>タップで進む</small></div>`;
+  }
+  function settle() {
+    if(game.phase==='fall') return build();
+    const layer=$('overlay');
+    phase='done';
+    layer.hidden=false;
+    layer.classList.remove('flash');
+    layer.classList.add('result');
+    layer.removeAttribute('aria-label');
+    layer.onclick=null;
+    face(game.clear?'joy':'regret');
+    const why=game.lamp<=0?'硬い岩をよけて油を取ろう':'最後は仲間のいる道を選ぼう';
+    layer.innerHTML=`<div class="panel">
+      <div class="eyebrow">STAGE ${game.row.id}　${esc(game.row.name)}</div>
+      <h2 class="hero-title">${game.clear?'救出成功！':'あと少し！'}</h2>
+      <div class="stars" aria-label="星${game.stars}つ">${'★'.repeat(game.stars)}${'☆'.repeat(3-game.stars)}</div>
+      <p>${game.clear?'最長 '+game.best+'連鎖　ランプ '+game.percent+'%':why}</p>
+      <button class="primary" id="retry">もう一度</button>
+      <button id="backMenu">ステージを選ぶ</button>
+      <div class="eyebrow">星の条件</div>
+      <small>救出 ・ ${game.row.reward.chain}連鎖 ・ 灯り${game.row.reward.lampPercent}%以上</small>
+      </div>`;
+    $('retry').onclick=()=>start(game.row);
+    $('backMenu').onclick=menu;
+  }
+  function pause() {
+    if (!game || paused || ['done','rescue'].includes(game.phase)) return;
+    paused=true;
+    const layer=$('overlay');
+    layer.hidden=false;
+    layer.innerHTML=`<div class="panel"><div class="head">ひと休み${soundButton()}</div>
+      <p>油で回復。硬い岩は灯りを消費。<br>光る結晶をつなぎ、仲間の道へ。</p>
+      <button id="resume" class="primary">つづける</button><button id="backMenu">ステージを選ぶ</button></div>`;
+    $('resume').onclick=()=>{layer.hidden=true;paused=false;last=performance.now();if(game.phase==='fall')build()};
+    $('sound').onclick=toggle;
+    $('backMenu').onclick=menu;
+  }
+  function draw() {
+    const height=$('pit').clientHeight;
+    const top=height-4*Math.min($('pit').clientWidth/7,height/6.15);
+    const progress=game.phase==='fall'?game.elapsed/game.m.seconds:1;
+    const y=$('drill').clientWidth;
+    $('drill').style.top=(y*.92+(top-y*.92+6)*progress)+'px';
+    $('percent').textContent=game.percent+'%';
+    $('fuel').style.width=game.percent+'%';
+    $('combo').textContent=game.chain?game.chain+'連鎖':'最長 '+game.best;
+    if (game.phase==='break') impact();
+    if (game.phase==='rescue') rescue();
+  }
+  function frame(now) {
+    const dt=Math.max(0,Math.min(.05,(now-last)/1000));
+    last=now;
+    if(game && !paused && game.phase!=='done'){
+      game.tick(dt);
+      if(game.phase==='done'||game.phase==='fall' && phase!=='fall') settle();
+      else draw();
+    }
+    requestAnimationFrame(frame);
+  }
+  addEventListener('keydown',e=>{
+    if(!game)return;
+    if(e.key==='Escape')return paused?$('resume').click():pause();
+    if(e.key==='ArrowLeft') choose(game.lane-1);
+    if(e.key==='ArrowRight') choose(game.lane+1);
+    if(e.key==='ArrowDown') choose(1);
+    if(game.phase==='rescue' && e.key==='Enter') $('overlay').click();
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+  addEventListener('resize',()=>{ if(game && !paused && game.phase==='fall') build() });
+  async function boot(){
+    rows = window.stageOffline || await fetch('stages.json',{cache:'no-store'}).then(r=>r.json());
+    menu();
+    // Refresh the list across midnight in Japan, including after a background tab wakes.
+    let ids=active(rows).map(r=>r.id).join(',');
+    setInterval(()=>{
+      const current=active(rows).map(r=>r.id).join(',');
+      if (!game && ids!==current) menu();
+      ids=current;
+    },1000);
+    requestAnimationFrame(frame);
+  }
+  boot().catch(()=>{mine.textContent='ステージを読み込めません。もう一度開いてください。'});
+})();

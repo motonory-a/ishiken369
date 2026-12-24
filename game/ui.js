@@ -1,5 +1,18 @@
 /* 画面の流れ・指の操作・記録 */
-{
+if (new URLSearchParams(location.search).get('stage') === '1') {
+  document.body.replaceChildren();
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = 'stage.css';
+  document.head.append(css);
+  for (const src of ['stage-core.js', 'stage.js']) {
+    const script = document.createElement('script');
+    script.async = false;
+    script.src = src;
+    script.onerror = () => { document.body.textContent = '読み込めません。もう一度開いてください。'; };
+    document.body.append(script);
+  }
+} else {
 const $ = id => document.getElementById(id), { Game, GOAL, LAYERS, GIMMICK, SPECIAL, SKILLS, BONUS, OTOMO, UPGRADES, UP_MAX, upCost, layerAt, skillOf } = Core;
 const G = window.CHARS.map(([n, name, stone, color, pers, grade]) => ({ n, name, stone, color, pers, grade })), by = n => G[n - 1];
 const KEY = 'ishiken-chika-1';

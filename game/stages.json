@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1, "name": "校庭の下", "status": "playable",
+    "start": null, "end": null,
+    "goal": {"type":"rescue", "count":1, "text":"仲間を1人助ける"},
+    "background": "img/lay0.webp",
+    "terrain": [
+      ["vein","stone","oil"], ["oil","single","vein"],
+      ["vein","pair","single"], ["stone","oil","vein"],
+      ["vein","single","stone"], ["oil","stone","vein"],
+      ["stone","single","vein"], ["friend","single","stone"]
+    ],
+    "mechanics": {
+      "seconds":3.2, "settle":1.12, "beat":0.24, "shuffle":"mirror",
+      "lamp":100, "upgradeCap":2, "extraPerLevel":3, "drain":4.6,
+      "oil":24, "crystal":2, "rockCost":13,
+      "veins":[[[0,0],[0,1],[1,1],[1,2]],[[0,0],[0,1],[0,2]],[[0,0],[0,1],[-1,1],[0,2],[0,3]]],
+      "colors":[13,16,9], "friend":2, "line":"見つけてくれて、ありがとう！"
+    },
+    "reward":{"chain":4,"lampPercent":30,"item":null}
+  },
+  {
+    "id":2, "name":"水晶のほら穴", "status":"preview", "start":null, "end":null,
+    "goal":{"type":"chain","count":5,"text":"5連鎖をつなげる"},
+    "terrain":[], "mechanics":{}, "background":"img/lay1.webp", "reward":{}
+  },
+  {
+    "id":5, "name":"紫の大空洞", "status":"preview", "start":null, "end":null,
+    "goal":{"type":"large","count":2,"lampPercent":30,"text":"大結晶を2つくだき、灯りを3割残す"},
+    "terrain":[], "mechanics":{}, "background":"img/lay4.webp", "reward":{}
+  }
+]
