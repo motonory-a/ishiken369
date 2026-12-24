@@ -5,7 +5,7 @@
   const validDay = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) &&
     Number.isFinite(Date.parse(s)) && day(Date.parse(s)) === s;
   const key = s => typeof s === 'string' && /^[a-z0-9-]+$/.test(s);
-  const metrics = {hakkutsu:['saved','best'],kororin:['best','merges','score']};
+  const metrics = {hakkutsu:['saved','best','triples'],kororin:['best','merges','score']};
   const within = (event,ms) => day(ms)>=event.start && day(ms)<=event.end;
   function load(table,game) {
     if (!Array.isArray(table) || !Object.hasOwn(metrics,game)) throw Error('季節表の形式を確認してください');
@@ -30,7 +30,7 @@
     return events;
   }
   function describe({rule:{metric,min}}) {
-    return {saved:'仲間を'+min+'人助ける',best:min+'連鎖以上',merges:min+'回以上合体',score:min+'点以上'}[metric];
+    return {saved:'仲間を'+min+'人助ける',best:min+'連鎖以上',triples:'3連鎖以上を'+min+'回',merges:min+'回以上合体',score:min+'点以上'}[metric];
   }
 
   // Use a fresh same-origin HTTP Date when available. Keep elapsed time independent
@@ -47,11 +47,13 @@
     } catch {}
     function sync(date,age) {
       const ms=Date.parse(date);
-      if (!Number.isFinite(ms) || Number(age)>0) return false;
-      anchor=ms;
+      const seconds=String(age??0).trim();
+      if (!Number.isFinite(ms) || !/^\d+$/.test(seconds) || Number(seconds)>600) return false;
+      // A cached response's Date is the origin time. Age is measured in seconds.
+      anchor=ms+Number(seconds)*1000;
       origin=mono();
       source='server';
-      try { store.setItem(slot,JSON.stringify({server:ms,wall:wall()})); } catch {}
+      try { store.setItem(slot,JSON.stringify({server:anchor,wall:wall()})); } catch {}
       return true;
     }
     return {now:()=>anchor+Math.max(0,mono()-origin),sync,get source(){return source}};

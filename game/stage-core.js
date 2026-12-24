@@ -35,11 +35,13 @@
       this.rand = rand;
       this.max = this.m.lamp + Math.min(Math.max(0,level),this.m.upgradeCap)*this.m.extraPerLevel;
       this.lamp = this.max;
-      this.lane = 1;
+      this.triples = 0;
       this.best = this.saved = this.time = this.round = 0;
       this.next();
     }
     next() {
+      // A choice applies to exactly one descent, even after a mirrored row.
+      this.lane = 1;
       this.phase = 'fall';
       this.elapsed = this.chain = this.beats = 0;
       this.cells = [];
@@ -107,6 +109,7 @@
         this.effects.push({group, at:this.elapsed});
         this.lamp = Math.min(this.max,this.lamp+group.length*m.crystal);
         this.chain = this.beats;
+        if (this.beats === 3) this.triples++;
         this.best = Math.max(this.best,this.chain);
       }
       if (this.elapsed >= Math.max(m.settle,this.target.groups.length*m.beat)) this.after();
