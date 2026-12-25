@@ -143,9 +143,20 @@ function talkConditions(){
     <p>アプリ内購入は任意です。月額の部員パスと特別部員は自動更新です。会員は文字や声の回数を追加購入できます。</p>
   </div>`;
 }
+// 同じ利用条件とストアをホームと図鑑で共有。見本の選択内容は引き継がない。
+function talkGuide(title="いしけん！トークで推しと話そう"){
+  return `<div data-talk-guide>
+    <h2 class="sec-t" style="margin-top:0">${title}</h2>
+    ${talkConditions()}
+    <details><summary>声と履歴について</summary>
+      <p>キャラクターの声は会員特典です。無料でもログインボーナスの分は聞けます。</p>
+      <p>アプリの会話履歴は端末に残ります。話したことの要約は「思い出メモ」としてサーバーに最大90日保存されます。図鑑の会話見本のやりとりは保存しません。</p>
+    </details>
+    <div class="row-btns">${talkLinks()}</div>
+  </div>`;
+}
 function talkCard(){
-  return `<section class="card pad install-card"><h2 class="sec-t" style="margin-top:0">いしけん！トークで推しと話そう</h2>
-    ${talkConditions()}<div class="row-btns">${talkLinks()}</div></section>`;
+  return `<section class="card pad install-card">${talkGuide()}</section>`;
 }
 function installCard(){
   if(isAndroid()) return talkCard();
@@ -159,7 +170,17 @@ function installCard(){
 }
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if(typeof rerender==="function" && (location.hash===""||location.hash==="#/")) rerender(); });
 window.addEventListener("appinstalled", () => { installEvt = null; try{ gtag("event","app_installed"); }catch(e){} toast("ホーム画面に追加しました"); });
-document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-playlink]")){ try{ gtag("event","play_store_click"); }catch(err){} } if(e.target.closest && e.target.closest("[data-applink]")){ try{ gtag("event","app_store_click"); }catch(err){} } });
+document.addEventListener("click", e => {
+  const link=e.target.closest?.("[data-playlink],[data-applink]");
+  if(!link)return;
+  const source=link.closest("[data-sample]")?"sample":link.closest("[data-member-talk]")?"profile":"home";
+  try{
+    gtag("event",link.hasAttribute("data-playlink")?"play_store_click":"app_store_click",{
+      talk_entry:source, page_location:"https://motonory-a.github.io/ishiken369/",
+      page_title:"いしけん！", page_referrer:""
+    });
+  }catch(err){}
+});
 if("serviceWorker" in navigator){ window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(()=>{}); }); }
 try{ if(isStandalone()) gtag("event","open_from_homescreen"); }catch(e){}
 
@@ -281,9 +302,11 @@ const samples = new Map([
   ]]
 ]);
 function sampleCard(c){
-  if(!samples.has(c.n)) return "";
-  return `<section class="card pad install-card" data-sample="${c.n}" aria-label="${esc(c.name)}との会話の見本">
-    <button class="btn wide" data-trial="open" aria-controls="trial" aria-expanded="false">ひと言、話してみる</button>
+  if(!samples.has(c.n)) return `<section class="card pad install-card" data-member-talk>
+    ${talkGuide("いしけん！トークで話そう")}
+  </section>`;
+  return `<section class="card pad install-card" data-member-talk data-sample="${c.n}" aria-label="${esc(c.name)}との会話の見本">
+    <button class="btn wide" data-trial="open" aria-controls="trial" aria-expanded="false">会話の見本を試す</button>
     <div id="trial" hidden>
       <p>会話の見本です。選んだ言葉に、用意した返事が出ます。アプリではAIが返事を作ります。</p>
       <div data-turn></div>
@@ -312,13 +335,7 @@ function showSample(button){
     <div class="card res" tabindex="-1">${pic(c)}
       <div class="res-tx"><b>${esc(c.name)}</b><div class="bubble">${esc(pair[1])}</div></div>
     </div>
-    <h2 class="sec-t">いしけん！トーク</h2>
-    ${talkConditions()}
-    <details><summary>声と履歴について</summary>
-      <p>キャラクターの声は会員特典です。無料でもログインボーナスの分は聞けます。</p>
-      <p>アプリの会話履歴は端末に残ります。話したことの要約は「思い出メモ」としてサーバーに最大90日保存されます。この見本のやりとりは保存しません。</p>
-    </details>
-    <div class="row-btns">${talkLinks()}</div>
+    ${talkGuide()}
     <button class="btn wide" data-trial="again">もうひとつ試す</button>` : `
     <h2 class="sec-t" tabindex="-1">${esc(c.name)}に何を聞く？</h2>
     <div class="opts">${lines.map(([q],i)=>`<button class="opt" data-trial="${i}">${esc(q)}</button>`).join("")}</div>`;
