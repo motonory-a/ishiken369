@@ -61,7 +61,7 @@ function pic(c, cls="", full=false){
   const src = full ? mainSrc(c) : bustSrc(c);
   const style = `--c1:${colorOf(c)}55;--c2:${colorOf(c)}cc`;
   const ph = `<div class="ph"${src?' hidden':''}><i></i><b>${esc(c.name.slice(0,1))}</b></div>`;
-  const im = src ? `<img src="${esc(src)}" alt="${esc(c.name)}（${esc(c.stone)}）" loading="lazy" decoding="async" onerror="this.remove();this.nextElementSibling.hidden=false">` : "";
+  const im = src ? `<img src="${esc(src)}" alt="${esc(c.name)}（${esc(c.stone)}）" loading="lazy" decoding="async" onerror="this.nextElementSibling.hidden=false;this.remove()">` : "";
   return `<div class="pic ${cls}" style="${style}">${im}${ph}</div>`;
 }
 function heart(c){ const on = store.get().includes(c.n); return `<button class="heart${on?' on':''}" data-oshi="${c.n}" aria-label="${esc(c.name)}を推しに登録" aria-pressed="${on}"><i></i></button>`; }
@@ -630,6 +630,7 @@ function route(){
     default: html = vNotFound();
   }
   app.innerHTML = html;
+  if(p==="girl" && BY.has(+a)) window.mountMemberVideos?.(app,BY.get(+a));
   watchThumbnails();
   document.body.classList.toggle("at-home", !p); topLogoCheck();
   if(!p){ const el=document.querySelector('[data-count]'); if(el){ const to=+el.dataset.count, t0=performance.now(); const step=t=>{ const k=Math.min(1,(t-t0)/1400); el.textContent=Math.round(to*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(step); }; requestAnimationFrame(step); } }
