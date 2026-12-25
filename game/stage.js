@@ -48,7 +48,7 @@
   let storage;
   try { storage=window.localStorage; } catch {}
   const clock=Season.clock(storage);
-  const book=Season.collection('hakkutsu',storage);
+  const book=Season.collection('hakkutsu',()=>window.localStorage);
   let seasonal=[], configError=false;
   const available=()=>active(rows,clock.now()).concat(
     seasonal.filter(r=>Season.within(r.event,clock.now())));
@@ -310,8 +310,31 @@
     retry.disabled=back.disabled=true;
     // Keep the buttons visible while absorbing taps intended for the last descent.
     setTimeout(()=>{retry.disabled=back.disabled=false},700);
-    retry.onclick=()=>start(row);
-    back.onclick=menu;
+    // A press starting on a disabled button can still generate a click after
+    // it becomes enabled. Match the whole gesture within this result only.
+    let down=null, released=null;
+    function resetPress(){down=released=null;}
+    layer.onpointerdown=e=>{
+      resetPress();
+      if (e.isPrimary && e.button===0 && (e.target===retry || e.target===back) && !e.target.disabled)
+        down={button:e.target,id:e.pointerId};
+    };
+    layer.onpointercancel=resetPress;
+    layer.onpointerup=e=>{
+      const hit=document.elementFromPoint(e.clientX,e.clientY);
+      released=down && down.id===e.pointerId && down.button===hit ? hit : null;
+      down=null;
+    };
+    function activate(button,action){
+      button.onclick=e=>{
+        // Keyboard and assistive activation have no preceding pointer.
+        const allowed=e.detail===0 || released===button;
+        resetPress();
+        if (allowed && !button.disabled && button.isConnected && layer===$('overlay')) action();
+      };
+    }
+    activate(retry,()=>start(row));
+    activate(back,menu);
   }
   function pause() {
     if (!game || paused || ['done','rescue'].includes(game.phase)) return;
