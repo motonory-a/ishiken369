@@ -243,6 +243,8 @@
     const rule=game.row.event?.rule;
     $('hint').textContent = game.targets.some(t=>t.kind==='friend')?'仲間のいる道をタップ！':
       game.percent<40 && game.targets.some(t=>t.kind==='oil')?'油を取ってランプを回復しよう！':
+      game.row.event?.rule.course && game.triples<2 && game.targets.some(t=>t.kind==='vein')?
+        '同じ色が3つ以上つながる側を選ぼう '+game.triples+' / 2回':
       game.round===1?'毎段、中央からスタート。行きたい道をタップ！':
       rule?.metric==='triples' && game.triples>=rule.min ? '3連鎖の目標を達成！':
       rule?.metric==='triples' ? '3連鎖以上をねらおう　'+game.triples+' / '+rule.min+'回':
@@ -399,8 +401,7 @@
       seasonal=Season.load(table,'hakkutsu').map(event=>{
         const base=rows.find(r=>r.id===event.rule.base && r.status==='playable');
         if (!base) throw Error('季節の土台がありません');
-        const {name,start,end,background}=event;
-        return {...base,id:'season-'+event.id,name,start,end,background,event};
+        return Excavation.seasonStage(base,event);
       });
     } catch { configError=true; }
     await sync;
