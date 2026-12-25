@@ -53,7 +53,10 @@
   const available=()=>active(rows,clock.now()).concat(
     seasonal.filter(r=>Season.within(r.event,clock.now())));
   // Resolve art from the current catalogue, including crystals earned with the old sprite.
-  const catalogItem=item=>seasonal.find(r=>r.event.item.id===item.id)?.event;
+  // Upgrade only the old New Year artwork. Keep historical item IDs and earned days.
+  const sunrise={temporaryArt:false,background:'img/sun-v1.webp',gemArt:'img/sun-gem-v1.webp'};
+  const catalogItem=item=>seasonal.find(r=>r.event.item.id===item.id)?.event ??
+    (item.id==='newyear-2027-gem' ? sunrise : undefined);
   mine.addEventListener('error',e=>{
     if (e.target.matches?.('img.gem-art')) e.target.hidden=true;
   },true);
@@ -399,6 +402,7 @@
     try {
       const table=window.stageOffline ? window.seasonOffline || [] : await readJSON('seasons.json');
       seasonal=Season.load(table,'hakkutsu').map(event=>{
+        if(event.id==='newyear-2027' && event.temporaryArt) event={...event,...sunrise};
         const base=rows.find(r=>r.id===event.rule.base && r.status==='playable');
         if (!base) throw Error('季節の土台がありません');
         return Excavation.seasonStage(base,event);

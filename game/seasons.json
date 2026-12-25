@@ -2,7 +2,7 @@
   {
     "id": "newyear-2027", "name": "お正月の宝さがし",
     "start": "2027-01-01", "end": "2027-01-07",
-    "background": "img/lay3.webp", "temporaryArt": true,
+    "background": "img/sun-v1.webp", "gemArt": "img/sun-gem-v1.webp", "temporaryArt": false,
     "item": {"id":"newyear-2027-gem","name":"初日の出の結晶","sprite":10,"free":true},
     "games": {
       "hakkutsu": {"base":1,"start":"2026-12-31","metric":"saved","min":1},
