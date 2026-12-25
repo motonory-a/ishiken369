@@ -1,0 +1,86 @@
+// Run with Playwright and Chromium from the repository root. Never open a store.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const path=require('node:path'),fs=require('node:fs');
+const root=path.resolve(__dirname,'..');
+const origin='https://local.invalid';
+const ap='https://apps.apple.com/jp/app/id6848507377';
+const gp='https://play.google.com/store/apps/details?id=jp.co.ryuride.ishikentalk';
+const cases=[
+ ['Android',360,[gp]],['iPhone',393,[ap]],['Desktop',980,[ap,gp]],['Android offline',320,[gp]]
+];
+const names=['','スイ','アメリア'];
+const replies=[[],['今日は青','窓ぎわで水晶'],['銀色かな','部活のしおり']];
+(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM});
+ try{
+  for(const [ua,width,links] of cases){
+   const p=await b.newPage({viewport:{width,height:800},userAgent:ua,serviceWorkers:'block',hasTouch:ua!=='Desktop'});
+   const errors=[],outgoing=[];
+   p.setDefaultTimeout(4000);
+   p.on('pageerror',e=>errors.push(e.stack));
+   p.on('popup',()=>errors.push('unexpected popup'));
+   await p.route('**/*',r=>{
+    const u=new URL(r.request().url());
+    const file=path.resolve(root,'.'+(u.pathname==='/'?'/index.html':u.pathname));
+    if(u.origin!==origin||r.request().method()!=='GET'){
+     outgoing.push(u.origin);
+     return r.abort();
+    }
+    if(!file.startsWith(root+path.sep)||!fs.existsSync(file))return r.abort();
+    if(ua.endsWith('offline') && u.pathname.startsWith('/img/'))return r.abort();
+    return r.fulfill({path:file});
+   });
+   const data=()=>p.evaluate(()=>[location.href,JSON.stringify(localStorage),JSON.stringify(sessionStorage),JSON.stringify(window.dataLayer)]);
+   for(const n of [1,2]){
+    await p.goto(origin+'/#/girl/'+n);
+    const card=p.locator('[data-sample="'+n+'"]');
+    await card.waitFor();
+    const btn=k=>card.locator('[data-trial="'+k+'"]');
+    const snapshot=await data(),outside=outgoing.length;
+    assert.equal(await card.locator('input,textarea,a').count(),0);
+    await btn('open').press('Enter');
+    assert.equal(await card.locator('a').count(),0);
+    assert.match(await card.innerText(),/用意した返事/);
+    assert.equal(await card.locator('.opt').count(),2);
+    await btn('close').click();
+    assert.equal(await btn('open').getAttribute('aria-expanded'),'false');
+    await btn('open').click();
+    for(const i of [0,1]){
+     const q=await btn(i).innerText();
+     await btn(i).click();
+     assert.equal(await card.locator('.opt').count(),0);
+     const result=await card.innerText();
+     assert(result.includes(q)&&result.includes(names[n])&&result.includes(replies[n][i]));
+     assert.match(result,/13歳以上.*18歳未満.*保護者の同意.*アプリ内購入/);
+     assert.deepEqual(await card.locator('a').evaluateAll(as=>as.map(a=>a.href)),links);
+     assert.equal(await card.locator('.bubble').count(),1);
+     assert.deepEqual(await data(),snapshot);
+     assert.equal(outgoing.length,outside);
+     assert(await card.evaluate(e=>Array.from(e.querySelectorAll('button,a,.bubble')).every(el=>el.scrollWidth<=el.clientWidth+1)));
+     if(ua.endsWith('offline')){
+      await card.locator('.pic .ph').waitFor();
+      assert.equal(await card.locator('.pic b').innerText(),names[n][0]);
+     }
+     if(process.env.SHOTS&&i===0)await card.screenshot({path:path.join(process.env.SHOTS,ua+n+'.png')});
+     if(!i)await btn('again').click();
+    }
+    await btn('close').click();
+    assert.equal(await card.locator('a,.bubble').count(),0);
+    assert.equal(await p.evaluate(()=>document.activeElement.dataset.trial),'open');
+    await p.locator('[data-oshi-big]').click();
+    assert.equal(await p.locator('[data-oshi-big]').getAttribute('aria-pressed'),'true');
+    assert.equal(await btn('open').getAttribute('aria-expanded'),'false');
+   }
+   await p.goto(origin+'/#/girl/3');
+   await p.locator('[data-oshi-big="3"]').waitFor();
+   assert.equal(await p.locator('[data-sample]').count(),0);
+   await p.goBack();
+   await p.locator('[data-sample="2"]').waitFor();
+   assert.equal(await p.locator('.res .bubble').count(),0);
+   assert.deepEqual(errors,[]);
+   console.log(ua,width,'4 replies, close, return, favorite, other member OK');
+   await p.close();
+  }
+ }finally{await b.close()}
+})();

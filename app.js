@@ -61,7 +61,7 @@ function pic(c, cls="", full=false){
   const src = full ? mainSrc(c) : bustSrc(c);
   const style = `--c1:${colorOf(c)}55;--c2:${colorOf(c)}cc`;
   const ph = `<div class="ph"${src?' hidden':''}><i></i><b>${esc(c.name.slice(0,1))}</b></div>`;
-  const im = src ? `<img src="${esc(src)}" alt="${esc(c.name)}（${esc(c.stone)}）" loading="lazy" decoding="async" onerror="this.remove();this.nextElementSibling.hidden=false">` : "";
+  const im = src ? `<img src="${esc(src)}" alt="${esc(c.name)}（${esc(c.stone)}）" loading="lazy" decoding="async" onerror="this.nextElementSibling.hidden=false;this.remove()">` : "";
   return `<div class="pic ${cls}" style="${style}">${im}${ph}</div>`;
 }
 function heart(c){ const on = store.get().includes(c.n); return `<button class="heart${on?' on':''}" data-oshi="${c.n}" aria-label="${esc(c.name)}を推しに登録" aria-pressed="${on}"><i></i></button>`; }
@@ -131,10 +131,13 @@ function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navig
 function isAndroid(){ return /android/i.test(navigator.userAgent); }
 const PLAY_URL = "https://play.google.com/store/apps/details?id=jp.co.ryuride.ishikentalk";
 const APPSTORE_URL = "https://apps.apple.com/jp/app/id6848507377";
-function talkCard(){ // アプリの案内。iPhoneはApp Store、AndroidはGoogle Play、パソコンは両方
+function talkLinks(){ // アプリの案内。iPhoneはApp Store、AndroidはGoogle Play、パソコンは両方
   const ap = `<a class="btn pri" href="${APPSTORE_URL}" target="_blank" rel="noopener" data-applink="1">App Storeで見る</a>`, gp = `<a class="btn pri" href="${PLAY_URL}" target="_blank" rel="noopener" data-playlink="1">Google Playで見る</a>`;
+  return isIOS() ? ap : isAndroid() ? gp : ap + gp;
+}
+function talkCard(){
   return `<section class="card pad install-card"><h2 class="sec-t" style="margin-top:0">いしけん！トークで推しと話そう</h2>
-    <p class="muted" style="margin:0 0 8px">推しの子とチャットでおしゃべりできるアプリです。あなたの名前で呼んでくれて、キャラの声も聞けます。無料ではじめられます。</p><div class="row-btns">${isIOS() ? ap : isAndroid() ? gp : ap + gp}</div></section>`;
+    <p class="muted" style="margin:0 0 8px">推しの子とチャットでおしゃべりできるアプリです。あなたの名前で呼んでくれて、キャラの声も聞けます。無料ではじめられます。</p><div class="row-btns">${talkLinks()}</div></section>`;
 }
 function installCard(){
   if(isAndroid()) return talkCard();
@@ -242,6 +245,59 @@ function renderList(){
 }
 function dateNum(c){ const m=(c.date||"").match(/(\d+)月(\d+)日/); return m? +m[1]*100+ +m[2] : 9999; }
 
+// 図鑑だけの一往復。選んだ内容はこのカードだけに表示する。
+const samples = new Map([
+  [1, [
+    ["透明な石、何色と合わせる？", "わたし、今日は青！　でも白い糸を通したらどう見えるかも気になるな。"],
+    ["いま何してるの？", "窓ぎわで水晶をくるくる回してたの。机に落ちる光まで動くんだよ。"]
+  ]],
+  [2, [
+    ["紫に合う色は？", "……銀色かな。紫の隣に、ひとつだけ置いてみたい。"],
+    ["いま何してるの？", "部活のしおりを作ってるの。……押し花を入れる場所、ここでいいと思う？"]
+  ]]
+]);
+function sampleCard(c){
+  if(!samples.has(c.n)) return "";
+  return `<section class="card pad install-card" data-sample="${c.n}" aria-label="${esc(c.name)}との会話の見本">
+    <button class="btn wide" data-trial="open" aria-controls="trial" aria-expanded="false">ひと言、話してみる</button>
+    <div id="trial" hidden>
+      <p>会話の見本です。選んだ言葉に、用意した返事が出ます。アプリではAIが返事を作ります。</p>
+      <div data-turn></div>
+      <button class="btn wide" data-trial="close">図鑑へ戻る</button>
+    </div>
+  </section>`;
+}
+function showSample(button){
+  const card=button.closest("[data-sample]");
+  const c=BY.get(+card.dataset.sample), lines=samples.get(c.n);
+  const open=card.querySelector('[data-trial="open"]'), panel=card.querySelector("#trial");
+  const turn=card.querySelector("[data-turn]");
+  const action=button.dataset.trial;
+  const close=action==="close" || (button===open && !panel.hidden);
+  open.setAttribute("aria-expanded", String(!close));
+  panel.hidden=close;
+  if(close){
+    turn.replaceChildren();
+    open.focus();
+    open.scrollIntoView({block:"center"});
+    return;
+  }
+  const pair=lines[Number(action)];
+  turn.innerHTML=pair ? `
+    <p>あなた「${esc(pair[0])}」</p>
+    <div class="card res" tabindex="-1">${pic(c)}
+      <div class="res-tx"><b>${esc(c.name)}</b><div class="bubble">${esc(pair[1])}</div></div>
+    </div>
+    <h2 class="sec-t">いしけん！トーク</h2>
+    <p>アプリでは部員を選んで、自分の言葉で話せます。13歳以上向け。18歳未満の方は保護者の同意が必要です。アプリ内購入があります。</p>
+    <div class="row-btns">${talkLinks()}</div>
+    <button class="btn wide" data-trial="again">もうひとつ試す</button>` : `
+    <h2 class="sec-t" tabindex="-1">${esc(c.name)}に何を聞く？</h2>
+    <div class="opts">${lines.map(([q],i)=>`<button class="opt" data-trial="${i}">${esc(q)}</button>`).join("")}</div>`;
+  turn.querySelector("[tabindex]").focus({preventScroll:true});
+  (pair ? turn : card).scrollIntoView({block:"center"});
+}
+
 function vGirl(n){
   const c = BY.get(n); if(!c) return vNotFound();
   const v = IMG[c.n]; const scenes = (v && typeof v==="object" && v.scenes) || [];
@@ -264,6 +320,7 @@ function vGirl(n){
       <button class="btn pink" data-oshi-big="${c.n}" aria-pressed="${on}">${on? "♥ 推し登録ずみ":"♡ 推しに登録"}</button>
     </div>
   </section>
+  ${sampleCard(c)}
   ${scenes.length? `<h2 class="sec-t">${esc(c.name)}のいろんな顔</h2><div class="scenes">${scenes.map(s=>`<a class="scene" href="${esc(s)}" data-scenezoom="1"><img src="${esc(s)}" alt="${esc(c.name)}のイラスト" loading="lazy"></a>`).join("")}</div>`:""}
   <h2 class="sec-t">プロフィール</h2>
   <div class="card pad"><dl class="prof">${prof.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}
@@ -795,6 +852,7 @@ async function share(text){
 document.addEventListener("click", e=>{
   const t = e.target.closest("button"); if(!t) return;
   const d = t.dataset;
+  if(d.trial!==undefined){ showSample(t); return; }
   if(d.oshi){ e.preventDefault(); const on = toggleOshi(+d.oshi); t.classList.toggle("on", store.get().includes(+d.oshi)); t.setAttribute("aria-pressed", String(store.get().includes(+d.oshi))); return; }
   if(d.oshiBig){ toggleOshi(+d.oshiBig); rerender(); return; }
   if(d.f!==undefined){ LS[d.f] = d.v; LS.shown = 40; rerender(); return; }
