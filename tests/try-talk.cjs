@@ -7,15 +7,17 @@ const origin='https://local.invalid';
 const ap='https://apps.apple.com/jp/app/id6848507377';
 const gp='https://play.google.com/store/apps/details?id=jp.co.ryuride.ishikentalk';
 const cases=[
- ['Android',360,[gp]],['iPhone',393,[ap]],['Desktop',980,[ap,gp]],['Android offline',320,[gp]]
+ ['Android',360,[gp]],['Android large',360,[gp]],['iPhone',393,[ap]],['Desktop',980,[ap,gp]],['Android offline',320,[gp]]
 ];
-const names=['','スイ','アメリア'];
-const replies=[[],['今日は青','窓ぎわで水晶'],['銀色かな','部活のしおり']];
+const names=['','スイ','アメリア','ロゼ','トラナ','ルチカ','ルリ'];
+const replies=[[],['今日は青','窓ぎわで水晶'],['銀色かな','部活のしおり'],
+ ['おそろいのしおり','自分のカップ'],['石を傾ける','八回'],['窓辺で三十枚','五回目'],['黄鉄鉱','ルーペ']];
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM});
  try{
   for(const [ua,width,links] of cases){
-   const p=await b.newPage({viewport:{width,height:800},userAgent:ua,serviceWorkers:'block',hasTouch:ua!=='Desktop'});
+   const large=ua.endsWith('large');
+   const p=await b.newPage({viewport:{width,height:large?640:800},isMobile:large,userAgent:ua,serviceWorkers:'block',hasTouch:ua!=='Desktop'});
    const errors=[],outgoing=[];
    p.setDefaultTimeout(4000);
    p.on('pageerror',e=>errors.push(e.stack));
@@ -32,10 +34,31 @@ const replies=[[],['今日は青','窓ぎわで水晶'],['銀色かな','部活�
     return r.fulfill({path:file});
    });
    const data=()=>p.evaluate(()=>[location.href,JSON.stringify(localStorage),JSON.stringify(sessionStorage),JSON.stringify(window.dataLayer)]);
-   for(const n of [1,2]){
+   for(const n of [1,2,3,4,5,6]){
     await p.goto(origin+'/#/girl/'+n);
     const card=p.locator('[data-sample="'+n+'"]');
     await card.waitFor();
+    if(large && n===1)await p.evaluate(()=>{
+      const done=new WeakSet();
+      const scale=()=>{
+        const sizes=new Map();
+        for(const e of document.querySelectorAll('body *'))if(!done.has(e)){
+          sizes.set(e,parseFloat(getComputedStyle(e).fontSize));
+        }
+        for(const [e,s] of sizes){done.add(e);e.style.fontSize=(s*1.3)+'px'}
+      };
+      scale();
+      new MutationObserver(scale).observe(document.body,{subtree:true,childList:true});
+    });
+    const visible=async(first,last)=>{
+      if(!large)return;
+      const [start,top,end,bottom]=await card.evaluate(async(el,[a,b])=>{
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        return [el.querySelector(a).getBoundingClientRect().top,document.querySelector('.hd').getBoundingClientRect().bottom,
+          el.querySelector(b).getBoundingClientRect().bottom,document.querySelector('.tabs').getBoundingClientRect().top];
+      },[first,last]);
+      assert(start>=top && end<=bottom,JSON.stringify({n,first,start,top,end,bottom}));
+    };
     const btn=k=>card.locator('[data-trial="'+k+'"]');
     const snapshot=await data(),outside=outgoing.length;
     assert.equal(await card.locator('input,textarea,a').count(),0);
@@ -47,9 +70,11 @@ const replies=[[],['今日は青','窓ぎわで水晶'],['銀色かな','部活�
     assert.equal(await btn('open').getAttribute('aria-expanded'),'false');
     await btn('open').click();
     for(const i of [0,1]){
+     await visible('#trial','[data-trial="close"]');
      const q=await btn(i).innerText();
      await btn(i).click();
      assert.equal(await card.locator('.opt').count(),0);
+     await visible('[data-turn]','.bubble');
      const result=await card.innerText();
      assert(result.includes(q)&&result.includes(names[n])&&result.includes(replies[n][i]));
      assert.match(result,/13歳以上.*18歳未満.*保護者の同意.*アプリ内購入/);
@@ -70,16 +95,19 @@ const replies=[[],['今日は青','窓ぎわで水晶'],['銀色かな','部活�
     assert.equal(await p.evaluate(()=>document.activeElement.dataset.trial),'open');
     await p.locator('[data-oshi-big]').click();
     assert.equal(await p.locator('[data-oshi-big]').getAttribute('aria-pressed'),'true');
+    // 登録上限は5人。各ケース後に解除して次の人を試す。
+    await p.locator("[data-oshi-big]").click();
+    assert.equal(await p.locator("[data-oshi-big]").getAttribute("aria-pressed"),"false");
     assert.equal(await btn('open').getAttribute('aria-expanded'),'false');
    }
-   await p.goto(origin+'/#/girl/3');
-   await p.locator('[data-oshi-big="3"]').waitFor();
+   await p.goto(origin+'/#/girl/7');
+   await p.locator('[data-oshi-big="7"]').waitFor();
    assert.equal(await p.locator('[data-sample]').count(),0);
    await p.goBack();
-   await p.locator('[data-sample="2"]').waitFor();
+   await p.locator('[data-sample="6"]').waitFor();
    assert.equal(await p.locator('.res .bubble').count(),0);
    assert.deepEqual(errors,[]);
-   console.log(ua,width,'4 replies, close, return, favorite, other member OK');
+   console.log(ua,width,'12 replies, close, return, favorite, other member OK');
    await p.close();
   }
  }finally{await b.close()}

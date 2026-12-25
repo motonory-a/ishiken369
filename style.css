@@ -498,3 +498,16 @@ body.at-home:not(.logo-out) .logo-img{opacity:0;transform:translateY(-8px);point
 /* 女の子ページの一番上の顔アップ(2026-12-07 アッキー決定) */
 .face-top{background:#fff;display:flex;justify-content:center}
 .face-top img{display:block;width:100%;max-width:480px;aspect-ratio:1/1;object-fit:cover;object-position:50% 30%}
+
+/* 図鑑の会話見本。文字を拡大しても質問と返事を折り返す */
+[data-sample] :is(.btn,.opt){white-space:normal;min-width:0;min-height:48px;overflow-wrap:anywhere;line-height:1.45}
+[data-sample] #trial p{margin:10px 0;line-height:1.5}
+[data-sample] .res-tx{min-width:0;overflow-wrap:anywhere}
+[data-sample] .bubble{line-height:1.55}
+@media(max-width:420px){
+  [data-sample] .res{grid-template-columns:26% minmax(0,1fr);align-items:start;gap:8px}
+  [data-sample] .res .pic{height:103px}
+  [data-sample] .opt{padding:10px 14px;border-radius:22px}
+  [data-sample] .sec-t{margin:12px 0 8px}
+  [data-sample] [data-trial="close"]{margin-top:10px}
+}

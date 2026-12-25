@@ -254,6 +254,22 @@ const samples = new Map([
   [2, [
     ["紫に合う色は？", "……銀色かな。紫の隣に、ひとつだけ置いてみたい。"],
     ["いま何してるの？", "部活のしおりを作ってるの。……押し花を入れる場所、ここでいいと思う？"]
+  ]],
+  [3, [
+    ["ピンクの石で何を作る？", "おそろいのしおり！　ねえ、ひもを結ぶとこだけ、ちょっと手伝ってくれる？"],
+    ["いま何してるの？", "みんなの分のお茶をいれてたの。あっ、自分のカップ忘れちゃった！"]
+  ]],
+  [4, [
+    ["金色の線、動いた？", "見えた？　石を傾けるとスッと走るんだ。よし、次は反対から！"],
+    ["いま何してるの？", "石を立てるのに挑戦中！　もう八回倒れたけど、次こそいける！"]
+  ]],
+  [5, [
+    ["金色の針をきれいに撮るには？", "光を横から当ててみて。ふふ、この一枚のために窓辺で三十枚も撮ったの。"],
+    ["いま何してるの？", "展示のリボンを結んでるの。左右ぴったりでしょ？　……五回目でやっとね。"]
+  ]],
+  [6, [
+    ["青い石の金色の点は何？", "黄鉄鉱という鉱物よ。この三つをつないで、二人だけの星座に名前をつけない？"],
+    ["いま何してるの？", "ルーペで石の模様を描き写してるの。ほら、この白いところ、雲みたいでしょう？"]
   ]]
 ]);
 function sampleCard(c){
@@ -295,7 +311,12 @@ function showSample(button){
     <h2 class="sec-t" tabindex="-1">${esc(c.name)}に何を聞く？</h2>
     <div class="opts">${lines.map(([q],i)=>`<button class="opt" data-trial="${i}">${esc(q)}</button>`).join("")}</div>`;
   turn.querySelector("[tabindex]").focus({preventScroll:true});
-  (pair ? turn : card).scrollIntoView({block:"center"});
+  // 固定欄の高さは文字サイズで変わる。質問と答えの先頭を欄の下にそろえる。
+  requestAnimationFrame(()=>{
+    if(!panel.isConnected || panel.hidden) return;
+    const top=document.querySelector(".hd").getBoundingClientRect().bottom;
+    scrollBy({top:(pair ? turn : panel).getBoundingClientRect().top-top-10,behavior:"instant"});
+  });
 }
 
 function vGirl(n){
