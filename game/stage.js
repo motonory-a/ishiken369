@@ -52,12 +52,22 @@
   let seasonal=[], configError=false;
   const available=()=>active(rows,clock.now()).concat(
     seasonal.filter(r=>Season.within(r.event,clock.now())));
-  const badge = item => `<span class="season-item"><i class="ore" style="${ore(item.sprite)}"></i>${esc(item.name)}</span>`;
+  // Resolve art from the current catalogue, including crystals earned with the old sprite.
+  const catalogItem=item=>seasonal.find(r=>r.event.item.id===item.id)?.event;
+  mine.addEventListener('error',e=>{
+    if (e.target.matches?.('img.gem-art')) e.target.hidden=true;
+  },true);
+  const crystal=item=>{
+    const src=catalogItem(item)?.gemArt;
+    if (src) return `<i class="ore" style="${ore(item.sprite)}"><img class="gem-art" alt="" width="32" height="32" src="${esc(window.seasonArt?.[src]||src)}"></i>`;
+    return `<i class="ore" style="${ore(item.sprite)}"></i>`;
+  };
+  const badge = item => `<span class="season-item">${crystal(item)}${esc(item.name)}</span>`;
   function shelf() {
     const items=book.list();
     return (configError?'<p>季節の表を読み込めませんでした。</p>':'')+
       (items.length?`<details class="season-book"><summary>集めた季節の結晶　${items.length}個</summary>
-        ${items.map(i=>`<div>${badge(i)}<small>${esc(i.earned)}${i.temporaryArt?' ・ 仮の絵':''}</small></div>`).join('')}</details>`:'');
+        ${items.map(i=>`<div>${badge(i)}<small>${esc(i.earned)}${(catalogItem(i)||i).temporaryArt?' ・ 仮の絵':''}</small></div>`).join('')}</details>`:'');
   }
   function prize(event) {
     if (!event) return '';
@@ -110,6 +120,7 @@
         'stage-core.js','season.js','stage.js','stage.css','stages.json','seasons.json',
         ...Object.keys(faces).map(name=>'img/stage-face/'+name+'.webp'),
         'img/parts.webp','img/parts2.webp','img/b0.webp',...seasonal.map(r=>r.background),
+        ...seasonal.map(r=>r.event.gemArt).filter(Boolean),
         ...rows.filter(r=>r.status==='playable').map(r=>r.background)]);
       const cache=await caches.open('hakkutsu-stage-v1');
       // One atomic batch. Do not overwrite a known working copy with a fallback HTML page.
@@ -232,6 +243,8 @@
     const rule=game.row.event?.rule;
     $('hint').textContent = game.targets.some(t=>t.kind==='friend')?'仲間のいる道をタップ！':
       game.percent<40 && game.targets.some(t=>t.kind==='oil')?'油を取ってランプを回復しよう！':
+      game.row.event?.rule.course && game.triples<2 && game.targets.some(t=>t.kind==='vein')?
+        '同じ色が3つ以上つながる側を選ぼう '+game.triples+' / 2回':
       game.round===1?'毎段、中央からスタート。行きたい道をタップ！':
       rule?.metric==='triples' && game.triples>=rule.min ? '3連鎖の目標を達成！':
       rule?.metric==='triples' ? '3連鎖以上をねらおう　'+game.triples+' / '+rule.min+'回':
@@ -388,8 +401,7 @@
       seasonal=Season.load(table,'hakkutsu').map(event=>{
         const base=rows.find(r=>r.id===event.rule.base && r.status==='playable');
         if (!base) throw Error('季節の土台がありません');
-        const {name,start,end,background}=event;
-        return {...base,id:'season-'+event.id,name,start,end,background,event};
+        return Excavation.seasonStage(base,event);
       });
     } catch { configError=true; }
     await sync;

@@ -55,3 +55,8 @@ function onSeasonEnd(selected, g) {
 
 - Node.js 22以上で `node --test game/season-check.cjs` を実行。
 - 出力したいフォルダで `node /リポジトリの場所/game/season-sample.cjs` を実行。season-hakkutsu.html と season-kororin.html ができる。発掘では試験日を変えて季節のステージを遊ぶ。ころりんではボタンで最大連鎖を渡して取得を試す。どちらも見本専用の保存先。終了翌日に切り替え、一覧に品物が残ることを確認する。
+
+## 2027年の画像更新
+- お正月は game/img/ に新しい版番号つきの WebP を置く。seasons.json の newyear-2027 直下の background を img/sun-v1.webp に変え、同じ深さに "gemArt":"img/sun-gem-v1.webp" を追加。両方を確認したら temporaryArt を false にする。
+- item.id、sprite、保存キー、開催日を変更しない。旧記録も今の絵で表示。保存済み端末で同名画像が残らないよう、変更時は別名にする。season-sample.cjs は見本用で、公開フォルダの外で実行する。
+- 節分だけ games.hakkutsu.course で easy または normal を指定。どちらも鉱脈は左右各1回で、段と順番が変わる。中央と左右固定で結晶の条件を満たさないことを node setsubun-check.cjs で確認。

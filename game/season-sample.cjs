@@ -88,6 +88,7 @@ fs.writeFileSync('season-hakkutsu.html',header+`<style>${css}
 </style><script>
 window.stageOffline=${JSON.stringify(stages).replaceAll('<','\\u003c')};
 window.seasonOffline=table;
+window.seasonArt=${JSON.stringify(Object.fromEntries(table.filter(e=>e.gemArt).map(e=>[e.gemArt,image(e.gemArt)])))};
 window.stageFaces=${JSON.stringify(Object.fromEntries(
   ['normal','smile','joy','surprise','sweat','hurt','focus','regret']
     .map(name=>[name,image('img/stage-face/'+name+'.webp')])))};

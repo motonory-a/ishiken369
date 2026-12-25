@@ -14,7 +14,11 @@ self.addEventListener("fetch", e => {
   if (url.origin !== location.origin) return;
   const isImg = /\.(webp|png|jpg|jpeg|gif|svg)$/i.test(url.pathname);
   if (isImg) {
-    e.respondWith(caches.open(VER + "-img").then(c => c.match(req).then(hit => hit || fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }))));
+    e.respondWith(caches.open(VER + "-img").then(c => c.match(req).then(async hit => {
+      if (!hit && url.pathname.startsWith(new URL('game/img/', self.registration.scope).pathname)) {
+        hit = await caches.match(req, {cacheName:'hakkutsu-stage-v1'});
+      }
+      return hit || fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }); })));
     return;
   }
   e.respondWith(fetch(req).then(res => { if (res.ok) caches.open(VER).then(c => c.put(req, res.clone())); return res; }).catch(() => caches.match(req).then(hit => hit || caches.match("index.html"))));

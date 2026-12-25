@@ -28,6 +28,19 @@
     }
   }
 
+  function seasonStage(base,event) {
+    const {name,start,end,background}=event;
+    const row={...base,id:'season-'+event.id,name,start,end,background,event};
+    const course=event.rule.course;
+    if (!course) return row;
+    if (!['easy','normal'].includes(course)) throw Error('節分の地形を確認してください');
+    const rest=course==='easy'?['pair','single','oil']:['stone','single','pair'];
+    // One long vein on each wall. The descent picks the order and depths.
+    row.terrain=[rest,['vein','single','stone'],['oil','pair','single'],rest,
+      ['single','pair','oil'],['stone','single','vein'],['oil','single','pair'],['friend','single','stone']];
+    return row;
+  }
+
   class Run {
     constructor(row, level, rand = Math.random) {
       this.row = row;
@@ -37,6 +50,13 @@
       this.lamp = this.max;
       this.triples = 0;
       this.best = this.saved = this.time = this.round = 0;
+      if (row.event?.rule.course) {
+        this.course=row.terrain.slice();
+        const swap=(a,b)=>{[this.course[a],this.course[b]]=[this.course[b],this.course[a]]};
+        swap(1,Math.floor(rand()*3));
+        swap(5,3+Math.floor(rand()*3));
+        this.reverseVeins=rand()<.5;
+      }
       this.next();
     }
     next() {
@@ -47,9 +67,11 @@
       this.cells = [];
       this.effects = [];
       this.round++;
-      const kinds = this.row.terrain[this.round-1].slice();
+      const kinds = (this.course || this.row.terrain)[this.round-1].slice();
       // The central shaft crosses short seams. Long veins run along the walls.
-      if (this.m.shuffle === 'mirror') {
+      if (this.course && kinds.includes('vein')) {
+        if (this.reverseVeins) kinds.reverse();
+      } else if (this.m.shuffle === 'mirror') {
         if (this.rand()<.5) kinds.reverse();
       } else if (this.m.shuffle) {
         for (let i=kinds.length-1; i>0; --i) {
@@ -119,7 +141,7 @@
       else this.next();
     }
   }
-  const api = {active, waves, Run, lanes};
+  const api = {active, waves, Run, lanes, seasonStage};
   if (typeof module !== 'undefined') module.exports = api;
   else root.Excavation = api;
 })(globalThis);

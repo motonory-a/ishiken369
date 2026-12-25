@@ -47,7 +47,15 @@ with sync_playwright() as pw:
         assert '手に入れた' in p.inner_text('.season-prize')
         assert p.evaluate("JSON.parse(localStorage.getItem('season.v1.hakkutsu.item.newyear-2027-gem')).earned")=='2026-12-31'
         assert old==p.evaluate("localStorage.getItem('ishiken-chika-1')")
-        p.evaluate('shift+=8*86400000')
+        p.evaluate('shift+=86400000')
+        p.tap('#backMenu')
+        assert p.locator(season).count()==1
+        assert '2026-12-31' in p.locator('.season-book').text_content()
+        p.evaluate('shift+=7*86400000')
+        p.wait_for_selector(season,state='detached')
+        # A new run on an ordinary row retains the same collection.
+        p.tap('[data-start="1"]')
+        p.evaluate('''()=>{let now=performance.now();for(let i=0;i<1400&&!document.querySelector('#retry');i++)step(now+=43)}''')
         p.tap('#backMenu')
         assert p.locator(season).count()==0
         assert '2026-12-31' in p.locator('.season-book').text_content()
