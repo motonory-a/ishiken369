@@ -19,7 +19,6 @@
           !validDay(start) || start>row.end || !validDay(row.start) || !validDay(row.end) || row.end<row.start ||
           !/^img\/[a-zA-Z0-9_-]+\.webp$/.test(row.background) ||
           (row.gemArt!=null && !/^img\/[a-zA-Z0-9_-]+\.webp$/.test(row.gemArt)) ||
-          (rule.course!=null && !['easy','normal'].includes(rule.course)) ||
           !key(item?.id) || items.has(item.id) || typeof item.name!=='string' || !item.name.trim() ||
           !Number.isInteger(item.sprite) || item.sprite<8 || item.sprite>21 || item.free!==true ||
           Object.keys(item).some(k=>!['id','name','sprite','free'].includes(k)) ||
