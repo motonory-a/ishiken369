@@ -1,0 +1,11 @@
+# いしけん！〜天然石研究部〜｜369人の部員を石や質問から探す
+
+> 私立結晶ヶ丘学園の天然石研究部を舞台に、天然石をモチーフにした369人の部員を紹介します。好きな石や8つの質問から、気になる部員を探せます。
+
+## 使い方とよくある質問
+
+- [よくある質問](https://motonory-a.github.io/ishiken369/#faq)
+- [部員一覧](https://motonory-a.github.io/ishiken369/#/girls)
+- [石から探す](https://motonory-a.github.io/ishiken369/#/stones)
+- [質問から探す](https://motonory-a.github.io/ishiken369/#/quiz)
+- [推しベスト5](https://motonory-a.github.io/ishiken369/#/oshi)
