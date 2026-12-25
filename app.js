@@ -131,10 +131,32 @@ function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navig
 function isAndroid(){ return /android/i.test(navigator.userAgent); }
 const PLAY_URL = "https://play.google.com/store/apps/details?id=jp.co.ryuride.ishikentalk";
 const APPSTORE_URL = "https://apps.apple.com/jp/app/id6848507377";
-function talkCard(){ // アプリの案内。iPhoneはApp Store、AndroidはGoogle Play、パソコンは両方
+function talkLinks(){ // アプリの案内。iPhoneはApp Store、AndroidはGoogle Play、パソコンは両方
   const ap = `<a class="btn pri" href="${APPSTORE_URL}" target="_blank" rel="noopener" data-applink="1">App Storeで見る</a>`, gp = `<a class="btn pri" href="${PLAY_URL}" target="_blank" rel="noopener" data-playlink="1">Google Playで見る</a>`;
-  return `<section class="card pad install-card"><h2 class="sec-t" style="margin-top:0">いしけん！トークで推しと話そう</h2>
-    <p class="muted" style="margin:0 0 8px">推しの子とチャットでおしゃべりできるアプリです。あなたの名前で呼んでくれて、キャラの声も聞けます。無料ではじめられます。</p><div class="row-btns">${isIOS() ? ap : isAndroid() ? gp : ap + gp}</div></section>`;
+  return isIOS() ? ap : isAndroid() ? gp : ap + gp;
+}
+// 見本とホームで、ストアへ進む前の案内をそろえる。
+function talkConditions(){
+  return `<div data-talk-conditions>
+    <p>アプリは13歳以上が対象です。18歳未満の方は、利用前と購入前に保護者の同意が必要です。</p>
+    <p>会話と声の利用には、AIへの送信に同意が必要です。無料では推し1人と文字で話せます。1日の回数には上限があります。</p>
+    <p>アプリ内購入は任意です。月額の部員パスと特別部員は自動更新です。会員は文字や声の回数を追加購入できます。</p>
+  </div>`;
+}
+// 同じ利用条件とストアをホームと図鑑で共有。見本の選択内容は引き継がない。
+function talkGuide(title="いしけん！トークで推しと話そう"){
+  return `<div data-talk-guide>
+    <h2 class="sec-t" style="margin-top:0">${title}</h2>
+    ${talkConditions()}
+    <details><summary>声と履歴について</summary>
+      <p>キャラクターの声は会員特典です。無料でもログインボーナスの分は聞けます。</p>
+      <p>アプリの会話履歴は端末に残ります。話したことの要約は「思い出メモ」としてサーバーに最大90日保存されます。図鑑の会話見本のやりとりは保存しません。</p>
+    </details>
+    <div class="row-btns">${talkLinks()}</div>
+  </div>`;
+}
+function talkCard(){
+  return `<section class="card pad install-card">${talkGuide()}</section>`;
 }
 function installCard(){
   if(isAndroid()) return talkCard();
@@ -148,7 +170,17 @@ function installCard(){
 }
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if(typeof rerender==="function" && (location.hash===""||location.hash==="#/")) rerender(); });
 window.addEventListener("appinstalled", () => { installEvt = null; try{ gtag("event","app_installed"); }catch(e){} toast("ホーム画面に追加しました"); });
-document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-playlink]")){ try{ gtag("event","play_store_click"); }catch(err){} } if(e.target.closest && e.target.closest("[data-applink]")){ try{ gtag("event","app_store_click"); }catch(err){} } });
+document.addEventListener("click", e => {
+  const link=e.target.closest?.("[data-playlink],[data-applink]");
+  if(!link)return;
+  const source=link.closest("[data-sample]")?"sample":link.closest("[data-member-talk]")?"profile":"home";
+  try{
+    gtag("event",link.hasAttribute("data-playlink")?"play_store_click":"app_store_click",{
+      talk_entry:source, page_location:"https://motonory-a.github.io/ishiken369/",
+      page_title:"いしけん！", page_referrer:""
+    });
+  }catch(err){}
+});
 if("serviceWorker" in navigator){ window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(()=>{}); }); }
 try{ if(isStandalone()) gtag("event","open_from_homescreen"); }catch(e){}
 
@@ -242,6 +274,80 @@ function renderList(){
 }
 function dateNum(c){ const m=(c.date||"").match(/(\d+)月(\d+)日/); return m? +m[1]*100+ +m[2] : 9999; }
 
+// 図鑑だけの一往復。選んだ内容はこのカードだけに表示する。
+const samples = new Map([
+  [1, [
+    ["透明な石、何色と合わせる？", "わたし、今日は青！　でも白い糸を通したらどう見えるかも気になるな。"],
+    ["いま何してるの？", "窓ぎわで水晶をくるくる回してたの。机に落ちる光まで動くんだよ。"]
+  ]],
+  [2, [
+    ["紫に合う色は？", "……銀色かな。紫の隣に、ひとつだけ置いてみたい。"],
+    ["いま何してるの？", "部活のしおりを作ってるの。……押し花を入れる場所、ここでいいと思う？"]
+  ]],
+  [3, [
+    ["ピンクの石で何を作る？", "おそろいのしおり！　ねえ、ひもを結ぶとこだけ、ちょっと手伝ってくれる？"],
+    ["いま何してるの？", "みんなの分のお茶をいれてたの。あっ、自分のカップ忘れちゃった！"]
+  ]],
+  [4, [
+    ["金色の線、動いた？", "見えた？　石を傾けるとスッと走るんだ。よし、次は反対から！"],
+    ["いま何してるの？", "石を立てるのに挑戦中！　もう八回倒れたけど、次こそいける！"]
+  ]],
+  [5, [
+    ["金色の針をきれいに撮るには？", "光を横から当ててみて。ふふ、この一枚のために窓辺で三十枚も撮ったの。"],
+    ["いま何してるの？", "展示のリボンを結んでるの。左右ぴったりでしょ？　……五回目でやっとね。"]
+  ]],
+  [6, [
+    ["青い石の金色の点は何？", "黄鉄鉱という鉱物よ。この三つをつないで、二人だけの星座に名前をつけない？"],
+    ["いま何してるの？", "ルーペで石の模様を描き写してるの。ほら、この白いところ、雲みたいでしょう？"]
+  ]]
+]);
+function sampleCard(c){
+  if(!samples.has(c.n)) return `<section class="card pad install-card" data-member-talk>
+    ${talkGuide("いしけん！トークで話そう")}
+  </section>`;
+  return `<section class="card pad install-card" data-member-talk data-sample="${c.n}" aria-label="${esc(c.name)}との会話の見本">
+    <button class="btn wide" data-trial="open" aria-controls="trial" aria-expanded="false">会話の見本を試す</button>
+    <div id="trial" hidden>
+      <p>会話の見本です。選んだ言葉に、用意した返事が出ます。アプリではAIが返事を作ります。</p>
+      <div data-turn></div>
+      <button class="btn wide" data-trial="close">図鑑へ戻る</button>
+    </div>
+  </section>`;
+}
+function showSample(button){
+  const card=button.closest("[data-sample]");
+  const c=BY.get(+card.dataset.sample), lines=samples.get(c.n);
+  const open=card.querySelector('[data-trial="open"]'), panel=card.querySelector("#trial");
+  const turn=card.querySelector("[data-turn]");
+  const action=button.dataset.trial;
+  const close=action==="close" || (button===open && !panel.hidden);
+  open.setAttribute("aria-expanded", String(!close));
+  panel.hidden=close;
+  if(close){
+    turn.replaceChildren();
+    open.focus();
+    open.scrollIntoView({block:"center"});
+    return;
+  }
+  const pair=lines[Number(action)];
+  turn.innerHTML=pair ? `
+    <p>あなた「${esc(pair[0])}」</p>
+    <div class="card res" tabindex="-1">${pic(c)}
+      <div class="res-tx"><b>${esc(c.name)}</b><div class="bubble">${esc(pair[1])}</div></div>
+    </div>
+    ${talkGuide()}
+    <button class="btn wide" data-trial="again">もうひとつ試す</button>` : `
+    <h2 class="sec-t" tabindex="-1">${esc(c.name)}に何を聞く？</h2>
+    <div class="opts">${lines.map(([q],i)=>`<button class="opt" data-trial="${i}">${esc(q)}</button>`).join("")}</div>`;
+  turn.querySelector("[tabindex]").focus({preventScroll:true});
+  // 固定欄の高さは文字サイズで変わる。質問と答えの先頭を欄の下にそろえる。
+  requestAnimationFrame(()=>{
+    if(!panel.isConnected || panel.hidden) return;
+    const top=document.querySelector(".hd").getBoundingClientRect().bottom;
+    scrollBy({top:(pair ? turn : panel).getBoundingClientRect().top-top-10,behavior:"instant"});
+  });
+}
+
 function vGirl(n){
   const c = BY.get(n); if(!c) return vNotFound();
   const v = IMG[c.n]; const scenes = (v && typeof v==="object" && v.scenes) || [];
@@ -264,6 +370,7 @@ function vGirl(n){
       <button class="btn pink" data-oshi-big="${c.n}" aria-pressed="${on}">${on? "♥ 推し登録ずみ":"♡ 推しに登録"}</button>
     </div>
   </section>
+  ${sampleCard(c)}
   ${scenes.length? `<h2 class="sec-t">${esc(c.name)}のいろんな顔</h2><div class="scenes">${scenes.map(s=>`<a class="scene" href="${esc(s)}" data-scenezoom="1"><img src="${esc(s)}" alt="${esc(c.name)}のイラスト" loading="lazy"></a>`).join("")}</div>`:""}
   <h2 class="sec-t">プロフィール</h2>
   <div class="card pad"><dl class="prof">${prof.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}
@@ -821,6 +928,7 @@ async function share(text){
 document.addEventListener("click", e=>{
   const t = e.target.closest("button"); if(!t) return;
   const d = t.dataset;
+  if(d.trial!==undefined){ showSample(t); return; }
   if(d.oshi){ e.preventDefault(); const on = toggleOshi(+d.oshi); t.classList.toggle("on", store.get().includes(+d.oshi)); t.setAttribute("aria-pressed", String(store.get().includes(+d.oshi))); return; }
   if(d.oshiBig){ toggleOshi(+d.oshiBig); rerender(); return; }
   if(d.f!==undefined){ LS[d.f] = d.v; LS.shown = 40; rerender(); return; }
