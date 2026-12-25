@@ -9,7 +9,7 @@ from PIL import Image
 metrics = Path("ai-reports/codex/2026-12-25_KEN-FACE-ALL.csv")
 rows = list(csv.DictReader(metrics.open()))
 groups = sorted({int(row['n']) for row in rows})
-assert set(range(7,23)) <= set(groups)
+assert set(range(7,41)) <= set(groups)
 assert len(rows) == 5 * len(groups)
 for n in groups:
     records = [row for row in rows if int(row['n']) == n]
