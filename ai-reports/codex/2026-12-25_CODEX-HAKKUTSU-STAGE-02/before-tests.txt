@@ -1,0 +1,19 @@
+✖ level 0 left (90.360444ms)
+✖ level 0 right (43.952057ms)
+✔ level 0 idle (29.308696ms)
+✔ level 0 aim (35.454471ms)
+✖ level 8 left (35.712163ms)
+✖ level 8 right (50.210935ms)
+✔ level 8 idle (34.68175ms)
+✔ level 8 aim (30.029923ms)
+✔ beginners, same policy as stage-check (20.33062ms)
+✖ reset between steps; crossing the third wave counts once per step (1.498381ms)
+✖ cached Date + Age at JST midnight; malformed ages cannot replace a good anchor (9.064337ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 5
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 514.621262

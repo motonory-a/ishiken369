@@ -1,0 +1,9 @@
+old 0 straight 11 3.7 98.81 36.33 204.82
+old 0 aim 235 78.3 134.05 81.17 361.25
+play 0 straight 0 0.0 2.00 31.53 0.00
+play 0 aim 300 100.0 4.00 35.53 2.99
+old 8 straight 298 99.3 161.71 40.29 368.91
+old 8 aim 300 100.0 151.68 52.52 369.00
+play 8 straight 0 0.0 2.00 32.83 0.00
+play 8 aim 300 100.0 4.00 35.53 2.99
+beginner, first success at 1/2/3/miss [ 263, 37, 0, 0 ]
