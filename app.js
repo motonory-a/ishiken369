@@ -135,9 +135,17 @@ function talkLinks(){ // アプリの案内。iPhoneはApp Store、AndroidはGoo
   const ap = `<a class="btn pri" href="${APPSTORE_URL}" target="_blank" rel="noopener" data-applink="1">App Storeで見る</a>`, gp = `<a class="btn pri" href="${PLAY_URL}" target="_blank" rel="noopener" data-playlink="1">Google Playで見る</a>`;
   return isIOS() ? ap : isAndroid() ? gp : ap + gp;
 }
+// 見本とホームで、ストアへ進む前の案内をそろえる。
+function talkConditions(){
+  return `<div data-talk-conditions>
+    <p>アプリは13歳以上が対象です。18歳未満の方は、利用前と購入前に保護者の同意が必要です。</p>
+    <p>会話と声の利用には、AIへの送信に同意が必要です。無料では推し1人と文字で話せます。1日の回数には上限があります。</p>
+    <p>アプリ内購入は任意です。月額の部員パスと特別部員は自動更新です。会員は文字や声の回数を追加購入できます。</p>
+  </div>`;
+}
 function talkCard(){
   return `<section class="card pad install-card"><h2 class="sec-t" style="margin-top:0">いしけん！トークで推しと話そう</h2>
-    <p class="muted" style="margin:0 0 8px">推しの子とチャットでおしゃべりできるアプリです。あなたの名前で呼んでくれて、キャラの声も聞けます。無料ではじめられます。</p><div class="row-btns">${talkLinks()}</div></section>`;
+    ${talkConditions()}<div class="row-btns">${talkLinks()}</div></section>`;
 }
 function installCard(){
   if(isAndroid()) return talkCard();
@@ -305,7 +313,11 @@ function showSample(button){
       <div class="res-tx"><b>${esc(c.name)}</b><div class="bubble">${esc(pair[1])}</div></div>
     </div>
     <h2 class="sec-t">いしけん！トーク</h2>
-    <p>アプリでは部員を選んで、自分の言葉で話せます。13歳以上向け。18歳未満の方は保護者の同意が必要です。アプリ内購入があります。</p>
+    ${talkConditions()}
+    <details><summary>声と履歴について</summary>
+      <p>キャラクターの声は会員特典です。無料でもログインボーナスの分は聞けます。</p>
+      <p>アプリの会話履歴は端末に残ります。話したことの要約は「思い出メモ」としてサーバーに最大90日保存されます。この見本のやりとりは保存しません。</p>
+    </details>
     <div class="row-btns">${talkLinks()}</div>
     <button class="btn wide" data-trial="again">もうひとつ試す</button>` : `
     <h2 class="sec-t" tabindex="-1">${esc(c.name)}に何を聞く？</h2>
