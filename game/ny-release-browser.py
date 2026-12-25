@@ -7,7 +7,9 @@ from playwright.sync_api import sync_playwright
 root = Path(__file__).resolve().parent
 rows = json.loads((root/'seasons.json').read_text())
 extra = json.loads((root.parent/'_checks/next-season.json').read_text())
-stale = [rows[0],extra]
+old_row=dict(rows[0],temporaryArt=True,background='img/lay3.webp')
+old_row.pop('gemArt',None)
+stale = [old_row,extra]
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=shutil.which('chromium'))
     for mode in ['release','old-response','old-storage','replace-art']:
@@ -38,6 +40,9 @@ with sync_playwright() as pw:
             assert p.locator('[data-start^="season-"]').count()==expected,(mode,when)
             assert '節分の福集め' not in p.locator('body').inner_text()
             assert '季節の表を読み込めません' not in p.locator('body').inner_text()
+            if expected:
+                assert '仮の絵' not in p.locator('#mine').text_content()
+                assert p.locator('.season-note img').count()==1
             if mode=='replace-art':
                 p.locator('.season-book summary').click()
                 assert '仮の絵' not in p.locator('#mine').text_content()
