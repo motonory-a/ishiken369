@@ -23,6 +23,8 @@ with sync_playwright() as p,open(out/'gate.csv','w',encoding='utf-8-sig') as f:
     r.fulfill(path=path)
    t.route('**/*',local);t.on('pageerror',lambda e:errors.append(str(e)))
    t.goto('https://local.invalid/index.html#/girl/7')
+   # 装飾の光がボタンの外を通る瞬間を文字幅に含めない。
+   t.add_style_tag(content=".btn.pri::after{animation:none!important}")
    t.locator('[data-oshi-big="7"]').wait_for()
    t.evaluate("""z=>{document.addEventListener('click',e=>{if(e.target.closest('[data-playlink],[data-applink]'))e.preventDefault()},true);
    if(z>1){let zoom=()=>{for(let x of document.querySelectorAll('main *:not([data-z])')){
@@ -33,6 +35,26 @@ with sync_playwright() as p,open(out/'gate.csv','w',encoding='utf-8-sig') as f:
    for i,(g,l) in enumerate(counts,1):
     assert g==int(not old or i<=6) and l==(0 if old or i<=6 else (2 if ua=='Desktop' else 1)),(i,g,l)
     w.writerow(['before' if old else 'after',width,i,g,l])
+   if not old and width in [320,360,393]:
+    checked=t.evaluate("""()=>{
+     const main=document.querySelector('main'),saved=[...main.childNodes];
+     let galleries=0;
+     for(let n=1;n<=369;n++){
+       const tpl=document.createElement('template');tpl.innerHTML=window.renderProfile(n);
+       for(const img of tpl.content.querySelectorAll('img'))img.removeAttribute('src');
+       main.replaceChildren(tpl.content);
+       const card=main.querySelector('[data-member-talk]'), pics=main.querySelector('.scenes')||main.querySelector('.hero2');
+       if(pics.classList.contains('scenes'))galleries++;
+       if(pics.getBoundingClientRect().bottom>card.getBoundingClientRect().top+1 || card.scrollWidth>card.clientWidth+1)throw Error('order/width '+n);
+       if(n<=6)continue;
+       const d=card.querySelector('details');
+       if(d.open||!card.innerText.includes('13歳以上'))throw Error('closed '+n);
+       d.querySelector('summary').click();
+       if(!d.open||!d.innerText.includes('最大90日')||!d.innerText.includes('自動更新')||card.scrollWidth>card.clientWidth+1)throw Error('open '+n);
+     }
+     main.replaceChildren(...saved);return galleries;
+    }""")
+    print(width,'369 profiles, galleries',checked,flush=True)
    t.locator('[data-oshi-big]').evaluate('x=>x.scrollIntoView({block:"start"})')
    t.wait_for_timeout(450)
    t.screenshot(path=out/f"{width}-{'before' if old else 'after'}.png")
@@ -45,7 +67,7 @@ with sync_playwright() as p,open(out/'gate.csv','w',encoding='utf-8-sig') as f:
      if not n:t.locator('.install-card [data-talk-guide]').wait_for()
      gate=t.locator('[data-talk-guide]');assert gate.count()==1
      assert '13歳以上' in gate.inner_text()
-     assert gate.evaluate("d=>[d,...d.querySelectorAll('p,a')].every(x=>x.scrollWidth<=x.clientWidth+1)")
+     assert gate.evaluate("d=>[d,...d.querySelectorAll('p,a')].every(x=>x.scrollWidth<=x.clientWidth+1)"),(width,n,gate.evaluate("d=>[d,...d.querySelectorAll('p,a')].map(x=>[x.tagName,x.scrollWidth,x.clientWidth])"))
      for a in gate.locator('a').all():
       t.evaluate("window.ev=[];window.gtag=(...a)=>ev.push(a);true")
       url=a.get_attribute('href')

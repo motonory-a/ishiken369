@@ -144,13 +144,27 @@ function talkConditions(){
   </div>`;
 }
 // 同じ利用条件とストアをホームと図鑑で共有。見本の選択内容は引き継がない。
+function voiceHistory(){
+  return `<p>キャラクターの声は会員特典です。無料でもログインボーナスの分は聞けます。</p>
+      <p>アプリの会話履歴は端末に残ります。話したことの要約は「思い出メモ」としてサーバーに最大90日保存されます。図鑑の会話見本のやりとりは保存しません。</p>`;
+}
+function profileTalk(){
+  return `<div data-talk-guide>
+    <strong>いしけん！トーク（13歳以上）</strong><br>無料で推し1人と文字で話せます。
+    <details><summary>くわしく</summary>
+      ${talkConditions()}
+      <b>声と履歴について</b>
+      ${voiceHistory()}
+    </details>
+    <div class="row-btns">${talkLinks()}</div>
+  </div>`;
+}
 function talkGuide(title="いしけん！トークで推しと話そう"){
   return `<div data-talk-guide>
     <h2 class="sec-t" style="margin-top:0">${title}</h2>
     ${talkConditions()}
     <details><summary>声と履歴について</summary>
-      <p>キャラクターの声は会員特典です。無料でもログインボーナスの分は聞けます。</p>
-      <p>アプリの会話履歴は端末に残ります。話したことの要約は「思い出メモ」としてサーバーに最大90日保存されます。図鑑の会話見本のやりとりは保存しません。</p>
+      ${voiceHistory()}
     </details>
     <div class="row-btns">${talkLinks()}</div>
   </div>`;
@@ -326,7 +340,7 @@ const samples = new Map([
 ]);
 function sampleCard(c){
   if(!samples.has(c.n)) return `<section class="card pad install-card" data-member-talk>
-    ${talkGuide("いしけん！トークで話そう")}
+    ${profileTalk()}
   </section>`;
   return `<section class="card pad install-card" data-member-talk data-sample="${c.n}" aria-label="${esc(c.name)}との会話の見本">
     <button class="btn wide" data-trial="open" aria-controls="trial" aria-expanded="false">会話の見本を試す</button>
@@ -358,7 +372,7 @@ function showSample(button){
     <div class="card res" tabindex="-1">${pic(c)}
       <div class="res-tx"><b>${esc(c.name)}</b><div class="bubble">${esc(pair[1])}</div></div>
     </div>
-    ${talkGuide()}
+    ${profileTalk()}
     <button class="btn wide" data-trial="again">もうひとつ試す</button>` : `
     <h2 class="sec-t" tabindex="-1">${esc(c.name)}に何を聞く？</h2>
     <div class="opts">${lines.map(([q],i)=>`<button class="opt" data-trial="${i}">${esc(q)}</button>`).join("")}</div>`;
@@ -393,8 +407,8 @@ function vGirl(n){
       <button class="btn pink" data-oshi-big="${c.n}" aria-pressed="${on}">${on? "♥ 推し登録ずみ":"♡ 推しに登録"}</button>
     </div>
   </section>
-  ${sampleCard(c)}
   ${scenes.length? `<h2 class="sec-t">${esc(c.name)}のいろんな顔</h2><div class="scenes">${scenes.map(s=>`<a class="scene" href="${esc(s)}" data-scenezoom="1"><img src="${esc(s)}" alt="${esc(c.name)}のイラスト" loading="lazy"></a>`).join("")}</div>`:""}
+  ${sampleCard(c)}
   <h2 class="sec-t">プロフィール</h2>
   <div class="card pad"><dl class="prof">${prof.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}
     ${c.pers? `<dt>性格</dt><dd>${esc(c.pers)}</dd>`:""}${c.trig? `<dt>成長のきっかけ</dt><dd>${esc(c.trig)}</dd>`:""}</dl></div>

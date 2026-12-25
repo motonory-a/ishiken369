@@ -11,7 +11,7 @@ async function checkNotice(container){
  assert.equal(await notice.count(),1);
  const txt=await notice.innerText();
  for(const re of [/13歳以上/,/18歳未満.*利用前.*購入前.*保護者の同意/,/会話と声.*AI.*同意/,/無料.*推し1人.*文字.*1日/,/アプリ内購入.*月額.*自動更新.*追加購入/])assert.match(txt,re);
- assert(await notice.evaluate(n=>n.getBoundingClientRect().bottom<=n.parentElement.querySelector('.row-btns').getBoundingClientRect().top+1));
+ assert(await notice.evaluate(n=>n.getBoundingClientRect().bottom<=n.closest('[data-talk-guide]').querySelector('.row-btns').getBoundingClientRect().top+1));
  assert(await notice.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
 }
 const cases=[
@@ -89,10 +89,12 @@ const replies=[[],['今日は青','窓ぎわで水晶'],['銀色かな','部活�
      await visible('[data-turn]','.bubble');
      const result=await card.innerText();
      assert(result.includes(q)&&result.includes(names[n])&&result.includes(replies[n][i]));
-     await checkNotice(card);
-     assert.match(result,/13歳以上[\s\S]*18歳未満[\s\S]*保護者の同意[\s\S]*アプリ内購入/);
      const details=card.locator('details');
+     assert.equal(await details.locator('summary').innerText(),'くわしく');
+     assert.equal(await details.evaluate(d=>d.open),false);
      await details.locator('summary').click();
+     await checkNotice(card);
+     assert.match(await card.innerText(),/13歳以上[\s\S]*18歳未満[\s\S]*保護者の同意[\s\S]*アプリ内購入/);
      assert.match(await details.innerText(),/ログインボーナス[\s\S]*端末[\s\S]*最大90日/);
      await details.locator('summary').click();
      assert.deepEqual(await card.locator('a').evaluateAll(as=>as.map(a=>a.href)),links);
