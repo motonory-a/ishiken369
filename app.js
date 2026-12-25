@@ -193,9 +193,43 @@ function shareCard(){
 }
 
 /* ---------- 画面 ---------- */
-function vHome(){
-  const t = byDate(todayKey());
+function birthdayCard(day=todayKey()){
+  const t = byDate(day);
   const c = t[0] || BY.get(1);
+  return `
+  <section class="card today" data-day="${day}" aria-label="今日の誕生日の子">
+    <div class="today-in">
+      <a href="#/girl/${c.n}">${pic(c)}</a>
+      <div class="today-tx">
+        <span class="today-tag">${t.length? "今日の誕生日の子":"今日の部員"}</span>
+        <h2>${esc(c.name)}</h2>
+        <div class="stone">${esc(c.stone)}</div>
+        <div class="bubble">${esc(greeting(c))}</div>
+        ${t.length>1? `<p class="muted">今日はほかに ${t.slice(1).map(x=>`<a href="#/girl/${x.n}">${esc(x.name)}</a>`).join("・")} も誕生日</p>`:""}
+      </div>
+    </div>
+  </section>
+`;
+}
+
+// 端末の次の午前0時。休止中にタイマーが止まった場合は復帰時にも照合する。
+let birthdayTimer;
+function refreshBirthday(){
+  clearTimeout(birthdayTimer);
+  const now = new Date(), day = todayKey(now);
+  const card = document.querySelector("section.today");
+  if(card && card.dataset.day !== day) card.outerHTML = birthdayCard(day);
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1);
+  birthdayTimer = setTimeout(refreshBirthday, tomorrow-now+50);
+}
+window.addEventListener("pageshow", refreshBirthday);
+window.addEventListener("focus", refreshBirthday);
+document.addEventListener("visibilitychange", () => {
+  if(!document.hidden) refreshBirthday();
+});
+refreshBirthday();
+
+function vHome(){
   const best = store.get();
   let row = "";
   for(let i=0;i<5;i++){
@@ -215,18 +249,7 @@ function vHome(){
   <p class="h-hint">✦ 流れていく部員の中から、気になる子をタップ ✦</p>
   ${IMG.group? `<p class="h-sub"><b data-count="369">369</b>人の部員が、あなたの推しを待っています</p>`:""}
   <div class="h-cta"><a class="btn pri" href="#/quiz">3分で推し診断 ›</a><a class="btn" href="#/girls">369人を見る</a></div>
-  <section class="card today" aria-label="今日の誕生日の子">
-    <div class="today-in">
-      <a href="#/girl/${c.n}">${pic(c)}</a>
-      <div class="today-tx">
-        <span class="today-tag">${t.length? "今日の誕生日の子":"今日の部員"}</span>
-        <h2>${esc(c.name)}</h2>
-        <div class="stone">${esc(c.stone)}</div>
-        <div class="bubble">${esc(greeting(c))}</div>
-        ${t.length>1? `<p class="muted">今日はほかに ${t.slice(1).map(x=>`<a href="#/girl/${x.n}">${esc(x.name)}</a>`).join("・")} も誕生日</p>`:""}
-      </div>
-    </div>
-  </section>
+  ${birthdayCard()}
   <div class="entries">
     <a class="entry e-girls" href="#/girls"><span class="eic"><i class="ic ic-girls"></i></span><span>女の子から探す<small>369人の中からビビッとくる子を</small></span></a>
     <a class="entry e-stones" href="#/stones"><span class="eic"><i class="ic ic-gem"></i></span><span>石から探す<small>好きな色・願い事から</small></span></a>
