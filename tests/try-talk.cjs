@@ -6,6 +6,14 @@ const root=path.resolve(__dirname,'..');
 const origin='https://local.invalid';
 const ap='https://apps.apple.com/jp/app/id6848507377';
 const gp='https://play.google.com/store/apps/details?id=jp.co.ryuride.ishikentalk';
+async function checkNotice(container){
+ const notice=container.locator('[data-talk-conditions]');
+ assert.equal(await notice.count(),1);
+ const txt=await notice.innerText();
+ for(const re of [/13歳以上/,/18歳未満.*利用前.*購入前.*保護者の同意/,/会話と声.*AI.*同意/,/無料.*推し1人.*文字.*1日/,/アプリ内購入.*月額.*自動更新.*追加購入/])assert.match(txt,re);
+ assert(await notice.evaluate(n=>n.getBoundingClientRect().bottom<=n.parentElement.querySelector('.row-btns').getBoundingClientRect().top+1));
+ assert(await notice.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+}
 const cases=[
  ['Android',360,[gp]],['Android large',360,[gp]],['iPhone',393,[ap]],['Desktop',980,[ap,gp]],['Android offline',320,[gp]]
 ];
@@ -34,6 +42,10 @@ const replies=[[],['今日は青','窓ぎわで水晶'],['銀色かな','部活�
     return r.fulfill({path:file});
    });
    const data=()=>p.evaluate(()=>[location.href,JSON.stringify(localStorage),JSON.stringify(sessionStorage),JSON.stringify(window.dataLayer)]);
+   await p.goto(origin+'/');
+   const home=p.locator('section.install-card').filter({hasText:'いしけん！トークで推しと話そう'});
+   await home.waitFor();
+   await checkNotice(home);
    for(const n of [1,2,3,4,5,6]){
     await p.goto(origin+'/#/girl/'+n);
     const card=p.locator('[data-sample="'+n+'"]');
@@ -77,7 +89,12 @@ const replies=[[],['今日は青','窓ぎわで水晶'],['銀色かな','部活�
      await visible('[data-turn]','.bubble');
      const result=await card.innerText();
      assert(result.includes(q)&&result.includes(names[n])&&result.includes(replies[n][i]));
-     assert.match(result,/13歳以上.*18歳未満.*保護者の同意.*アプリ内購入/);
+     await checkNotice(card);
+     assert.match(result,/13歳以上[\s\S]*18歳未満[\s\S]*保護者の同意[\s\S]*アプリ内購入/);
+     const details=card.locator('details');
+     await details.locator('summary').click();
+     assert.match(await details.innerText(),/ログインボーナス[\s\S]*端末[\s\S]*最大90日/);
+     await details.locator('summary').click();
      assert.deepEqual(await card.locator('a').evaluateAll(as=>as.map(a=>a.href)),links);
      assert.equal(await card.locator('.bubble').count(),1);
      assert.deepEqual(await data(),snapshot);
