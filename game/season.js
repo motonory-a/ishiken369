@@ -14,9 +14,9 @@
     for (const row of table) {
       const rule=row?.games?.[game];
       if (!rule) continue;
-      const item=row.item;
+      const item=row.item, start=rule.start??row.start;
       if (!key(row.id) || ids.has(row.id) || typeof row.name!=='string' || !row.name.trim() ||
-          !validDay(row.start) || !validDay(row.end) || row.end<row.start ||
+          !validDay(start) || start>row.end || !validDay(row.start) || !validDay(row.end) || row.end<row.start ||
           !/^img\/[a-zA-Z0-9_-]+\.webp$/.test(row.background) ||
           !key(item?.id) || items.has(item.id) || typeof item.name!=='string' || !item.name.trim() ||
           !Number.isInteger(item.sprite) || item.sprite<8 || item.sprite>21 || item.free!==true ||
@@ -25,7 +25,7 @@
           (game==='hakkutsu' && !Number.isSafeInteger(rule.base))) throw Error('季節表の内容を確認してください');
       ids.add(row.id);
       items.add(item.id);
-      events.push({...row,rule});
+      events.push({...row,start,rule});
     }
     return events;
   }

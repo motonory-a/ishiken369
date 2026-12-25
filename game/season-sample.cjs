@@ -4,8 +4,9 @@ const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
 const table=JSON.parse(read('seasons.json'));
 const image=name=>'data:image/webp;base64,'+fs.readFileSync(path.join(__dirname,name)).toString('base64');
 const common=read('season.js');
-const dates=[...new Set(table.flatMap(r=>[new Date(Date.parse(r.start)-86400000).toISOString().slice(0,10),
-  r.start,r.end,new Date(Date.parse(r.end)+86400000).toISOString().slice(0,10)]))];
+const calendar=['hakkutsu','kororin'].flatMap(game=>require('./season').load(table,game));
+const dates=[...new Set(calendar.flatMap(r=>[new Date(Date.parse(r.start)-86400000).toISOString().slice(0,10),
+  r.start,r.end,new Date(Date.parse(r.end)+86400000).toISOString().slice(0,10)]))].sort();
 const header=`<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>季節のステージ｜通信なしの見本</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#0b1021;color:#fff;font:16px/1.5 system-ui,sans-serif}

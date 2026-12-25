@@ -5,7 +5,7 @@
     "background": "img/lay3.webp", "temporaryArt": true,
     "item": {"id":"newyear-2027-gem","name":"初日の出の結晶","sprite":10,"free":true},
     "games": {
-      "hakkutsu": {"base":1,"metric":"saved","min":1},
+      "hakkutsu": {"base":1,"start":"2026-12-31","metric":"saved","min":1},
       "kororin": {"metric":"best","min":2}
     }
   },

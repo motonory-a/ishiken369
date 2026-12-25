@@ -23,6 +23,14 @@ const S = Object.assign({ found: { 1: 1 }, coins: 0, up: { lamp: 0, drill: 0, se
 if (S.clears) S.best = GOAL;
 // いしけん！トーク(アプリ)の中で開いているか。アプリへは「記録の控え」と「この子と話す」だけを伝える
 const APP = window.ReactNativeWebView, post = o => { try { APP && APP.postMessage(JSON.stringify(o)); } catch (e) {} };
+// The native app and standalone HTML do not ship the web stage assets.
+if (!APP && /^https?:$/.test(location.protocol)) {
+  const stages=document.createElement('button');
+  stages.className='sec'; stages.id='bStages';
+  stages.textContent='ステージ一覧・季節の宝さがし';
+  stages.onclick=()=>{const url=new URL(location.href);url.searchParams.set('stage','1');location.assign(url.href)};
+  $('bgo').after(stages);
+}
 const ON_SITE = /github\.io$/.test(location.hostname);
 let saveT = 0;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (APP && !saveT) saveT = setTimeout(() => { saveT = 0; post({ type: 'save', data: S }); }, 400); };

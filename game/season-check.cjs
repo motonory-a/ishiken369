@@ -14,7 +14,8 @@ const dates=[
 for (const game of ['kororin','hakkutsu']) {
   const events=S.load(table,game);
   for (const [i,evt] of events.slice(0,2).entries()) {
-    dates[i].forEach((date,n)=>{
+    const bounds=game==='hakkutsu' && i===0 ? ['2026-12-30','2026-12-31',...dates[i].slice(2)] : dates[i];
+    bounds.forEach((date,n)=>{
       const ms=jst(date+(n===0||n===2?'T23:59:59.999':'T00:00:00'));
       test(game+' '+date,()=>{
         const open=n===1||n===2;
@@ -38,6 +39,7 @@ for (const game of ['kororin','hakkutsu']) {
 }
 test('1行追加で両ゲームに反映、元の表を削除しても獲得品は残る',()=>{
   const copy=structuredClone(table[0]);
+  delete copy.games.hakkutsu.start;
   copy.id='spring'; copy.item.id='spring-item'; copy.start='2027-03-01';copy.end='2027-03-02';
   const ext=[...table,copy],store=mock();
   for(const game of ['kororin','hakkutsu']){
