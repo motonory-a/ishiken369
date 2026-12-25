@@ -16,6 +16,8 @@
     function play(kind,trigger){
       if(!navigator.onLine){note.textContent='通信が戻ったら、もう一度押してください。';return}
       if(document.querySelector('dialog.member-player'))return;
+      const openedAt=location.href;
+      const buttonTop=trigger.getBoundingClientRect().top;
       const dialog=document.createElement('dialog');
       dialog.className='member-player';
       dialog.setAttribute('aria-label',member.name+'・'+labels[kind]);
@@ -33,7 +35,12 @@
         video.pause();video.removeAttribute('src');video.load();
         dialog.close();dialog.remove();
         note.textContent=message||hint;
-        if(trigger.isConnected)trigger.focus({preventScroll:true});
+        // Avoid scrolling a different profile when navigation closed the player.
+        if(trigger.isConnected && location.href===openedAt){
+          trigger.focus({preventScroll:true});
+          const shift=trigger.getBoundingClientRect().top-buttonTop;
+          if(Math.abs(shift)>0.5)window.scrollBy({top:shift,behavior:'instant'});
+        }
       };
       const leave=()=>finish();
       const failed=()=>finish('動画を開けませんでした。通信を確認してもう一度お試しください。');

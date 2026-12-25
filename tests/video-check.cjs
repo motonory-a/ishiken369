@@ -17,7 +17,7 @@ assert.deepEqual(fs.readdirSync('video').filter(x=>x.endsWith('.mp4')).sort(),fi
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
  try{
-  for(const width of [360,393]){
+  for(const width of [320,360,393]){
    const page=await browser.newPage({viewport:{width,height:760},hasTouch:true,isMobile:true,serviceWorkers:'block'});
    const seen=[],errors=[];let fail=false;
    page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(5000);
@@ -47,11 +47,33 @@ assert.deepEqual(fs.readdirSync('video').filter(x=>x.endsWith('.mp4')).sort(),fi
    assert.equal(n,369);assert.deepEqual(seen,[]);
    await page.evaluate(()=>{[...document.querySelectorAll('.member-movie *')].map(el=>[el,parseFloat(getComputedStyle(el).fontSize)]).forEach(([el,x])=>el.style.fontSize=x*1.3+'px')});
    assert(await page.locator('.member-movie').evaluate(e=>e.scrollWidth<=e.clientWidth&&[...e.querySelectorAll('button')].every(x=>x.scrollWidth<=x.clientWidth+1)));
-   for(const kind of 'bg'){
+   const position=trigger=>trigger.evaluate(el=>({
+    y:scrollY, top:el.getBoundingClientRect().top, url:location.href,
+    focused:document.activeElement===el
+   }));
+   for(const [kind,how] of [['b','button'],['g','escape'],['g','scroll']]){
+    const trigger=page.locator('[data-movie='+kind+']');
+    await trigger.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await page.waitForTimeout(200);
+    const before=await position(trigger);
+    assert(before.y>0 && before.top>0 && before.top<720);
     await page.tap('[data-movie='+kind+']');
     await page.waitForFunction(()=>document.querySelector('video')?.currentTime>0);
     assert(await page.locator('video').evaluate(v=>v.muted&&v.playsInline&&v.videoWidth===540));
-    await page.tap('dialog.member-player button');
+    if(how==='scroll'){
+     // A swipe on the backdrop can move the underlying document on mobile.
+     await page.evaluate(()=>window.scrollBy({top:220,behavior:'instant'}));
+    }
+    if(how==='escape')await page.keyboard.press('Escape');
+    else await page.tap('dialog.member-player button');
+    await page.waitForSelector('dialog.member-player',{state:'detached'});
+    await page.waitForTimeout(250);
+    const after=await position(trigger);
+    assert.equal(after.url,before.url);
+    assert(after.focused);
+    assert(Math.abs(after.y-before.y)<=1 && Math.abs(after.top-before.top)<=1,
+     JSON.stringify({width,how,before,after}));
+    console.log('return',width,how,before.y,after.y);
     assert.equal(await page.locator('video').count(),0);
    }
    assert.deepEqual([...new Set(seen)],['b092.mp4','g092.mp4']);
