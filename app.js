@@ -645,6 +645,29 @@ function vMangaOne(no){
 function vNotFound(){ return `<p class="center" style="margin-top:40px">ページが見つかりませんでした。</p><p class="center"><a class="btn" href="#/">ホームへ</a></p>`; }
 
 /* ---------- ルーター ---------- */
+const homeTitle = document.title;
+let rowObservers = [];
+function watchThumbnails(){
+  rowObservers.forEach(observer=>observer.disconnect());
+  rowObservers = [];
+  for(const row of app.querySelectorAll(".mq-row")){
+    const pictures = row.querySelectorAll("img[data-thumb]");
+    if(!("IntersectionObserver" in window)){
+      pictures.forEach(img=>{ img.src=img.dataset.thumb; });
+      continue;
+    }
+    // 流れてくる数人先まで読み込む。逆向きの列も左右同じ余白で扱う。
+    const observer = new IntersectionObserver(entries=>{
+      for(const {target,isIntersecting} of entries){
+        if(!isIntersecting) continue;
+        target.src = target.dataset.thumb;
+        observer.unobserve(target);
+      }
+    },{root:row,rootMargin:"0px 120px"});
+    pictures.forEach(img=>observer.observe(img));
+    rowObservers.push(observer);
+  }
+}
 function route(){
   const h = decodeURIComponent(location.hash.replace(/^#/,"")) || "/";
   const [, p, a] = h.split("/");
@@ -664,15 +687,17 @@ function route(){
     default: html = vNotFound();
   }
   app.innerHTML = html;
+  watchThumbnails();
   document.body.classList.toggle("at-home", !p); topLogoCheck();
   if(!p){ const el=document.querySelector('[data-count]'); if(el){ const to=+el.dataset.count, t0=performance.now(); const step=t=>{ const k=Math.min(1,(t-t0)/1400); el.textContent=Math.round(to*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(step); }; requestAnimationFrame(step); } }
   if(p==="girls") renderList();
   if(p==="stones") renderStones();
   document.querySelectorAll(".tabs a").forEach(x=>x.classList.toggle("on", x.dataset.tab===tab));
   const c = p==="girl" && BY.get(+a);
-  document.title = p==="manga" ? "4コマ漫画｜いしけん！〜天然石研究部〜" : c ? `${c.name}（${c.stone}）｜いしけん！〜天然石研究部〜` : "いしけん！〜天然石研究部〜｜369人の中から推しの石を見つけよう";
+  document.title = p==="manga" ? "4コマ漫画｜いしけん！〜天然石研究部〜" : c ? `${c.name}（${c.stone}）｜いしけん！〜天然石研究部〜` : homeTitle;
   closeMenu();
-  if(!route.keep) window.scrollTo(0,0);
+  if(location.hash==="#faq") document.getElementById("faq").scrollIntoView();
+  else if(!route.keep) window.scrollTo(0,0);
   route.keep = false;
 }
 function rerender(){ const y = scrollY; route.keep = true; route(); scrollTo(0,y); }
@@ -692,7 +717,7 @@ function marqRows(){
   const ROWS = 7, PER = 16; let k = 0, html = "";
   for(let r=0;r<ROWS;r++){
     const row = ns.slice(k, k+PER); k += PER;
-    const cells = row.map(n=>{ const c = BY.get(n); return `<button class="mq-c" data-mq="${n}" aria-label="${esc(c.name)}"><img src="img/thumb/${n}.webp" alt="" loading="eager" decoding="async"></button>`; }).join("");
+    const cells = row.map(n=>{ const c = BY.get(n); return `<button class="mq-c" data-mq="${n}" aria-label="${esc(c.name)}"><img data-thumb="img/thumb/${n}.webp" alt="" decoding="async"></button>`; }).join("");
     html += `<div class="mq-row${r%2?" rev":""}" style="--dur:${70+((r*17)%30)}s"><div class="mq-track">${cells}${cells}</div></div>`;
   }
   return `<div class="marq" aria-label="いしけん！の部員たち">${html}</div>`;
