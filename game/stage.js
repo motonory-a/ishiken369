@@ -398,7 +398,10 @@
     rows = window.stageOffline || await readJSON('stages.json');
     try {
       const table=window.stageOffline ? window.seasonOffline || [] : await readJSON('seasons.json');
-      seasonal=Season.load(table,'hakkutsu').map(event=>{
+      // A previous worker or local fallback may still return a multi-event table.
+      const release=table.filter(row=>row?.id==='newyear-2027');
+      if (table.length && !release.length) throw Error('開催表の版が違います');
+      seasonal=Season.load(release,'hakkutsu').map(event=>{
         const base=rows.find(r=>r.id===event.rule.base && r.status==='playable');
         if (!base) throw Error('季節の土台がありません');
         return Excavation.seasonStage(base,event);

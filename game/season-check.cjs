@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'), assert=require('node:assert/strict');
-const S=require('./season'), table=require('./seasons.json');
+const S=require('./season'), table=require('./seasons.json').concat(require('../_checks/next-season.json'));
 const jst=s=>Date.parse(s+'+09:00');
 function mock(){
   const data=new Map();

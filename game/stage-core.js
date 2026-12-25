@@ -33,7 +33,7 @@
     const row={...base,id:'season-'+event.id,name,start,end,background,event};
     const course=event.rule.course;
     if (!course) return row;
-    if (!['easy','normal'].includes(course)) throw Error('節分の地形を確認してください');
+    if (!['easy','normal'].includes(course)) throw Error('季節の地形を確認してください');
     const rest=course==='easy'?['pair','single','oil']:['stone','single','pair'];
     // One long vein on each wall. The descent picks the order and depths.
     row.terrain=[rest,['vein','single','stone'],['oil','pair','single'],rest,

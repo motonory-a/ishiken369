@@ -1,6 +1,6 @@
 """Release check, run before publishing either seasonal art set. Pillow required."""
 from pathlib import Path
-import json, re
+import argparse, json, re
 from PIL import Image
 
 root = Path(__file__).resolve().parent
@@ -30,7 +30,13 @@ def check(row):
 if __name__=='__main__':
     rows=json.loads((root/'seasons.json').read_text())
     row,=[r for r in rows if r['id']=='newyear-2027']
-    print('art:',check(row))
+    args=argparse.ArgumentParser()
+    args.add_argument('--require-final',action='store_true')
+    formal=args.parse_args().require_final
+    status=check(row)
+    print('art:',status)
+    if formal and status!='final':
+        raise SystemExit('正式な背景と結晶が揃っていません')
     for patch in [dict(temporaryArt=True,gemArt='img/sun-gem-v1.webp'),
                   dict(temporaryArt=False,gemArt=None),
                   dict(temporaryArt=False,background='img/missing.webp',gemArt='img/missing2.webp')]:

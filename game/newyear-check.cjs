@@ -30,3 +30,11 @@ test('ゲーム固有の開始日も検証する',()=>{
   assert.throws(()=>S.load(rows,'hakkutsu'));
  }
 });
+test('配布表はお正月だけ。冬の別イベントは同梱しない',()=>{
+ assert.deepEqual(table.map(r=>r.id),['newyear-2027']);
+ for(const game of ['hakkutsu','kororin']){
+  const rows=S.load(table,game);
+  for(const day of ['2027-01-08','2027-01-25','2027-02-03'])
+   assert(!rows.some(row=>S.within(row,Date.parse(day+'T12:00:00+09:00'))));
+ }
+});

@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),test=require('node:test'),fs=require('node:fs');
 const {Run}=require('./stage-core'), {rng}=require('./core'), S=require('./season');
-const row=require('./stages.json')[0], event=S.load(require('./seasons.json'),'hakkutsu').find(e=>e.id==='setsubun-2027');
+const row=require('./stages.json')[0], event=S.load(require('./seasons.json').concat(require('../_checks/next-season.json')),'hakkutsu').find(e=>e.id==='setsubun-2027');
 const stats=[];
 function trial(seed,level,style,attempt=0){
   const g=new Run(row,level,rng(seed)),hand=rng(seed+7331);

@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const {Run,seasonStage}=require('./stage-core');
 const {rng}=require('./core'), S=require('./season');
 const base=require('./stages.json')[0];
-const [ny,bean]=S.load(require('./seasons.json'),'hakkutsu');
+const [ny,bean]=S.load(require('./seasons.json').concat(require('../_checks/next-season.json')),'hakkutsu');
 function play(row,seed,style) {
  const hand=rng(seed+491),g=new Run(row,0,rng(seed));
  let prev=0;

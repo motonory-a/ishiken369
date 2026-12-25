@@ -16,7 +16,7 @@ def route(r):
     path=(root/(u.path.removeprefix('/game/') or 'index.html')).resolve()
     if u.hostname!='local.test' or root not in path.parents or not path.is_file():return r.abort()
     if r.request.method=='HEAD':
-        return r.fulfill(status=200,headers={'Date':'Sun, 24 Jan 2027 14:58:00 GMT','Age':'120'})
+        return r.fulfill(status=200,headers={'Date':'Wed, 30 Dec 2026 14:58:00 GMT','Age':'120'})
     return r.fulfill(path=path)
 
 with sync_playwright() as pw:
@@ -37,8 +37,8 @@ with sync_playwright() as pw:
         ev=t.evaluate
         def shot(k):t.screenshot(path=out/f'{w}-{k}.jpg',type='jpeg',quality=90,animations='disabled')
         def begin():
-            ev("""()=>{(document.querySelector('[data-start="season-setsubun-2027"]')||document.querySelector('[data-start="1"]')).click()}""")
-        check('cached date rolls over JST '+str(w),ev('!!document.querySelector(\'[data-start="season-setsubun-2027"]\')'))
+            ev("""()=>{(document.querySelector('[data-start="season-newyear-2027"]')||document.querySelector('[data-start="1"]')).click()}""")
+        check('cached date rolls over JST '+str(w),ev('!!document.querySelector(\'[data-start="season-newyear-2027"]\')'))
         shot('menu')
         begin()
         ev("""async()=>{await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})))}""")
