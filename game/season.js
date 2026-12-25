@@ -62,17 +62,37 @@
   // One key per earned item. A catalog edit or a new season cannot erase old names or art.
   function collection(game,store) {
     const prefix='season.v1.'+game+'.item.';
-    const memory=new Map();
+    const memory=new Map(), pending=new Set();
+    // Browsers may deny even the initial window.localStorage getter.
+    const storage=()=>typeof store==='function' ? store() : store;
+    function read(db,k) {
+      const raw=db.getItem(k);
+      if (raw==null) return false;
+      const item=JSON.parse(raw);
+      if (!key(item?.id) || k!==prefix+item.id || item.free!==true || typeof item.name!=='string' ||
+          !Number.isInteger(item.sprite) || item.sprite<8 || item.sprite>21) throw Error('Invalid item');
+      memory.set(item.id,item);
+      pending.delete(item.id);
+      return true;
+    }
+    function persist(id) {
+      const db=storage(), k=prefix+id;
+      // Another tab or a previously inaccessible store may already own it.
+      if (read(db,k)) return 'owned';
+      db.setItem(k,JSON.stringify(memory.get(id)));
+      pending.delete(id);
+      return 'earned';
+    }
     function list() {
+      for (const id of pending) {
+        try { persist(id); } catch {} // Keep the first snapshot until storage returns.
+      }
       try {
-        for (let i=0;i<store.length;i++) {
-          const k=store.key(i);
+        const db=storage();
+        for (let i=0;i<db.length;i++) {
+          const k=db.key(i);
           if (!k?.startsWith(prefix)) continue;
-          try {
-            const item=JSON.parse(store.getItem(k));
-            if (key(item?.id) && k===prefix+item.id && item.free===true && typeof item.name==='string' &&
-                Number.isInteger(item.sprite) && item.sprite>=8 && item.sprite<=21) memory.set(item.id,item);
-          } catch {}
+          try { read(db,k); } catch {}
         }
       } catch {}
       return [...memory.values()];
@@ -82,15 +102,13 @@
       if (!within(event,ms)) return 'closed';
       const count=result?.[rule.metric];
       if (item.free!==true || !Number.isSafeInteger(count) || count<rule.min) return 'short';
-      const k=prefix+item.id;
-      const snapshot={...item,temporaryArt:event.temporaryArt,earned:day(ms)};
+      const known=memory.has(item.id);
+      if (!known) memory.set(item.id,{...item,temporaryArt:event.temporaryArt,earned:day(ms)});
       try {
-        if (list().some(i=>i.id===item.id) && store.getItem(k)) return 'owned';
-        store.setItem(k,JSON.stringify(snapshot));
-        memory.set(item.id,snapshot);
-        return 'earned';
+        const state=persist(item.id);
+        return known ? 'owned' : state;
       } catch {
-        memory.set(item.id,snapshot);
+        pending.add(item.id);
         return 'session';
       }
     }
