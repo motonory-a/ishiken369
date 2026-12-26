@@ -37,7 +37,7 @@
       ["single", "stone", "vein"],
       ["oil", "single", "vein"],
       ["single", "stone", "vein"],
-      ["long", "pair", "oil"],
+      ["vein", "pair", "oil"],
       ["oil", "single", "vein"],
       ["vein", "pair", "stone"],
       ["single", "stone", "vein"],
