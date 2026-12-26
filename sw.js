@@ -12,6 +12,8 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  // Never clone range responses into the shell cache or serve HTML to a video.
+  if (req.destination === "video" || /\.mp4$/i.test(url.pathname)) return;
   const isImg = /\.(webp|png|jpg|jpeg|gif|svg)$/i.test(url.pathname);
   if (isImg) {
     e.respondWith(caches.open(VER + "-img").then(c => c.match(req).then(hit => hit || fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }))));

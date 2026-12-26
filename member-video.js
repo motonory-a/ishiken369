@@ -5,26 +5,40 @@
     const types=window.MEMBER_VIDEOS?.[member.n];
     const hero=app.querySelector('.hero2');
     if (!hero || !['b','g','bg'].includes(types)) return;
-    const section=document.createElement('section');
-    section.className='card member-movie';
-    section.innerHTML=`<h2></h2><div class="movie-options"></div><p role="status"></p>`;
-    section.querySelector('h2').textContent=member.name+'の動画';
-    const note=section.querySelector('p');
-    const menu=section.querySelector('.movie-options');
-    const hint='押すと再生します（音なし・1本1MB以内）';
-    note.textContent=hint;
-    function play(kind,trigger){
+    // Reuse the portrait already on the profile. No poster or media request on mount.
+    const section=document.createElement('div');
+    section.className='member-movie';
+    const trigger=document.createElement('button');
+    const first=types.includes('g')?'g':'b';
+    trigger.type='button';
+    trigger.className='btn';
+    trigger.dataset.movie=first;
+    trigger.textContent='▶ '+labels[first]+'を再生';
+    trigger.setAttribute('aria-label',member.name+'の'+labels[first]+'を再生（音なし・1本1MB以内）');
+    const note=document.createElement('p');
+    note.setAttribute('role','status');
+    section.append(trigger,note);
+    const portrait=hero.querySelector('.face-top')||hero.querySelector('.hero2-pics');
+    if(portrait)portrait.after(section);
+    else hero.after(section);
+
+    trigger.onclick=()=>{
       if(!navigator.onLine){note.textContent='通信が戻ったら、もう一度押してください。';return}
       if(document.querySelector('dialog.member-player'))return;
+      note.textContent='';
       const openedAt=location.href;
       const buttonTop=trigger.getBoundingClientRect().top;
       const dialog=document.createElement('dialog');
       dialog.className='member-player';
-      dialog.setAttribute('aria-label',member.name+'・'+labels[kind]);
-      dialog.innerHTML='<video controls muted playsinline preload="none"></video><button class="btn wide" type="button">閉じる</button>';
+      dialog.innerHTML='<video controls muted playsinline preload="none"></video><div class="movie-options"><button class="btn" type="button">閉じる</button></div>';
       const video=dialog.querySelector('video');
+      const menu=dialog.querySelector('.movie-options');
+      const alt=document.createElement('button');
+      alt.type='button';
+      alt.className='btn';
+      if(types.length===2)menu.prepend(alt);
       const id=String(member.n).padStart(3,'0');
-      let ended=false;
+      let ended=false,timer,serial=0;
       const finish=message=>{
         if(ended)return;
         ended=true;
@@ -32,10 +46,10 @@
         window.removeEventListener('hashchange',leave);
         window.removeEventListener('pagehide',leave);
         window.removeEventListener('offline',failed);
+        document.removeEventListener('visibilitychange',hide);
         video.pause();video.removeAttribute('src');video.load();
         dialog.close();dialog.remove();
-        note.textContent=message||hint;
-        // Avoid scrolling a different profile when navigation closed the player.
+        note.textContent=message||'';
         if(trigger.isConnected && location.href===openedAt){
           trigger.focus({preventScroll:true});
           const shift=trigger.getBoundingClientRect().top-buttonTop;
@@ -43,27 +57,31 @@
         }
       };
       const leave=()=>finish();
+      const hide=()=>{if(document.hidden)leave()};
       const failed=()=>finish('動画を開けませんでした。通信を確認してもう一度お試しください。');
-      const timer=setTimeout(failed,15000);
+      const play=kind=>{
+        const seq=++serial;
+        const other=kind==='b'?'g':'b';
+        alt.textContent='▶ '+labels[other]+'を再生';
+        alt.onclick=()=>play(other);
+        dialog.setAttribute('aria-label',member.name+'・'+labels[kind]);
+        clearTimeout(timer);
+        timer=setTimeout(failed,15000);
+        video.muted=true;
+        video.src='video/'+kind+id+'.mp4';
+        video.play().catch(e=>{if(seq===serial&&!ended&&e.name!=='NotAllowedError')failed()});
+      };
       window.addEventListener('hashchange',leave);
       window.addEventListener('pagehide',leave);
       window.addEventListener('offline',failed);
-      dialog.querySelector('button').onclick=leave;
+      document.addEventListener('visibilitychange',hide);
+      menu.lastElementChild.onclick=leave;
       dialog.addEventListener('cancel',leave);
-      video.addEventListener('error',failed,{once:true});
-      video.addEventListener('loadeddata',()=>clearTimeout(timer),{once:true});
-      video.muted=true;
+      video.addEventListener('error',failed);
+      video.addEventListener('loadeddata',()=>clearTimeout(timer));
       document.body.append(dialog);
       dialog.showModal();
-      video.src='video/'+kind+id+'.mp4';
-      video.play().catch(e=>{if(e.name!=='NotAllowedError')failed()});
-    }
-    for(const k of types){
-      const btn=document.createElement('button');
-      btn.className='btn';btn.type='button';btn.dataset.movie=k;
-      btn.textContent='▶ '+labels[k];btn.onclick=()=>play(k,btn);
-      menu.append(btn);
-    }
-    hero.after(section);
+      play(first);
+    };
   };
 })();
