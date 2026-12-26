@@ -94,3 +94,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 #mine .season-item i.ore:has(.gem-art:not([hidden])){background-image:none}
 #mine .objective.challenge span:not(:first-child){white-space:nowrap}
 @media(max-width:370px){#mine .objective.challenge{font-size:12px;padding:8px 6px}}
+#mine .bar{position:relative}
+#mine .bar .line{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 0 2px #241d3f}
+#mine .meter.under #fuel{background:linear-gradient(#ffc2a8,#ff5a4a)}
+#mine .meter.under strong{color:#ff9d8c}
+@media(max-width:340px){#mine .hint{font-size:12.5px}}

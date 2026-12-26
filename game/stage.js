@@ -136,6 +136,8 @@
   function guide(row) {
     if(row.goal.type==='chain') return '5連鎖の道を選ぼう。油で灯りを補給して最下層へ。';
     if(row.goal.type==='large') return '大結晶の道を選ぼう。油で最後の灯りを確保！';
+    if(row.goal.type==='lamp') return '灯りを白い線より上に残そう。油の取りどきが決め手。';
+    if(row.goal.type==='crack') return '連鎖の光がとどくと、ひび岩が割れて灯りも回復。';
     return '';
   }
   function menu() {
@@ -186,7 +188,7 @@
     mine.style.setProperty('--bg-img',scene(row));
     mine.innerHTML = `<div class="hud">
       <div class="head"><span class="eyebrow">${row.event?"季節":row.id}　${esc(row.name)}</span><button id="pause" class="switch">一時停止</button></div>
-      <div class="meter">ランプ<div class="bar"><div id="fuel"></div></div><strong id="percent"></strong></div>
+      <div class="meter">ランプ<div class="bar"><div id="fuel"></div>${row.goal.lampPercent?`<i class="line" style="left:${Number(row.goal.lampPercent)}%"></i>`:''}</div><strong id="percent"></strong></div>
       </div>
       <div class="face-slot"><div id="face" role="img"></div></div>
       <div class="objective${guide(row)?" challenge":""}"><span>${row.goal.type==='large'?'大結晶2個・灯り30%以上':esc(row.goal.text)}</span><span id="progress"></span><span id="combo"></span></div>
@@ -211,7 +213,7 @@
     return 'background-position:'+((n%6)*180/904*100)+'% '+(Math.floor(n/6)*180/724*100)+'%;';
   }
   const pos = x => (x+.5)*100/7+'%';
-  const labels = {large:'大結晶',stone:'硬い岩',oil:'油で回復',friend:'仲間',single:'結晶',pair:'結晶',vein:'結晶'};
+  const labels = {large:'大結晶',stone:'硬い岩',oil:'油で回復',friend:'仲間',single:'結晶',pair:'結晶',vein:'結晶',crack:'結晶',far:'結晶'};
   function build() {
     phase = 'fall';
     $('drill').classList.remove('digging');
@@ -228,7 +230,7 @@
       if (!game.cells.some(c=>c.x===x && c.y===y)) html+=`<div class="ore block" style="${style(x,y)}${ore((x+3*y+game.round)%4)}"></div>`;
     }
     game.cells.forEach((c,i)=>{
-      const sprite = c.kind==='large'?game.m.largeSprite:c.kind==='gem'?c.color:c.kind==='oil'?29:26;
+      const sprite = c.kind==='large'?game.m.largeSprite:c.kind==='gem'?c.color:c.kind==='oil'?29:c.kind==='crack'?27:26;
       html+=`<div id="cell${i}" style="position:absolute;${style(c.x,c.y,c.kind==='large'?1.65:1)}aspect-ratio:1">
         <div class="${c.kind==='friend'?'friend':'ore'}" style="width:100%;${c.kind==='friend'?portrait(game.row):ore(sprite)}"></div></div>`;
     });
@@ -236,7 +238,7 @@
     $('drill').style.width = Math.min(size*1.5,top*.85)+'px';
     lanes.forEach((_,i)=>{
       const t=game.targets[i];
-      $('label'+i).textContent=t.groups.length>1?t.groups.length+'連鎖':labels[t.kind];
+      $('label'+i).textContent=t.groups.length>1?t.groups.length+'連鎖'+(t.rocks?'＋岩':''):labels[t.kind];
     });
     choose(game.lane);
     draw();
@@ -257,6 +259,10 @@
     const rule=game.row.event?.rule;
     $('hint').textContent =
       goal.type==='large' && game.large<goal.count && game.targets.some(t=>t.kind==='large')?'大結晶をくだこう！':
+      goal.type==='crack' && game.cracks<goal.count && game.targets.some(t=>t.rocks)?'ひび岩に光がとどく道へ！':
+      goal.type==='crack' && game.cracks>=goal.count?'ひび岩を'+goal.count+'つ割った！ 灯りを守って最下層へ':
+      goal.type==='lamp' && game.percent<goal.lampPercent && game.targets.some(t=>t.kind==='oil')?'灯りが線の下。油で回復しよう':
+      goal.type==='lamp' && game.percent>=goal.lampPercent && game.round>1?'灯りを線より上に保って最下層へ':
       goal.type==='chain' && game.best<goal.count && game.targets.some(t=>t.groups.length>=goal.count)?'今がチャンス！ 5連鎖の道へ':
       goal.type==='large' && game.targets.some(t=>t.kind==='oil')?'油で回復。最後に灯りを30%以上残そう':
       goal.type==='chain' && game.best>=goal.count?'5連鎖達成！ 灯りを守って最下層へ':
@@ -293,10 +299,11 @@
       }
       const next=game.target.groups[beat+1] || [];
       for(const cell of next) $('cell'+game.cells.indexOf(cell)).classList.add('next-wave');
-      if (sound) Snd.play('gem',beat);
+      const rock=game.effects[beat].group.some(c=>c.kind==='crack');
+      if (sound) Snd.play(rock?'crack':'gem',beat);
       beat++;
       face(beat>=3?'joy':'smile');
-      $('hint').textContent=beat===1?'結晶をくだいた！':beat+'連鎖！　光が次の結晶へ';
+      $('hint').textContent=rock?'ひび岩が割れた！ ランプ回復':beat===1?'結晶をくだいた！':beat+'連鎖！　光が次の結晶へ';
     }
   }
   function rescue() {
@@ -331,17 +338,19 @@
       '大結晶があと'+(goal.count-game.large)+'個。大きな紫の結晶をねらおう' :
       '灯りがあと'+(goal.lampPercent-game.percent)+'%。大結晶の後は油の道へ') :
       goal.type==='chain'?'最長'+game.best+'連鎖。あと'+(goal.count-game.best)+'段、同じ色の道へ':
+      goal.type==='lamp'?'灯りがあと'+(goal.lampPercent-game.percent)+'%。線の下にいる時は油の道へ':
+      goal.type==='crack'?'ひび岩があと'+(goal.count-game.cracks)+'個。連鎖がとどく道を選ぼう':
       '最後は仲間のいる道を選ぼう';
     layer.innerHTML=`<div class="panel">
       <div class="eyebrow">${game.row.event?"季節":"STAGE "+game.row.id}　${esc(game.row.name)}</div>
       <h2 class="hero-title">${game.clear?(guide(game.row)?'発掘成功！':'救出成功！'):'あと少し！'}</h2>
       <div class="stars" aria-label="星${game.stars}つ">${'★'.repeat(game.stars)}${'☆'.repeat(3-game.stars)}</div>
-      <p>${game.clear?(goal.type==='large'?'大結晶 '+game.large+'個　':'')+'最長 '+game.best+'連鎖　ランプ '+game.percent+'%':why}</p>
+      <p>${game.clear?(goal.type==='large'?'大結晶 '+game.large+'個　':goal.type==='crack'?'ひび岩 '+game.cracks+'個　':'')+'最長 '+game.best+'連鎖　ランプ '+game.percent+'%':why}</p>
       ${prize(game.row.event)}
       <button class="primary" id="retry">${available().includes(game.row)?'もう一度':'ステージ一覧へ'}</button>
       <button id="backMenu">ステージを選ぶ</button>
       <div class="eyebrow">星の条件</div>
-      <small>${goal.type==='chain'?'クリア ・ 3連鎖以上を'+game.row.reward.triples+'回':(goal.type==='large'?'クリア':'救出')+' ・ '+game.row.reward.chain+'連鎖'} ・ 灯り${game.row.reward.lampPercent}%以上</small>
+      <small>${goal.type==='chain'?'クリア ・ 3連鎖以上を'+game.row.reward.triples+'回':(goal.type==='rescue'?'救出':'クリア')+' ・ '+game.row.reward.chain+'連鎖'} ・ 灯り${game.row.reward.lampPercent}%以上</small>
       </div>`;
     const retry=$('retry'),back=$('backMenu'),row=game.row;
     retry.disabled=back.disabled=true;
@@ -393,7 +402,11 @@
     $('drill').style.top=(y*.92+(top-y*.92+6)*progress)+'px';
     $('percent').textContent=game.percent+'%';
     $('fuel').style.width=game.percent+'%';
-    $('combo').textContent=game.row.goal.type==='large'?'大結晶 '+game.large+'/'+game.row.goal.count:game.chain?game.chain+'連鎖':'最長 '+game.best;
+    const goal=game.row.goal;
+    $('combo').textContent=goal.type==='large'?'大結晶 '+game.large+'/'+goal.count:
+      goal.type==='crack'?'ひび岩 '+Math.min(game.cracks,goal.count)+'/'+goal.count:game.chain?game.chain+'連鎖':'最長 '+game.best;
+    // The white line on the bar is the goal. Below it the bar turns red.
+    $('fuel').closest('.meter').classList.toggle('under',!!goal.lampPercent && game.percent<goal.lampPercent);
     if (game.phase==='break') impact();
     if (game.phase==='rescue') rescue();
   }
