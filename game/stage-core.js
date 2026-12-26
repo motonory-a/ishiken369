@@ -48,7 +48,7 @@
       this.rand = rand;
       this.max = this.m.lamp + Math.min(Math.max(0,level),this.m.upgradeCap)*this.m.extraPerLevel;
       this.lamp = this.max;
-      this.triples = 0;
+      this.triples = this.large = 0;
       this.best = this.saved = this.time = this.round = 0;
       if (row.event?.rule.course) {
         this.course=row.terrain.slice();
@@ -81,19 +81,22 @@
       }
       this.targets = kinds.map((kind,i) => {
         const x = lanes[i], color = this.m.colors[(i+this.round)%this.m.colors.length];
-        if (kind === 'vein' || kind === 'single' || kind === 'pair') {
+        if (kind === 'long' || kind === 'vein' || kind === 'single' || kind === 'pair') {
           const patterns = this.m.veins;
-          const pattern = kind === 'single' ? [[0,0]] : kind === 'pair' ? [[0,0],[0,1]] : patterns[Math.floor(this.rand()*patterns.length)];
+          const pattern = kind === 'long' ? this.m.long : kind === 'single' ? [[0,0]] : kind === 'pair' ? [[0,0],[0,1]] : patterns[Math.floor(this.rand()*patterns.length)];
           for (const [dx,y] of pattern) this.cells.push({kind:'gem',color,x:x+dx,y});
         } else this.cells.push({kind,x,y:0});
         return {kind,groups:waves(this.cells,x)};
       });
     }
-    get percent() { return Math.ceil(100*this.lamp/this.max); }
+    get percent() {
+      const value=100*this.lamp/this.max;
+      return this.row.goal.type==='large' ? Math.floor(value+1e-9) : Math.ceil(value);
+    }
     get target() { return this.targets[this.lane]; }
     get stars() {
       if (!this.clear) return 0;
-      return 1 + Number(this.best >= this.row.reward.chain) +
+      return 1 + Number(this.row.goal.type==='chain' ? this.triples>=this.row.reward.triples : this.best >= this.row.reward.chain) +
         Number(100*this.lamp >= this.row.reward.lampPercent*this.max);
     }
     choose(i) {
@@ -101,7 +104,11 @@
     }
     finish() {
       this.phase = 'done';
-      this.clear = this.lamp > 0 && this.saved >= this.row.goal.count;
+      const goal=this.row.goal;
+      const met=goal.type==='chain' ? this.best>=goal.count :
+        goal.type==='large' ? this.large>=goal.count && this.percent>=goal.lampPercent :
+        this.saved>=goal.count;
+      this.clear = this.lamp>0 && met && this.round===this.row.terrain.length;
     }
     tick(dt) {
       if (this.phase === "done") return;
@@ -123,6 +130,7 @@
           return;
         }
         this.phase = 'break';
+        if (this.target.kind==='large') this.large++;
         const delta = this.target.kind === 'oil' ? m.oil : this.target.kind === 'stone' ? -m.rockCost : 0;
         this.lamp = Math.max(0,Math.min(this.max,this.lamp+delta));
       }

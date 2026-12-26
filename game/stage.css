@@ -92,3 +92,5 @@ button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 
 #mine .season-item .gem-art{object-fit:contain;vertical-align:top}
 #mine .season-item i.ore:has(.gem-art:not([hidden])){background-image:none}
+#mine .objective.challenge span:not(:first-child){white-space:nowrap}
+@media(max-width:370px){#mine .objective.challenge{font-size:12px;padding:8px 6px}}

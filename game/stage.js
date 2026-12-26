@@ -133,6 +133,11 @@
     } catch { label('通信を確認して保存を再試行'); }
     finally { preparing=false; }
   }
+  function guide(row) {
+    if(row.goal.type==='chain') return '5連鎖の道を選ぼう。油で灯りを補給して最下層へ。';
+    if(row.goal.type==='large') return '大結晶の道を選ぼう。油で最後の灯りを確保！';
+    return '';
+  }
   function menu() {
     game = null;
     paused = false;
@@ -147,7 +152,7 @@
         <div class="eyebrow">${r.event ? esc(r.start.slice(5).replace('-','/')+' 〜 '+r.end.slice(5).replace('-','/')+'　日本時間'+(r.event.temporaryArt?' ・ 仮の絵':'')) : 'STAGE '+r.id}</div><h2>${esc(r.name)}</h2>
         <div class="poster"><div class="portrait" style="${portrait(r)}"></div><div class="pod"></div></div>
         <strong>${esc(r.goal.text)}</strong>
-        <p>毎段、中央からスタート。道をタップして選ぼう。<br>油で灯りを回復。最後は仲間のところへ！</p>
+        <p>毎段、中央からスタート。道をタップして選ぼう。<br>${guide(r)||'油で灯りを回復。最後は仲間のところへ！'}</p>
         ${r.event?`<div class="season-note">${badge(r.event.item)}<br>無料 ・ ${Season.describe(r.event)}</div>`:''}
         <button data-start="${r.id}" class="primary">掘りにいく</button></section>` :
         `<div class="later"><span>${r.id}　${esc(r.name)}</span><b>準備中</b><small>${esc(r.goal.text)}</small></div>`).join('') || '開催中のステージはありません'}
@@ -184,7 +189,7 @@
       <div class="meter">ランプ<div class="bar"><div id="fuel"></div></div><strong id="percent"></strong></div>
       </div>
       <div class="face-slot"><div id="face" role="img"></div></div>
-      <div class="objective"><span>${esc(row.goal.text)}</span><span id="progress"></span><span id="combo"></span></div>
+      <div class="objective${guide(row)?" challenge":""}"><span>${row.goal.type==='large'?'大結晶2個・灯り30%以上':esc(row.goal.text)}</span><span id="progress"></span><span id="combo"></span></div>
       <div class="pit" id="pit"><div id="field"></div><div class="pod" id="drill"></div></div>
       <div class="controls"><div id="hint" class="hint" aria-live="polite"></div>
       <div class="choices">${['左','中央','右'].map((s,i)=>`<button id="lane${i}">${s}<small id="label${i}"></small></button>`).join('')}</div></div>
@@ -194,14 +199,19 @@
       const rect = $('pit').getBoundingClientRect();
       choose(Math.min(2,Math.floor(3*(e.clientX-rect.left)/rect.width)));
     };
-    lanes.forEach((_,i)=>$('lane'+i).onclick=()=>choose(i));
+    lanes.forEach((_,i)=>{
+      const button=$('lane'+i);
+      // 決定は押した段だけ。前の段からの長押しを離しても次の道を変えない。
+      if(guide(row)) button.onpointerdown=e=>{if(e.isPrimary && e.button===0) choose(i)};
+      button.onclick=e=>{if(!guide(row) || e.detail===0) choose(i)};
+    });
     build();
   }
   function ore(n) {
     return 'background-position:'+((n%6)*180/904*100)+'% '+(Math.floor(n/6)*180/724*100)+'%;';
   }
   const pos = x => (x+.5)*100/7+'%';
-  const labels = {stone:'硬い岩',oil:'油で回復',friend:'仲間',single:'結晶',pair:'結晶',vein:'結晶'};
+  const labels = {large:'大結晶',stone:'硬い岩',oil:'油で回復',friend:'仲間',single:'結晶',pair:'結晶',vein:'結晶'};
   function build() {
     phase = 'fall';
     $('drill').classList.remove('digging');
@@ -218,8 +228,8 @@
       if (!game.cells.some(c=>c.x===x && c.y===y)) html+=`<div class="ore block" style="${style(x,y)}${ore((x+3*y+game.round)%4)}"></div>`;
     }
     game.cells.forEach((c,i)=>{
-      const sprite = c.kind==='gem'?c.color:c.kind==='oil'?29:26;
-      html+=`<div id="cell${i}" style="position:absolute;${style(c.x,c.y)}aspect-ratio:1">
+      const sprite = c.kind==='large'?game.m.largeSprite:c.kind==='gem'?c.color:c.kind==='oil'?29:26;
+      html+=`<div id="cell${i}" style="position:absolute;${style(c.x,c.y,c.kind==='large'?1.65:1)}aspect-ratio:1">
         <div class="${c.kind==='friend'?'friend':'ore'}" style="width:100%;${c.kind==='friend'?portrait(game.row):ore(sprite)}"></div></div>`;
     });
     $('field').innerHTML = html;
@@ -243,8 +253,14 @@
     game.cells.forEach((c,i)=>{
       $('cell'+i).classList.toggle('hit',preview.includes(c) || c.x===lanes[game.lane] && c.y===0);
     });
+    const goal=game.row.goal;
     const rule=game.row.event?.rule;
-    $('hint').textContent = game.targets.some(t=>t.kind==='friend')?'仲間のいる道をタップ！':
+    $('hint').textContent =
+      goal.type==='large' && game.large<goal.count && game.targets.some(t=>t.kind==='large')?'大結晶をくだこう！':
+      goal.type==='chain' && game.best<goal.count && game.targets.some(t=>t.groups.length>=goal.count)?'今がチャンス！ 5連鎖の道へ':
+      goal.type==='large' && game.targets.some(t=>t.kind==='oil')?'油で回復。最後に灯りを30%以上残そう':
+      goal.type==='chain' && game.best>=goal.count?'5連鎖達成！ 灯りを守って最下層へ':
+      game.targets.some(t=>t.kind==='friend')?'仲間のいる道をタップ！':
       game.percent<40 && game.targets.some(t=>t.kind==='oil')?'油を取ってランプを回復しよう！':
       game.row.event?.rule.course && game.triples<2 && game.targets.some(t=>t.kind==='vein')?
         '同じ色が3つ以上つながる側を選ぼう '+game.triples+' / 2回':
@@ -262,7 +278,7 @@
       if (!t.groups.length) {
         const stone=t.kind==='stone';
         face(stone?'hurt':'smile');
-        $('hint').textContent = stone?'硬い岩でランプ −'+game.m.rockCost:'油を発見！ ランプ回復';
+        $('hint').textContent = t.kind==='large'?'大結晶をくだいた！　'+game.large+'個目':stone?'硬い岩でランプ −'+game.m.rockCost:'油を発見！ ランプ回復';
         const i=game.cells.findIndex(c=>c.y===0 && c.x===lanes[game.lane]);
         $('cell'+i).firstElementChild.classList.add('broken');
         if (sound) Snd.play(stone?'clink':'tap');
@@ -310,17 +326,22 @@
     layer.removeAttribute('aria-label');
     layer.onclick=null;
     face(game.clear?'joy':'regret');
-    const why=game.lamp<=0?'硬い岩をよけて油を取ろう':'最後は仲間のいる道を選ぼう';
+    const goal=game.row.goal;
+    const why=game.lamp<=0?'硬い岩をよけて油を取ろう':goal.type==='large' ? (game.large<goal.count ?
+      '大結晶があと'+(goal.count-game.large)+'個。大きな紫の結晶をねらおう' :
+      '灯りがあと'+(goal.lampPercent-game.percent)+'%。大結晶の後は油の道へ') :
+      goal.type==='chain'?'最長'+game.best+'連鎖。あと'+(goal.count-game.best)+'段、同じ色の道へ':
+      '最後は仲間のいる道を選ぼう';
     layer.innerHTML=`<div class="panel">
       <div class="eyebrow">${game.row.event?"季節":"STAGE "+game.row.id}　${esc(game.row.name)}</div>
-      <h2 class="hero-title">${game.clear?'救出成功！':'あと少し！'}</h2>
+      <h2 class="hero-title">${game.clear?(guide(game.row)?'発掘成功！':'救出成功！'):'あと少し！'}</h2>
       <div class="stars" aria-label="星${game.stars}つ">${'★'.repeat(game.stars)}${'☆'.repeat(3-game.stars)}</div>
-      <p>${game.clear?'最長 '+game.best+'連鎖　ランプ '+game.percent+'%':why}</p>
+      <p>${game.clear?(goal.type==='large'?'大結晶 '+game.large+'個　':'')+'最長 '+game.best+'連鎖　ランプ '+game.percent+'%':why}</p>
       ${prize(game.row.event)}
       <button class="primary" id="retry">${available().includes(game.row)?'もう一度':'ステージ一覧へ'}</button>
       <button id="backMenu">ステージを選ぶ</button>
       <div class="eyebrow">星の条件</div>
-      <small>救出 ・ ${game.row.reward.chain}連鎖 ・ 灯り${game.row.reward.lampPercent}%以上</small>
+      <small>${goal.type==='chain'?'クリア ・ 3連鎖以上を'+game.row.reward.triples+'回':(goal.type==='large'?'クリア':'救出')+' ・ '+game.row.reward.chain+'連鎖'} ・ 灯り${game.row.reward.lampPercent}%以上</small>
       </div>`;
     const retry=$('retry'),back=$('backMenu'),row=game.row;
     retry.disabled=back.disabled=true;
@@ -358,7 +379,7 @@
     const layer=$('overlay');
     layer.hidden=false;
     layer.innerHTML=`<div class="panel"><div class="head">ひと休み${soundButton()}</div>
-      <p>油で回復。硬い岩は灯りを消費。<br>光る結晶をつなぎ、仲間の道へ。</p>
+      <p>油で回復。硬い岩は灯りを消費。<br>${guide(game.row)||'光る結晶をつなぎ、仲間の道へ。'}</p>
       <button id="resume" class="primary">つづける</button><button id="backMenu">ステージを選ぶ</button></div>`;
     $('resume').onclick=()=>{layer.hidden=true;paused=false;last=performance.now();if(game.phase==='fall')build()};
     $('sound').onclick=toggle;
@@ -372,7 +393,7 @@
     $('drill').style.top=(y*.92+(top-y*.92+6)*progress)+'px';
     $('percent').textContent=game.percent+'%';
     $('fuel').style.width=game.percent+'%';
-    $('combo').textContent=game.chain?game.chain+'連鎖':'最長 '+game.best;
+    $('combo').textContent=game.row.goal.type==='large'?'大結晶 '+game.large+'/'+game.row.goal.count:game.chain?game.chain+'連鎖':'最長 '+game.best;
     if (game.phase==='break') impact();
     if (game.phase==='rescue') rescue();
   }
@@ -387,7 +408,7 @@
     requestAnimationFrame(frame);
   }
   addEventListener('keydown',e=>{
-    if(!game)return;
+    if(!game || (e.repeat && guide(game.row)))return;
     if(e.key==='Escape')return paused?$('resume').click():pause();
     if(e.key==='ArrowLeft') choose(game.lane-1);
     if(e.key==='ArrowRight') choose(game.lane+1);
