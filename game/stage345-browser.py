@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parent
 out=Path(sys.argv[1]) if len(sys.argv)>1 else None
 if out:out.mkdir(parents=True,exist_ok=True)
-problems=[]
+problems=[];waited=[]
 def check(label,ok,more=''):
     print('OK' if ok else 'FAIL',label,more if not ok else '',flush=True)
     if not ok:problems.append(label)
@@ -104,7 +104,9 @@ with sync_playwright() as pw:
                   return l.width>=3&&l.left>b.left&&l.right<b.right&&l.height>=12}"""))
             # 最初の10秒: 何も押さずに1段目を終える(約4.4秒)。新しい決まりが勝手に起きる。
             if stage==3:
-                check(f'{w} 3面 始まりは線の下で赤い',p.evaluate("document.querySelector('.meter').classList.contains('under')"))
+                check(f'{w} 3面 始まりは線の下。青い棒と言葉で「これから上げる」と伝える',p.evaluate("""()=>document.querySelector('.meter').classList.contains('under')&&
+                  getComputedStyle(document.querySelector('#fuel')).backgroundImage.includes('rgb(90, 169, 255)')&&
+                  document.querySelector('#hint').textContent.includes('白い線の上へ')&&document.querySelector('#face').dataset.mood!=='sweat'"""))
             p.evaluate("advance(60)");shot(f's{stage}-03s')
             p.evaluate("advance(20)");shot(f's{stage}-04s')
             p.evaluate("advance(10)")
@@ -120,8 +122,17 @@ with sync_playwright() as pw:
             look(f'{stage}面 あと少し');shot(f's{stage}-miss')
             calls_off=p.evaluate("window.audioMade")
             check(f'{w} {stage}面 音なしのままでは音を作らない',calls_off==0,calls_off)
-            p.wait_for_timeout(730)
+            # 失敗の画面: どこまで行けたかが数字で出て、「もう一度」が1秒以内に押せる(実時間)
+            why=p.inner_text('#overlay p')
+            check(f'{w} {stage}面 あとどれだけかが数字で出る',any(ch.isdigit() for ch in why),why)
+            ms=p.evaluate("""()=>new Promise(done=>{const t=performance.now(),b=document.querySelector('#retry');
+              const tick=()=>b.disabled?setTimeout(tick,10):done(performance.now()-t);tick()})""")
+            waited.append(ms)
+            check(f'{w} {stage}面 もう一度が1秒以内に押せる',ms<=1000,ms)
+            check(f'{w} {stage}面 もう一度が画面の中にあり主のボタン',p.evaluate("""()=>{const b=document.querySelector('#retry'),r=b.getBoundingClientRect();
+              return r.top>=0&&r.bottom<=innerHeight&&b.classList.contains('primary')&&!document.querySelector('#next')}"""))
             p.tap('#retry');p.wait_for_selector('#pit')
+            check(f'{w} {stage}面 押すと1段目から始まる',p.inner_text('#progress').startswith('1 /'))
             # 一時停止の中の音の切り替えがそのまま効く
             p.tap('#pause');look(f'{stage}面 ひと休み')
             p.tap('#sound')
@@ -134,6 +145,11 @@ with sync_playwright() as pw:
             check(f'{w} {stage}面 音ありでは効果音を呼ぶ',p.evaluate("played.length>0"))
             if stage==4:check(f'{w} 4面 ひび岩の音',p.evaluate("played.includes('crack')"))
             look(f'{stage}面 成功');shot(f's{stage}-clear')
+            check(f'{w} {stage}面 成功の主のボタン',p.evaluate("""(last)=>{const n=document.querySelector('#next'),r=document.querySelector('#retry');
+              const inside=b=>{const q=b.getBoundingClientRect();return q.top>=0&&q.bottom<=innerHeight};
+              return last?!n&&r.classList.contains('primary')&&inside(r):
+                n&&n.classList.contains('primary')&&n.textContent.includes('次の面へ')&&!r.classList.contains('primary')&&
+                n.getBoundingClientRect().top<r.getBoundingClientRect().top&&inside(n)&&inside(r)}""",stage==5))
             print('  ',w,stage,'秒',seconds,text.split('\n')[3:4],flush=True)
             # 音なしへ戻す。次の面に持ち越さない事も見る。
             p.wait_for_timeout(730);p.tap('#backMenu');p.wait_for_selector('#sound')
@@ -142,10 +158,15 @@ with sync_playwright() as pw:
             check(f'{w} {stage}面 振動は使っていない',p.evaluate("window.buzz")==0)
             now={k:p.evaluate("k=>localStorage.getItem(k)",k) for k in saved}
             check(f'{w} {stage}面 記録がそのまま',now==saved,now)
+        # 成功 →「次の面へ」で次の番号の面が始まる
+        p.goto('https://local.test/game/?stage=1');p.tap('[data-start="3"]');p.wait_for_selector('#pit')
+        p.evaluate(finish,plans[3]);p.wait_for_timeout(730);p.tap('#next');p.wait_for_selector('#pit')
+        check(f'{w} 3面の成功から4面へ進む',p.inner_text('.hud .eyebrow').startswith('4') and p.inner_text('#progress').startswith('1 /'))
         keys=p.evaluate("Object.keys(localStorage).sort()")
         check(f'{w} 保存の鍵は増えても季節の形のまま',all(k in saved or k.startswith('season.v1.') for k in keys),keys)
         check(f'{w} 画面の誤りなし',not errors,errors[:2])
         p.close()
     browser.close()
 assert not problems,problems
+print('もう一度が押せるまで ms 最小〜最大',round(min(waited)),round(max(waited)))
 print('全部OK')

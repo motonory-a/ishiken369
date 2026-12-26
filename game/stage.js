@@ -261,6 +261,7 @@
       goal.type==='large' && game.large<goal.count && game.targets.some(t=>t.kind==='large')?'大結晶をくだこう！':
       goal.type==='crack' && game.cracks<goal.count && game.targets.some(t=>t.rocks)?'ひび岩に光がとどく道へ！':
       goal.type==='crack' && game.cracks>=goal.count?'ひび岩を'+goal.count+'つ割った！ 灯りを守って最下層へ':
+      goal.type==='lamp' && game.round===1?'スタート！ まず油で、灯りを白い線の上へ':
       goal.type==='lamp' && game.percent<goal.lampPercent && game.targets.some(t=>t.kind==='oil')?'灯りが線の下。油で回復しよう':
       goal.type==='lamp' && game.percent>=goal.lampPercent && game.round>1?'灯りを線より上に保って最下層へ':
       goal.type==='chain' && game.best<goal.count && game.targets.some(t=>t.groups.length>=goal.count)?'今がチャンス！ 5連鎖の道へ':
@@ -274,7 +275,7 @@
       rule?.metric==='triples' && game.triples>=rule.min ? '3連鎖の目標を達成！':
       rule?.metric==='triples' ? '3連鎖以上をねらおう　'+game.triples+' / '+rule.min+'回':
       '同じ色の結晶がつながる道を探そう';
-    face(game.targets.some(t=>t.kind==='friend')?'surprise':game.percent<40?'sweat':preview.length>=3?'focus':'normal');
+    face(game.targets.some(t=>t.kind==='friend')?'surprise':game.percent<40 && !(goal.type==='lamp' && game.round===1)?'sweat':preview.length>=3?'focus':'normal');
   }
   function impact() {
     const t=game.target;
@@ -334,35 +335,44 @@
     layer.onclick=null;
     face(game.clear?'joy':'regret');
     const goal=game.row.goal;
-    const why=game.lamp<=0?'硬い岩をよけて油を取ろう':goal.type==='large' ? (game.large<goal.count ?
+    const total=game.row.terrain.length;
+    const got=goal.type==='chain'?'最長'+game.best+'連鎖(目標'+goal.count+')。':
+      goal.type==='large'?'大結晶'+game.large+'/'+goal.count+'個。':
+      goal.type==='crack'?'ひび岩'+Math.min(game.cracks,goal.count)+'/'+goal.count+'個。':'';
+    const why=game.lamp<=0?'全'+total+'段の'+game.round+'段目で灯り切れ。'+got+'硬い岩をよけて油を取ろう':goal.type==='large' ? (game.large<goal.count ?
       '大結晶があと'+(goal.count-game.large)+'個。大きな紫の結晶をねらおう' :
       '灯りがあと'+(goal.lampPercent-game.percent)+'%。大結晶の後は油の道へ') :
       goal.type==='chain'?'最長'+game.best+'連鎖。あと'+(goal.count-game.best)+'段、同じ色の道へ':
       goal.type==='lamp'?'灯りがあと'+(goal.lampPercent-game.percent)+'%。線の下にいる時は油の道へ':
       goal.type==='crack'?'ひび岩があと'+(goal.count-game.cracks)+'個。連鎖がとどく道を選ぼう':
       '最後は仲間のいる道を選ぼう';
+    // 成功した時だけ、次の番号の面へ進める。最後の面・季節の面・失敗の時は「もう一度」が主。
+    const order=available().filter(r=>!r.event && r.status==='playable');
+    const next=game.clear && !game.row.event ? order[order.indexOf(game.row)+1] : null;
     layer.innerHTML=`<div class="panel">
       <div class="eyebrow">${game.row.event?"季節":"STAGE "+game.row.id}　${esc(game.row.name)}</div>
       <h2 class="hero-title">${game.clear?(guide(game.row)?'発掘成功！':'救出成功！'):'あと少し！'}</h2>
       <div class="stars" aria-label="星${game.stars}つ">${'★'.repeat(game.stars)}${'☆'.repeat(3-game.stars)}</div>
       <p>${game.clear?(goal.type==='large'?'大結晶 '+game.large+'個　':goal.type==='crack'?'ひび岩 '+game.cracks+'個　':'')+'最長 '+game.best+'連鎖　ランプ '+game.percent+'%':why}</p>
       ${prize(game.row.event)}
-      <button class="primary" id="retry">${available().includes(game.row)?'もう一度':'ステージ一覧へ'}</button>
+      ${next?'<button class="primary" id="next">次の面へ　'+esc(next.id+' '+next.name)+'</button>':''}
+      <button${next?'':' class="primary"'} id="retry">${available().includes(game.row)?'もう一度':'ステージ一覧へ'}</button>
       <button id="backMenu">ステージを選ぶ</button>
       <div class="eyebrow">星の条件</div>
       <small>${goal.type==='chain'?'クリア ・ 3連鎖以上を'+game.row.reward.triples+'回':(goal.type==='rescue'?'救出':'クリア')+' ・ '+game.row.reward.chain+'連鎖'} ・ 灯り${game.row.reward.lampPercent}%以上</small>
       </div>`;
-    const retry=$('retry'),back=$('backMenu'),row=game.row;
-    retry.disabled=back.disabled=true;
+    const retry=$('retry'),back=$('backMenu'),forward=$('next'),row=game.row;
+    const buttons=[retry,back,forward].filter(Boolean);
+    for(const b of buttons)b.disabled=true;
     // Keep the buttons visible while absorbing taps intended for the last descent.
-    setTimeout(()=>{retry.disabled=back.disabled=false},700);
+    setTimeout(()=>{for(const b of buttons)b.disabled=false},700);
     // A press starting on a disabled button can still generate a click after
     // it becomes enabled. Match the whole gesture within this result only.
     let down=null, released=null;
     function resetPress(){down=released=null;}
     layer.onpointerdown=e=>{
       resetPress();
-      if (e.isPrimary && e.button===0 && (e.target===retry || e.target===back) && !e.target.disabled)
+      if (e.isPrimary && e.button===0 && buttons.includes(e.target) && !e.target.disabled)
         down={button:e.target,id:e.pointerId};
     };
     layer.onpointercancel=resetPress;
@@ -381,6 +391,7 @@
     }
     activate(retry,()=>start(row));
     activate(back,menu);
+    if(forward)activate(forward,()=>start(next));
   }
   function pause() {
     if (!game || paused || ['done','rescue'].includes(game.phase)) return;
