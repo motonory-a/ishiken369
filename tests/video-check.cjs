@@ -10,6 +10,7 @@ for(const [k,v] of Object.entries(entries)){
  assert.match(v,/^(b|g|bg)$/);
  for(const kind of v){
   const file=kind+k.padStart(3,'0')+'.mp4';
+  if(kind==='g' && +k>=96 && +k<=99)assert(fs.statSync('video/'+file).size<=600000);
   files.push(file);assert(fs.statSync('video/'+file).size<=1000000);
  }
 }
@@ -100,6 +101,22 @@ assert.deepEqual(fs.readdirSync('video').filter(x=>x.endsWith('.mp4')).sort(),fi
     await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden;});
     assert.equal(await page.locator('video').count(),0);
    }
+   await page.evaluate(()=>Object.defineProperty(navigator,'connection',{configurable:true,value:{saveData:true,effectiveType:'2g'}}));
+   for (const id of [96,97,98,99]){
+     const count=seen.length;
+     await page.goto('https://local.invalid/#/girl/'+id);
+     await page.getByText('通信を節約しています。',{exact:false}).waitFor();
+     assert.equal(seen.length,count);
+     await page.tap('[data-movie=g]');
+     await page.waitForFunction(()=>document.querySelector('video')?.currentTime>0);
+     assert.deepEqual([...new Set(seen.slice(count))],['g0'+id+'.mp4']);
+     await page.getByRole('button',{name:'閉じる',exact:true}).last().tap();
+   }
+   await page.route('**/video/g099.mp4',r=>setTimeout(()=>r.abort().catch(()=>{}),4200));
+   await page.tap('[data-movie=g]');
+   await page.getByText('読み込みに時間がかかるため、写真に戻りました。').waitFor();
+   assert.equal(await page.locator('video').count(),0);
+   await page.unroute('**/video/g099.mp4');
    fail=true;
    await page.tap('[data-movie=g]');
    await page.waitForFunction(()=>document.querySelector('.member-movie p').textContent.includes('開けません'));
