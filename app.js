@@ -169,6 +169,21 @@ function talkGuide(title="いしけん！トークで推しと話そう"){
     <div class="row-btns">${talkLinks()}</div>
   </div>`;
 }
+// 診断結果からアプリへ進むボタン。1つだけ出す。
+// iPhoneはApp Store、AndroidはGoogle Play、それ以外は図鑑のページ（両方のストアと利用条件がある）へ。
+function quizTalk(c){
+  const store = isIOS() ? "app_store" : isAndroid() ? "google_play" : "zukan_page";
+  const href = store==="app_store" ? APPSTORE_URL : store==="google_play" ? PLAY_URL : `zukan/${pad3(c.n)}/#talk`;
+  return `<section class="card pad install-card qr-talk" data-talk-guide aria-label="${esc(c.name)}とアプリで話す">
+    <strong>いしけん！トーク（13歳以上）</strong><br>アプリで${esc(c.name)}を推しに選ぶと、文字で話せます。無料で話せるのは推し1人です。
+    <details><summary>くわしく</summary>
+      ${talkConditions()}
+      <b>声と履歴について</b>
+      ${voiceHistory()}
+    </details>
+    <div class="row-btns"><a class="btn pri wide" href="${href}"${store==="zukan_page"?"":' target="_blank" rel="noopener"'} data-talkbtn="${store}">この子と話す ›</a></div>
+  </section>`;
+}
 function talkCard(){
   return `<section class="card pad install-card">${talkGuide()}</section>`;
 }
@@ -191,6 +206,19 @@ document.addEventListener("click", e => {
   try{
     gtag("event",link.hasAttribute("data-playlink")?"play_store_click":"app_store_click",{
       talk_entry:source, page_location:"https://motonory-a.github.io/ishiken369/",
+      page_title:"いしけん！", page_referrer:""
+    });
+  }catch(err){}
+});
+// 「この子と話す」が押された回数。送るのは決まった言葉だけ（診断の答え・誕生日・部員の番号は送らない）。
+document.addEventListener("click", e => {
+  const b=e.target.closest?.("[data-talkbtn]");
+  if(!b)return;
+  const store=["app_store","google_play","zukan_page"].find(x=>x===b.dataset.talkbtn);
+  if(!store)return;
+  try{
+    gtag("event","talk_button_click",{
+      talk_entry:"quiz_result", talk_store:store, page_location:"https://motonory-a.github.io/ishiken369/",
       page_title:"いしけん！", page_referrer:""
     });
   }catch(err){}
@@ -600,6 +628,7 @@ function vQuizResult(){
     ${w? `<p class="muted qr-wish">${esc(c.stone)}は「${esc(w)}」の言い伝えがある石です。</p>`:""}
     <div class="row-btns qr-btns"><button class="btn pink" data-oshi-big="${c.n}" aria-pressed="${on}">${on? "♥ 推し登録ずみ":"♡ 推しに登録"}</button><a class="btn" href="#/girl/${c.n}">${esc(c.name)}のページへ ›</a></div>
   </section>
+  ${quizTalk(c)}
 
   ${bday? `<section class="card qr-bday" style="--tc:${colorOf(bday)}"><a class="qr-mpic" href="#/girl/${bday.n}">${pic(bday)}</a><div><span class="qr-kicker">${+QS.bm}月${+QS.bd}日生まれのあなたの</span><b>誕生日石の子</b><div class="qr-bname">${esc(bday.name)}<small>${esc(bday.stone)}</small></div><a class="btn sm" href="#/girl/${bday.n}">会いにいく ›</a></div></section>`:""}
   <section class="card qr-share">

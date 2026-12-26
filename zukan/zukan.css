@@ -1,0 +1,59 @@
+/* 図鑑の静かなページだけで使う足し分。色と部品は style.css のものをそのまま使う */
+.zk-skip{position:absolute;left:-9999px;top:0;z-index:60;background:#fff;color:var(--navy);padding:12px 16px;border-radius:0 0 14px 0;border:1.5px solid var(--line)}
+.zk-skip:focus{left:0}
+.zk a:focus-visible,.zk button:focus-visible,.zk summary:focus-visible{outline:3px solid #7d5bcc;outline-offset:2px}
+.zk-crumb ol{list-style:none;display:flex;flex-wrap:wrap;gap:0 4px;margin:6px 0 0;padding:0;font-size:12.5px;color:#6b7088}
+.zk-crumb li{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
+.zk-crumb li+li::before{content:"›";margin-right:4px;color:#a99fc4}
+.zk-crumb a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:#6a4bb8}
+.zk-intro{margin-top:12px}
+.zk-intro p{margin:0 0 .7em;overflow-wrap:anywhere}
+.zk-intro p:last-child{margin-bottom:0}
+.zk .hero2{margin-top:4px}
+.zk .hero2 .hero-tx .stone{flex-basis:100%}
+.zk .prof dd,.zk-stone dd{overflow-wrap:anywhere}
+.zk-stone{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:14px}
+.zk-stone dt{font-family:var(--head);font-weight:700;color:var(--navy);white-space:nowrap}
+.zk-stone dd{margin:0}
+.zk-stone a,.zk-wish a,.zk-more a:not(.btn){color:#6a4bb8}
+.zk-wish{margin:12px 0 0;font-size:13.5px}
+.zk-talk-lead{margin:0 0 6px}
+.zk-talk details{margin:4px 0 10px;font-size:13.5px}
+.zk-talk summary{display:flex;align-items:center;min-height:44px;cursor:pointer;color:#6a4bb8;font-family:var(--head);font-weight:700}
+.zk-talk summary::before{content:"▸";margin-right:6px}
+.zk-talk details[open] summary::before{content:"▾"}
+.zk-talk summary::-webkit-details-marker{display:none}
+.zk-talk details p{margin:.3em 0 .7em}
+.zk-talk .row-btns .btn{min-height:48px;flex:1 1 220px;text-align:center}
+.zk-list,.zk-names,.zk-colors{list-style:none;margin:0;padding:0}
+.zk-list{display:grid;gap:8px}
+.zk-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:68px;padding:6px 12px 6px 6px;border-radius:18px;background:rgba(255,255,255,.9);border:1.2px solid rgba(255,170,205,.55);text-decoration:none;color:var(--navy)}
+.zk-av{display:block;width:56px;height:56px;border-radius:50%;overflow:hidden;border:2px solid var(--gold);background:var(--c,#eadffe)}
+.zk-av img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.zk-tx{display:flex;flex-direction:column;min-width:0;line-height:1.45}
+.zk-tx b{font-family:var(--head);font-size:16px}
+.zk-tx span{font-size:12.5px;color:#6a4bb8;overflow-wrap:anywhere}
+.zk-tx .zk-ex{color:#6b7088;font-size:12px;white-space:nowrap}
+.zk-no{font-size:11.5px;color:#6b7088;white-space:nowrap}
+.zk-names{display:grid;gap:6px}
+.zk-names a{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-height:48px;padding:6px 14px;border-radius:14px;background:rgba(255,255,255,.9);border:1.2px solid rgba(255,170,205,.45);text-decoration:none;color:var(--navy)}
+.zk-names i,.zk-colors i{flex:none;width:16px;height:16px;border-radius:50%;border:1px solid rgba(47,53,91,.25)}
+.zk-stone-first{font-family:var(--head);font-weight:700;overflow-wrap:anywhere;min-width:0}
+.zk-names a span:last-child{margin-left:auto;font-size:12.5px;color:#6b7088}
+.zk-jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.zk-jump a{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:44px;padding:4px 10px;border-radius:999px;background:#fff;border:1.2px solid rgba(157,123,230,.45);text-decoration:none;color:var(--navy);font-size:13px}
+.zk-colors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.zk-colors a{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 14px;border-radius:16px;background:rgba(255,255,255,.9);border:1.2px solid rgba(255,170,205,.55);text-decoration:none;color:var(--navy)}
+.zk-colors b{font-family:var(--head)}
+.zk-colors span{margin-left:auto;font-size:12.5px;color:#6b7088;white-space:nowrap}
+.zk-months{grid-template-columns:repeat(3,minmax(0,1fr))}
+.zk-entry{margin-top:10px}
+.zk-entry .btn{min-height:44px;flex:1 1 200px}
+.zk-note{margin:0 2px 8px}
+.zk-more{margin:14px 0 0;text-align:center}
+.zk-more .btn{min-height:48px}
+.zk-more a:not(.btn){display:inline-flex;align-items:center;min-height:44px}
+.zk-pn{display:flex;justify-content:space-between;gap:8px;margin:14px 0 0}
+.zk-pn a{display:inline-flex;align-items:center;min-height:44px;padding:4px 12px;border-radius:999px;background:#fff;border:1.2px solid var(--line);text-decoration:none;font-size:13px;color:var(--navy);overflow-wrap:anywhere}
+.zk .tabs a{overflow-wrap:anywhere}
+@media(max-width:340px){.zk-months{grid-template-columns:repeat(2,minmax(0,1fr))}.zk-row{grid-template-columns:48px minmax(0,1fr)}.zk-av{width:48px;height:48px}.zk-no{display:none}}

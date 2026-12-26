@@ -522,3 +522,8 @@ body.at-home:not(.logo-out) .logo-img{opacity:0;transform:translateY(-8px);point
   [data-sample] .sec-t{margin:12px 0 8px}
   [data-sample] [data-trial="close"]{margin-top:10px}
 }
+/* 診断結果の「この子と話す」 */
+.qr-talk{margin-top:14px}
+.qr-talk summary{cursor:pointer;padding:11px 0;color:#6a4bb8}
+.qr-talk details p{margin:.3em 0 .7em;font-size:13.5px}
+.qr-talk .btn{min-height:48px}
