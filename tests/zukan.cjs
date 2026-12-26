@@ -31,6 +31,8 @@ async function open(browser, { width, ua = "Desktop", height = 800 }) {
     const file = path.resolve(root, "." + rel);
     if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { log.errors.push("404 " + rel); return r.abort(); }
     const size = fs.statSync(file).size; log.bytes += size; log.files.push([rel, size]);
+    // 公開版では切ってある診断のボタンを、試験の中だけ入れて確かめる
+    if (rel === "/app.js") return r.fulfill({ contentType: "text/javascript", body: fs.readFileSync(file, "utf8").replace("QUIZ_TALK_ON = false", "QUIZ_TALK_ON = true") });
     return r.fulfill({ path: file });
   });
   return { page, log };

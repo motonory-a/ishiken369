@@ -171,7 +171,10 @@ function talkGuide(title="いしけん！トークで推しと話そう"){
 }
 // 診断結果からアプリへ進むボタン。1つだけ出す。
 // iPhoneはApp Store、AndroidはGoogle Play、それ以外は図鑑のページ（両方のストアと利用条件がある）へ。
+// アプリの年齢の歯止め(いしけん!トークの次の版)が本番に入ったら true にする
+const QUIZ_TALK_ON = false;
 function quizTalk(c){
+  if(!QUIZ_TALK_ON) return "";
   const store = isIOS() ? "app_store" : isAndroid() ? "google_play" : "zukan_page";
   const href = store==="app_store" ? APPSTORE_URL : store==="google_play" ? PLAY_URL : `zukan/${pad3(c.n)}/#talk`;
   return `<section class="card pad install-card qr-talk" data-talk-guide aria-label="${esc(c.name)}とアプリで話す">
