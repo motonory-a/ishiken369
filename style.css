@@ -522,3 +522,7 @@ body.at-home:not(.logo-out) .logo-img{opacity:0;transform:translateY(-8px);point
   [data-sample] .sec-t{margin:12px 0 8px}
   [data-sample] [data-trial="close"]{margin-top:10px}
 }
+
+.stock-link:not(:empty){margin:12px 0 20px;padding:16px;background:#fff;border:1px solid #eee0cb;border-radius:16px}
+[data-stock-stone]:not(:empty){overflow-wrap:anywhere}
+[data-stock-stone] .btn{max-width:100%;white-space:normal;line-height:1.55;margin:8px 0}

@@ -430,7 +430,8 @@ function vGirl(n){
   <div class="friends">${fr.map(f=>`<a href="#/girl/${f.n}">${pic(f)}${esc(f.name)}</a>`).join("")}</div>
   <section class="card shop" style="margin-top:16px">
     ${bracelet([colorOf(c),"#ffffff",colorOf(c),"#f3ece0"])}
-    <div class="shop-tx"><h3>${esc(c.name)}の石でつくる<br>ブレスレット</h3>${window.SHOP&&SHOP[c.n]? `<p class="muted" style="margin:0 0 8px">${esc(c.stone)}のブレスレットは、高次元SHOPで買えます。</p><a class="btn" href="${shopUrl(c.n,"site")}" target="_blank" rel="noopener">この子の石のブレスレットを見る ›</a><p class="muted" style="margin:8px 0">石や大きさを変えたいときは、オーダーメイドで相談できます。</p>${lineBtns([c.stone], `推し：${c.name}（No.${pad3(c.n)}）`, "オーダーメイドで相談する")}` : `<p class="muted" style="margin:0 0 8px">${esc(c.stone)}を使ったオーダーメイド。LINEで気軽に相談できます。</p>${lineBtns([c.stone], `推し：${c.name}（No.${pad3(c.n)}）`, "オーダーメイドで相談する")}`}</div>
+    <div class="shop-tx"><h3>${esc(c.name)}の石でつくる<br>ブレスレット</h3><div data-stock-stone="${esc(c.stone)}"></div>
+    ${lineBtns([c.stone], `推し：${c.name}（No.${pad3(c.n)}）`, "オーダーメイドで相談する")}</div>
   </section>
   <p class="center"><button class="btn sm" data-share="${c.n}">この子をシェア</button></p>`;
 }
@@ -476,6 +477,7 @@ function vStone(name){
     ${w.length? `<p><b>言い伝え</b>　${w.map(x=>esc(WISH[x].t)).slice(0,2).join("")}</p><p class="muted">願い事：${w.join("・")}</p>`:""}
     ${isArtificial(c)? `<div class="note-art">人の手でつくられた素材です（天然石ではありません）。</div>`:""}
   </section>
+  <div class="stock-link" data-stock-stone="${esc(s.name)}"></div>
   <h2 class="sec-t">この石の担当の子</h2>
   <div class="grid2">${s.list.map(gcard).join("")}</div>
   <section class="card shop" style="margin-top:16px">${bracelet([colorOf(c),"#ffffff"])}
@@ -774,6 +776,7 @@ function route(){
     default: html = vNotFound();
   }
   app.innerHTML = html;
+  window.mountStoneShop?.();
   if(p==="girl" && BY.has(+a)) window.mountMemberVideos?.(app,BY.get(+a));
   watchThumbnails();
   document.body.classList.toggle("at-home", !p); topLogoCheck();
