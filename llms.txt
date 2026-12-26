@@ -9,3 +9,11 @@
 - [石から探す](https://motonory-a.github.io/ishiken369/#/stones)
 - [質問から探す](https://motonory-a.github.io/ishiken369/#/quiz)
 - [推しベスト5](https://motonory-a.github.io/ishiken369/#/oshi)
+
+## 図鑑（1人1ページ・文がそのまま読めるページ）
+
+- [図鑑の一覧（369人）](https://motonory-a.github.io/ishiken369/zukan/)
+- [石の名前で探す](https://motonory-a.github.io/ishiken369/zukan/stones/)
+- [色で探す](https://motonory-a.github.io/ishiken369/zukan/color/)
+- [誕生月で探す](https://motonory-a.github.io/ishiken369/zukan/birthday/)
+- 部員のページの形: https://motonory-a.github.io/ishiken369/zukan/001/ 〜 /zukan/369/

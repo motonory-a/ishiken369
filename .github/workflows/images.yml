@@ -20,11 +20,13 @@ jobs:
       - run: python tools/fetch_images.py
       - run: python tools/make_bust.py
       - run: python tools/make_mosaic.py
+      # 図鑑の静かなページ(zukan/)と sitemap.xml を、新しいデータで作り直す
+      - run: node tools/build_zukan.cjs
       - name: 変わったものを保存
         run: |
           git config user.name "ishiken-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data img
+          git add data img zukan sitemap.xml
           git diff --cached --quiet && exit 0
           git commit -m "ドライブの絵を取り込み"
           # ほかの作業が先に保存していたら、それを取り込んでから保存し直す（3回まで）
