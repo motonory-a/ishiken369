@@ -35,7 +35,7 @@ assert.deepEqual(fs.readdirSync('video').filter(x=>x.endsWith('.mp4')).sort(),fi
     for(const c of CHARS){
      const root=document.createElement('div');root.innerHTML='<section class="hero2"></section>';
      mountMemberVideos(root,c);
-     if([...root.querySelectorAll('[data-movie]')].map(b=>b.dataset.movie).join('')!==(MEMBER_VIDEOS[c.n]||'')||root.querySelector('video'))throw Error(String(c.n));
+     if([...root.querySelectorAll('[data-movie]')].map(b=>b.dataset.movie).join('')!==(MEMBER_VIDEOS[c.n]?.includes('g')?'g':MEMBER_VIDEOS[c.n]||'')||root.querySelector('video'))throw Error(String(c.n));
      for(const b of root.querySelectorAll('[data-movie]')){
       Object.defineProperty(navigator,'onLine',{configurable:true,value:false});b.click();
       if(!root.querySelector('[role=status]').textContent.includes('通信が戻'))throw Error('offline');
@@ -51,13 +51,17 @@ assert.deepEqual(fs.readdirSync('video').filter(x=>x.endsWith('.mp4')).sort(),fi
     y:scrollY, top:el.getBoundingClientRect().top, url:location.href,
     focused:document.activeElement===el
    }));
-   for(const [kind,how] of [['b','button'],['g','escape'],['g','scroll']]){
-    const trigger=page.locator('[data-movie='+kind+']');
+   for(const [kind,how] of [['g','button'],['b','escape'],['g','scroll']]){
+    const trigger=page.locator('[data-movie=g]');
     await trigger.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
     await page.waitForTimeout(200);
     const before=await position(trigger);
     assert(before.y>0 && before.top>0 && before.top<720);
-    await page.tap('[data-movie='+kind+']');
+    await trigger.tap();
+    if(kind==='b'){
+     await page.waitForFunction(()=>document.querySelector('video')?.currentTime>0);
+     await page.getByRole('button',{name:/誕生日を再生/}).tap();
+    }
     await page.waitForFunction(()=>document.querySelector('video')?.currentTime>0);
     assert(await page.locator('video').evaluate(v=>v.muted&&v.playsInline&&v.videoWidth===540));
     if(how==='scroll'){
@@ -65,7 +69,7 @@ assert.deepEqual(fs.readdirSync('video').filter(x=>x.endsWith('.mp4')).sort(),fi
      await page.evaluate(()=>window.scrollBy({top:220,behavior:'instant'}));
     }
     if(how==='escape')await page.keyboard.press('Escape');
-    else await page.tap('dialog.member-player button');
+    else await page.getByRole('button',{name:'閉じる',exact:true}).last().tap();
     await page.waitForSelector('dialog.member-player',{state:'detached'});
     await page.waitForTimeout(250);
     const after=await position(trigger);
@@ -76,9 +80,28 @@ assert.deepEqual(fs.readdirSync('video').filter(x=>x.endsWith('.mp4')).sort(),fi
     console.log('return',width,how,before.y,after.y);
     assert.equal(await page.locator('video').count(),0);
    }
-   assert.deepEqual([...new Set(seen)],['b092.mp4','g092.mp4']);
+   assert.deepEqual([...new Set(seen)],['g092.mp4','b092.mp4']);
+   for (const id of [93,94,95]){
+    await page.goto('https://local.invalid/#/girl/'+id);
+    const first=page.locator('[data-movie=g]');
+    await first.waitFor();
+    assert.equal(await page.locator('[data-movie]').count(),1);
+    assert.equal(await page.locator('video').count(),0);
+    const count=seen.length;
+    await first.tap();
+    const playing=kind=>page.waitForFunction(name=>{
+     const v=document.querySelector('video');
+     return v?.currentSrc.endsWith(name)&&v.currentTime>0&&v.muted&&v.videoWidth===540;
+    },kind+String(id).padStart(3,'0')+'.mp4');
+    await playing('g');
+    assert.deepEqual([...new Set(seen.slice(count))],['g0'+id+'.mp4']);
+    await page.getByRole('button',{name:/誕生日を再生/}).tap();
+    await playing('b');
+    await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden;});
+    assert.equal(await page.locator('video').count(),0);
+   }
    fail=true;
-   await page.tap('[data-movie=b]');
+   await page.tap('[data-movie=g]');
    await page.waitForFunction(()=>document.querySelector('.member-movie p').textContent.includes('開けません'));
    assert(await page.locator('.hero2').isVisible());
    await page.goto('https://local.invalid/#/girl/369');
