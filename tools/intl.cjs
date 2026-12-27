@@ -8,7 +8,7 @@ function read(lang){
  assert(Array.isArray(a)&&a.length<=30,f);return a;}):[];
 }
 function translate(ja,C,site,source=read){
- const result=[],versions=new Map(),names={ja:'日本語',en:'English'},tags={ja:'ja',en:'en'};
+ const result=[],versions=new Map(),names={ja:'日本語',en:'English','zh-hant':'繁體中文'},tags={ja:'ja',en:'en','zh-hant':'zh-Hant'};
  const member=n=>'zukan/'+String(n).padStart(3,'0')+'/';
  for(const lang of Object.keys(tags).slice(1)){
  const records=new Map(),stones=new Map(),titles=new Set(),texts=new Set();
