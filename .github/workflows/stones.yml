@@ -17,17 +17,8 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install pillow
       - run: python tools/stone_photos.py
-      # 図鑑の静かなページ(zukan/)と sitemap.xml を、新しいデータで作り直す
+      # 図鑑の静かなページ(zukan/。外国語版があれば en/・zh-hant/ も)と sitemap.xml を、新しいデータで作り直す
       - run: node tools/build_zukan.cjs
+      # 保存する場所は tools/save_built.sh の1か所で決める(外国語のページも入る。ほかの作業が先に保存していたら、取り込んでから3回まで送り直す)
       - name: 変わったものを保存
-        run: |
-          git config user.name "ishiken-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add data img zukan sitemap.xml
-          git diff --cached --quiet && exit 0
-          git commit -m "石の写真を取り込み"
-          for i in 1 2 3; do
-            git push && exit 0
-            git pull --rebase origin main || exit 1
-          done
-          exit 1
+        run: bash tools/save_built.sh "石の写真を取り込み"
