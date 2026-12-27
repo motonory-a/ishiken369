@@ -46,6 +46,23 @@ function test(row){
   }
   console.log(row.id,counts);
 }
+// 星と結果の文字の検査(LONG-D32 の止める物の再発防止):星の基準が空のまま出さない。上手に選べば星3つが出る。
+function stars(row){
+  const want=row.goal.type==='chain'?row.reward.triples:row.reward.chain;
+  assert(Number.isSafeInteger(want)&&want>0,row.id+':星の基準(連鎖の数)が空です');
+  assert(Number.isSafeInteger(row.reward.lampPercent),row.id+':星の基準(灯り)が空です');
+  const count=[0,0,0,0];
+  for(let i=0;i<1000;i++){
+    const g=new Run(row,0,rng(5000+i*31));
+    while(g.phase!=='done'&&g.time<80){
+      if(g.phase==='fall')g.choose(g.targets.findIndex(t=>t.groups.length>=3||t.kind==='oil'));
+      g.tick(1/30);
+    }
+    count[g.stars]++;
+  }
+  assert(count[3]>0,row.id+':上手に選んでも星3つが出ません '+count);
+  console.log(row.id,'星0/1/2/3',count,'星の条件',want+'連鎖','灯り'+row.reward.lampPercent+'%');
+}
 const image=f=>'data:image/webp;base64,'+fs.readFileSync(path.join(dir,f)).toString('base64');
 function write(row,out){
   let css=read('stage.css');
@@ -68,8 +85,14 @@ for(const event of S.load(drafts,'hakkutsu')){
   const row=seasonStage(stages[event.rule.base-1],event);
   row.mechanics={...row.mechanics,shuffle:false,drain:3.65};
   row.terrain=event.terrain;
-  if(event.id==='hina-2027')row.goal={type:'triples',count:3,text:'3連鎖以上を3回'};
+  if(event.id==='hina-2027'){
+    row.goal={type:'triples',count:3,text:'3連鎖以上を3回'};
+    // 土台の2面は星の基準が「3連鎖の回数」(reward.triples)だけ。目標を差し替えた面は「何連鎖で星」(reward.chain)を読むので、足す。
+    // 4連鎖=公開中の節分(土台1面)と同じ基準。この地形で上手に選ぶと最長4連鎖。
+    row.reward={...row.reward,chain:4};
+  }
   test(row);
+  stars(row);
   if(process.argv[2]) {
     fs.mkdirSync(process.argv[2],{recursive:true});
     write(row,process.argv[2]);
