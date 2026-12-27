@@ -523,6 +523,7 @@ function vStone(name){
     ${w.length? `<p><b>言い伝え</b>　${w.map(x=>esc(WISH[x].t)).slice(0,2).join("")}</p><p class="muted">願い事：${w.join("・")}</p>`:""}
     ${isArtificial(c)? `<div class="note-art">人の手でつくられた素材です（天然石ではありません）。</div>`:""}
   </section>
+  <div class="stock-link" data-stock-stone="${esc(s.name)}"></div>
   <h2 class="sec-t">この石の担当の子</h2>
   <div class="grid2">${s.list.map(gcard).join("")}</div>
   <section class="card shop" style="margin-top:16px">${bracelet([colorOf(c),"#ffffff"])}
@@ -848,6 +849,7 @@ function route(){
     default: html = vNotFound();
   }
   app.innerHTML = html;
+  window.mountStoneShop?.();
   if(p==="girl" && BY.has(+a)) window.mountMemberVideos?.(app,BY.get(+a));
   watchThumbnails();
   document.body.classList.toggle("at-home", !p); topLogoCheck();

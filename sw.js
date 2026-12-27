@@ -12,6 +12,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  if (url.pathname.endsWith('/data/shop-stock.json')) return; // 在庫の古い写しを使わない
   // Never clone range responses into the shell cache or serve HTML to a video.
   if (req.destination === "video" || /\.mp4$/i.test(url.pathname)) return;
   const isImg = /\.(webp|png|jpg|jpeg|gif|svg)$/i.test(url.pathname);

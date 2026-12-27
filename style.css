@@ -527,3 +527,7 @@ body.at-home:not(.logo-out) .logo-img{opacity:0;transform:translateY(-8px);point
 .qr-talk summary{cursor:pointer;padding:11px 0;color:#6a4bb8}
 .qr-talk details p{margin:.3em 0 .7em;font-size:13.5px}
 .qr-talk .btn{min-height:48px}
+
+.stock-link:not(:empty){margin:12px 0 20px;padding:16px;background:#fff;border:1px solid #eee0cb;border-radius:16px}
+[data-stock-stone]:not(:empty){overflow-wrap:anywhere}
+[data-stock-stone] .btn{max-width:100%;white-space:normal;line-height:1.55;margin:8px 0}
