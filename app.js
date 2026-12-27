@@ -785,23 +785,38 @@ let rowObservers = [];
 function watchThumbnails(){
   rowObservers.forEach(observer=>observer.disconnect());
   rowObservers = [];
-  for(const row of app.querySelectorAll(".mq-row")){
-    const pictures = row.querySelectorAll("img[data-thumb]");
-    if(!("IntersectionObserver" in window)){
-      pictures.forEach(img=>{ img.src=img.dataset.thumb; });
-      continue;
+  const pending=new Set();
+  let busy=0, closed=false;
+  const pump=()=>{
+    while(!closed && busy<2 && pending.size){
+      const img=pending.values().next().value;
+      pending.delete(img);
+      observer.unobserve(img);
+      busy++;
+      img.onload=img.onerror=()=>{busy--;pump()};
+      img.decoding="async";
+      img.fetchPriority="low";
+      img.src=img.dataset.thumb;
     }
-    // 流れてくる数人先まで読み込む。逆向きの列も左右同じ余白で扱う。
-    const observer = new IntersectionObserver(entries=>{
-      for(const {target,isIntersecting} of entries){
-        if(!isIntersecting) continue;
-        target.src = target.dataset.thumb;
-        observer.unobserve(target);
-      }
-    },{root:row,rootMargin:"0px 120px"});
-    pictures.forEach(img=>observer.observe(img));
-    rowObservers.push(observer);
+  };
+  const pictures=app.querySelectorAll(".mq-row img[data-thumb]");
+  if(!pictures.length)return;
+  if(!window.IntersectionObserver){
+    pictures.forEach(img=>{img.loading="lazy";img.src=img.dataset.thumb});
+    return;
   }
+  // Observe the viewport as well as the clipped marquee, in either direction.
+  const observer=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      if(isIntersecting) pending.add(target);
+      else pending.delete(target);
+    }
+    pump();
+  });
+  const timer=setTimeout(()=>pictures.forEach(img=>observer.observe(img)),1200);
+  rowObservers.push({disconnect(){
+    closed=true;clearTimeout(timer);observer.disconnect();pending.clear();
+  }});
 }
 function route(){
   const h = decodeURIComponent(location.hash.replace(/^#/,"")) || "/";
