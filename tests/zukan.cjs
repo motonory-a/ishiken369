@@ -103,7 +103,9 @@ const noNav = page => page.evaluate(() => document.addEventListener("click", e =
           const c = z.C[+p.slice(6, 9) - 1];
           const heads = await page.locator("main h1, main h2").allInnerTexts();
           const reading=require("../data/readings.json").find(x=>x.stone===c.stone);
-          assert.deepEqual(heads, [c.name, "プロフィール", `担当の石「${c.stone}」`, "この子と話す", ...(reading ? [c.stone+"｜"+reading.title] : []), "似た石の子"], p);
+          const focus=require("../tools/search226.cjs")(p,c,reading);
+          if(focus)assert.equal(heads[0].replace(/\s/g,""),(c.name+focus.subject).replace(/\s/g,""));
+          assert.deepEqual(heads, [focus?heads[0]:c.name, "プロフィール", `担当の石「${c.stone}」`, "この子と話す", ...(reading ? [c.stone+"｜"+reading.title] : []), "似た石の子"], p);
           // 押せるボタンは、その端末のストア1つだけ
           const links = await page.locator("[data-talkbtn]:visible").evaluateAll(a => a.map(x => x.href));
           assert.deepEqual(links, [ua === "iPhone" ? AP : GP], p);
@@ -167,6 +169,7 @@ const noNav = page => page.evaluate(() => document.addEventListener("click", e =
         // 文字1.5倍では、今のサイトの下のメニューが元から横にはみ出す（変更前も同じ）。ここでは足したカードだけを見る
         assert(pos.main <= pos.talk + 1 && pos.talkB <= pos.next + 1 && pos.card <= 1 && (big || pos.over <= 1), JSON.stringify(pos));
         assert.match(await page.locator(".qr-talk").innerText(), /13歳以上/);
+        await page.locator(".qr-talk summary").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
         await page.locator(".qr-talk summary").click();
         assert.match(await page.locator(".qr-talk [data-talk-conditions]").innerText(), /18歳未満.*保護者の同意/s);
         if (SHOTS && !big) await page.screenshot({ path: path.join(SHOTS, `quiz_${width}.png`), fullPage: true });
