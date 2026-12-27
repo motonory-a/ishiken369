@@ -20,8 +20,10 @@ const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
 /* ---------- データを読む ---------- */
 const box = { window: {} };
 vm.createContext(box);
-for (const f of ["data/chars.js", "data/images.js", "data/stone_photos.js"]) vm.runInContext(read(f), box, { filename: f });
+for (const f of ["data/chars.js", "data/images.js", "data/stone_photos.js", "data/videos.js"]) vm.runInContext(read(f), box, { filename: f });
 const C = box.window.CHARS, IMG = box.window.IMAGES, STONEPH = box.window.STONEPH || {};
+// First 30 approved profiles, pinned so adding a new video never removes a page.
+const pilot = new Set([1,3,4,6,7,10,12,13,14,15,16,19,20,21,23,27,29,31,38,39,43,45,46,47,52,53,54,56,57,63]);
 const BY = new Map(C.map(c => [c.n, c]));
 const readings = require("../data/readings.json");
 const readingByNumber = new Map();
@@ -229,7 +231,10 @@ ${content}
   <a href="${R}#/oshi"><i class="ic ic-heart"></i>推しベスト5</a>
   <a href="${R}zukan/birthday/"><i class="ic ic-cal"></i>誕生月</a>
 </nav>
-<script defer src="${R}zukan/zukan.js"></script>
+<script defer src="${R}zukan/zukan.js"></script>${pilot.has(no) && box.window.MEMBER_VIDEOS[no] ? `
+<script defer src="${R}data/videos.js"></script>
+<script defer src="${R}member-video.js"></script>
+<script defer src="${R}zukan/watch.js" data-member="${no}"></script>` : ""}
 </body>
 </html>
 `;
