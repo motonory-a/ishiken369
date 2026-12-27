@@ -102,7 +102,8 @@ const noNav = page => page.evaluate(() => document.addEventListener("click", e =
         if (/\d{3}\/$/.test(p)) {
           const c = z.C[+p.slice(6, 9) - 1];
           const heads = await page.locator("main h1, main h2").allInnerTexts();
-          assert.deepEqual(heads, [c.name, "プロフィール", `担当の石「${c.stone}」`, "この子と話す", "似た石の子"], p);
+          const reading=require("../data/readings.json").find(x=>x.stone===c.stone);
+          assert.deepEqual(heads, [c.name, "プロフィール", `担当の石「${c.stone}」`, "この子と話す", ...(reading ? [c.stone+"｜"+reading.title] : []), "似た石の子"], p);
           // 押せるボタンは、その端末のストア1つだけ
           const links = await page.locator("[data-talkbtn]:visible").evaluateAll(a => a.map(x => x.href));
           assert.deepEqual(links, [ua === "iPhone" ? AP : GP], p);

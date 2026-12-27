@@ -66,7 +66,16 @@ for (const [p, html] of pages) {
 for (const [p, html] of members) {
   const c = z.C[+p.slice(6, 9) - 1], main = html.split("<main")[1].split("</main>")[0], t = text(main);
   for (const v of [c.name, c.stone, c.date, c.group, c.look, c.trig, ...c.pers.split("。").filter(Boolean)]) assert(html.includes(v.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]))), `${p}: ${v} が無い`);
-  assert(!leaked.test(t.replace(/利用前と購入前に保護者の同意が必要です|AIへの送信に同意が必要です/g, "")), `${p}: 部内メモが出ている ${(t.match(leaked) || [])[0]}`);
+  // 読み物の「加工の記録を確認」等は編集メモではない。本文を原稿と照合する。
+  const r = require("../data/readings.json").find(x=>x.stone===c.stone);
+  const article=main.match(/<section class="card pad" id="reading">[\s\S]*?<\/section>/)?.[0] || "";
+  assert.equal(Boolean(article),Boolean(r),p);
+  if(r){
+    const paragraphs=[...article.matchAll(/<p>(.*?)<\/p>/g)].map(m=>text(m[1]));
+    assert.deepEqual(paragraphs.slice(0,-2),r.body.map(text),p);
+    assert(!/要確認|検討中|掲載外|部内メモ/.test(text(article)),p);
+  }
+  assert(!leaked.test(text(main.replace(article,"")).replace(/利用前と購入前に保護者の同意が必要です|AIへの送信に同意が必要です/g, "")), `${p}: 部内メモが出ている ${(t.match(leaked) || [])[0]}`);
   // 似た石の子は自分以外の3人
   const sim = main.split("似た石の子</h2>")[1].split("</ul>")[0];
   const ids = [...sim.matchAll(/href="\.\.\/\.\.\/zukan\/(\d{3})\/"/g)].map(m => +m[1]);
