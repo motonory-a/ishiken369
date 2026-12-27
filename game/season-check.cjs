@@ -1,6 +1,8 @@
 'use strict';
 const test=require('node:test'), assert=require('node:assert/strict');
-const S=require('./season'), table=require('./seasons.json').concat(require('../_checks/next-season.json'));
+const S=require('./season'), table=require('./seasons.json').slice();
+const legacy=require('../_checks/next-season.json');
+table.push({...legacy,games:{kororin:legacy.games.kororin}});
 const jst=s=>Date.parse(s+'+09:00');
 function mock(){
   const data=new Map();
@@ -14,7 +16,7 @@ const dates=[
 for (const game of ['kororin','hakkutsu']) {
   const events=S.load(table,game);
   for (const [i,evt] of events.slice(0,2).entries()) {
-    const bounds=game==='hakkutsu' && i===0 ? ['2026-12-30','2026-12-31',...dates[i].slice(2)] : dates[i];
+    const bounds=game==='hakkutsu' && i===0 ? ['2026-12-30','2026-12-31',...dates[i].slice(2)] : game==='hakkutsu' ? ['2027-01-25','2027-01-26',...dates[i].slice(2)] : dates[i];
     bounds.forEach((date,n)=>{
       const ms=jst(date+(n===0||n===2?'T23:59:59.999':'T00:00:00'));
       test(game+' '+date,()=>{

@@ -33,9 +33,9 @@ main{max-width:520px;margin:0 auto;padding:0 14px 24px;outline:none}
 .drawer a:hover{background:var(--lav)}
 
 /* tabs */
-.tabs{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;display:grid;grid-template-columns:repeat(6,1fr);
+.tabs{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
   background:linear-gradient(180deg,#fffaf2,#fff);border-top:1.5px solid var(--line);border-radius:22px 22px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(120,96,190,.12)}
-.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;font-size:10.5px;line-height:1.15;text-align:center;color:var(--navy);padding:6px 2px;border-radius:14px;min-height:54px}
+.tabs a{min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;font-size:10.5px;line-height:1.15;text-align:center;color:var(--navy);padding:6px 2px;border-radius:14px;min-height:54px}
 .tabs a.on{background:linear-gradient(160deg,#b79cf0,#8e6ad8);color:#fff;box-shadow:0 3px 10px rgba(142,106,216,.4)}
 .ic{width:22px;height:22px;display:block;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 .ic-home{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M3 11 12 4l9 7v9h-6v-6H9v6H3z'/%3E%3C/svg%3E")}
@@ -421,7 +421,7 @@ body.lb-open .mosaic{animation-play-state:paused}
 /* ---------- 診断結果(1人のタイプ＋仲良しの仲間) ---------- */
 .qr-main{padding:20px 16px 18px;text-align:center;background:linear-gradient(170deg,#fff 0%,#fff 55%,color-mix(in srgb,var(--tc) 30%,#fff) 100%)}
 .qr-kicker{margin:0;font-family:var(--head);font-weight:700;color:#8a7fb0;font-size:14px}
-.qr-type{margin:2px 0 12px;font-family:var(--head);font-weight:800;font-size:min(6vw,32px);line-height:1.2;color:var(--navy);white-space:nowrap}
+.qr-type{margin:2px 0 12px;font-family:var(--head);font-weight:800;font-size:min(6vw,32px);line-height:1.2;color:var(--navy);white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
 .qr-pic{display:block;margin:0 auto 12px;max-width:300px}
 .qr-pic .pic{height:min(400px,95vw);border-radius:20px;border:3px solid var(--gold2,#e6c98a);box-shadow:0 10px 26px rgba(120,96,190,.2)}
 .qr-pic .pic img{object-position:50% 12%}
@@ -522,6 +522,11 @@ body.at-home:not(.logo-out) .logo-img{opacity:0;transform:translateY(-8px);point
   [data-sample] .sec-t{margin:12px 0 8px}
   [data-sample] [data-trial="close"]{margin-top:10px}
 }
+/* 診断結果の「この子と話す」 */
+.qr-talk{margin-top:14px}
+.qr-talk summary{cursor:pointer;padding:11px 0;color:#6a4bb8}
+.qr-talk details p{margin:.3em 0 .7em;font-size:13.5px}
+.qr-talk .btn{min-height:48px}
 
 .stock-link:not(:empty){margin:12px 0 20px;padding:16px;background:#fff;border:1px solid #eee0cb;border-radius:16px}
 [data-stock-stone]:not(:empty){overflow-wrap:anywhere}

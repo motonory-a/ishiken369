@@ -17,11 +17,13 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install pillow
       - run: python tools/stone_photos.py
+      # 図鑑の静かなページ(zukan/)と sitemap.xml を、新しいデータで作り直す
+      - run: node tools/build_zukan.cjs
       - name: 変わったものを保存
         run: |
           git config user.name "ishiken-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data img
+          git add data img zukan sitemap.xml
           git diff --cached --quiet && exit 0
           git commit -m "石の写真を取り込み"
           for i in 1 2 3; do

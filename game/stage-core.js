@@ -28,11 +28,35 @@
     }
   }
 
+  // A wave of light also splits any cracked rock beside it, one beat later.
+  function spread(cells, groups) {
+    const rocks = cells.filter(c => c.kind === 'crack');
+    if (!rocks.length || !groups.length) return groups;
+    const out = groups.map(g => g.slice()), seen = new Set();
+    for (let k=0; k<out.length; k++) {
+      const hit = rocks.filter(r => !seen.has(r) && out[k].some(c => c.kind === 'gem' &&
+        Math.abs(r.x-c.x) + Math.abs(r.y-c.y) === 1));
+      if (!hit.length) continue;
+      hit.forEach(r => seen.add(r));
+      (out[k+1] ||= []).push(...hit);
+    }
+    return out;
+  }
+
   function seasonStage(base,event) {
     const {name,start,end,background}=event;
     const row={...base,id:'season-'+event.id,name,start,end,background,event};
     const course=event.rule.course;
     if (!course) return row;
+    if (course==='beans') {
+      row.mechanics={...base.mechanics,drain:4.2};
+      row.goal={type:'triples',count:2,text:'3連鎖以上を2回'};
+      // Three opportunities, one in every lane. Two matches require moving.
+      row.terrain=[['pair','single','oil'],['vein','single','stone'],['oil','single','pair'],
+        ['single','vein','pair'],['oil','single','pair'],['stone','single','vein'],
+        ['pair','single','oil'],['oil','single','pair']];
+      return row;
+    }
     if (!['easy','normal'].includes(course)) throw Error('季節の地形を確認してください');
     const rest=course==='easy'?['pair','single','oil']:['stone','single','pair'];
     // One long vein on each wall. The descent picks the order and depths.
@@ -47,14 +71,17 @@
       this.m = row.mechanics;
       this.rand = rand;
       this.max = this.m.lamp + Math.min(Math.max(0,level),this.m.upgradeCap)*this.m.extraPerLevel;
-      this.lamp = this.max;
-      this.triples = this.large = 0;
+      this.lamp = this.max*(this.m.startLamp ?? 100)/100;
+      this.triples = this.large = this.cracks = 0;
       this.best = this.saved = this.time = this.round = 0;
       if (row.event?.rule.course) {
         this.course=row.terrain.slice();
         const swap=(a,b)=>{[this.course[a],this.course[b]]=[this.course[b],this.course[a]]};
         swap(1,Math.floor(rand()*3));
-        swap(5,3+Math.floor(rand()*3));
+        if (row.event.rule.course==='beans') {
+          swap(5,4+Math.floor(rand()*2));
+          if (rand()<.5) swap(3,5);
+        } else swap(5,3+Math.floor(rand()*3));
         this.reverseVeins=rand()<.5;
       }
       this.next();
@@ -79,19 +106,30 @@
           [kinds[i],kinds[j]] = [kinds[j],kinds[i]];
         }
       }
-      this.targets = kinds.map((kind,i) => {
+      kinds.forEach((kind,i) => {
         const x = lanes[i], color = this.m.colors[(i+this.round)%this.m.colors.length];
-        if (kind === 'long' || kind === 'vein' || kind === 'single' || kind === 'pair') {
+        const shapes = this.m.shapes?.[kind];
+        if (shapes) {
+          // Side lanes point the shape at the middle. The middle lane picks a side.
+          const shape = shapes[Math.floor(this.rand()*shapes.length)];
+          const side = i === 0 ? 1 : i === 2 ? -1 : this.rand()<.5 ? 1 : -1;
+          for (const [dx,y] of shape.gems) this.cells.push({kind:'gem',color,x:x+side*dx,y});
+          this.cells.push({kind:'crack',x:x+side*shape.rock[0],y:shape.rock[1]});
+        } else if (kind === 'long' || kind === 'vein' || kind === 'single' || kind === 'pair') {
           const patterns = this.m.veins;
           const pattern = kind === 'long' ? this.m.long : kind === 'single' ? [[0,0]] : kind === 'pair' ? [[0,0],[0,1]] : patterns[Math.floor(this.rand()*patterns.length)];
           for (const [dx,y] of pattern) this.cells.push({kind:'gem',color,x:x+dx,y});
         } else this.cells.push({kind,x,y:0});
-        return {kind,groups:waves(this.cells,x)};
+      });
+      // Colours differ per lane, so waiting for every lane changes no gem wave.
+      this.targets = kinds.map((kind,i) => {
+        const groups = spread(this.cells,waves(this.cells,lanes[i]));
+        return {kind,groups,rocks:groups.flat().filter(c => c.kind === 'crack').length};
       });
     }
     get percent() {
       const value=100*this.lamp/this.max;
-      return this.row.goal.type==='large' ? Math.floor(value+1e-9) : Math.ceil(value);
+      return this.row.goal.lampPercent ? Math.floor(value+1e-9) : Math.ceil(value);
     }
     get target() { return this.targets[this.lane]; }
     get stars() {
@@ -105,8 +143,11 @@
     finish() {
       this.phase = 'done';
       const goal=this.row.goal;
-      const met=goal.type==='chain' ? this.best>=goal.count :
+      const met=goal.type==='triples' ? this.triples>=goal.count :
+        goal.type==='chain' ? this.best>=goal.count :
         goal.type==='large' ? this.large>=goal.count && this.percent>=goal.lampPercent :
+        goal.type==='lamp' ? this.percent>=goal.lampPercent :
+        goal.type==='crack' ? this.cracks>=goal.count :
         this.saved>=goal.count;
       this.clear = this.lamp>0 && met && this.round===this.row.terrain.length;
     }
@@ -137,7 +178,9 @@
       while (this.beats < this.target.groups.length && this.elapsed >= this.beats*m.beat) {
         const group = this.target.groups[this.beats++];
         this.effects.push({group, at:this.elapsed});
-        this.lamp = Math.min(this.max,this.lamp+group.length*m.crystal);
+        const rocks = group.filter(c => c.kind === 'crack').length;
+        this.cracks += rocks;
+        this.lamp = Math.min(this.max,this.lamp+(group.length-rocks)*m.crystal+rocks*(m.crackLamp||0));
         this.chain = this.beats;
         if (this.beats === 3) this.triples++;
         this.best = Math.max(this.best,this.chain);
@@ -149,7 +192,7 @@
       else this.next();
     }
   }
-  const api = {active, waves, Run, lanes, seasonStage};
+  const api = {active, waves, spread, Run, lanes, seasonStage};
   if (typeof module !== 'undefined') module.exports = api;
   else root.Excavation = api;
 })(globalThis);
