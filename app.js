@@ -785,6 +785,17 @@ let rowObservers = [];
 function watchThumbnails(){
   rowObservers.forEach(observer=>observer.disconnect());
   rowObservers = [];
+  function bind(img,done){
+    const button=img.closest('.mq-c');
+    img.onload=()=>{
+      button.disabled=false;
+      done();
+    };
+    img.onerror=()=>{
+      button.textContent=button.getAttribute('aria-label');
+      done();
+    };
+  }
   const pending=new Set();
   let busy=0, closed=false;
   const pump=()=>{
@@ -793,7 +804,7 @@ function watchThumbnails(){
       pending.delete(img);
       observer.unobserve(img);
       busy++;
-      img.onload=img.onerror=()=>{busy--;pump()};
+      bind(img,()=>{busy--;pump()});
       img.decoding="async";
       img.fetchPriority="low";
       img.src=img.dataset.thumb;
@@ -802,7 +813,7 @@ function watchThumbnails(){
   const pictures=app.querySelectorAll(".mq-row img[data-thumb]");
   if(!pictures.length)return;
   if(!window.IntersectionObserver){
-    pictures.forEach(img=>{img.loading="lazy";img.src=img.dataset.thumb});
+    pictures.forEach(img=>{bind(img,()=>{});img.loading="lazy";img.src=img.dataset.thumb});
     return;
   }
   // Observe the viewport as well as the clipped marquee, in either direction.
@@ -868,12 +879,12 @@ function marqRows(){
   const ROWS = 7, PER = 16; let k = 0, html = "";
   for(let r=0;r<ROWS;r++){
     const row = ns.slice(k, k+PER); k += PER;
-    const cells = row.map(n=>{ const c = BY.get(n); return `<button class="mq-c" data-mq="${n}" aria-label="${esc(c.name)}"><img data-thumb="img/thumb/${n}.webp" alt="" decoding="async"></button>`; }).join("");
+    const cells = row.map(n=>{ const c = BY.get(n); return `<button disabled class="mq-c" data-mq="${n}" aria-label="${esc(c.name)}"><img data-thumb="img/thumb/${n}.webp" alt="" decoding="async"></button>`; }).join("");
     html += `<div class="mq-row${r%2?" rev":""}" style="--dur:${70+((r*17)%30)}s"><div class="mq-track">${cells}${cells}</div></div>`;
   }
   return `<div class="marq" aria-label="いしけん！の部員たち">${html}</div>`;
 }
-document.addEventListener("click", e=>{ const b = e.target.closest(".mq-c"); if(!b) return; e.stopPropagation(); openFace(+b.dataset.mq, b); }, true);
+document.addEventListener("click", e=>{ const b = e.target.closest(".mq-c"); if(!b||b.disabled) return; e.stopPropagation(); openFace(+b.dataset.mq, b); }, true);
 
 function openFace(n, fromEl){
   closeFace(true);
