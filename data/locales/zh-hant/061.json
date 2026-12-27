@@ -1,0 +1,302 @@
+[
+  {
+    "n": 61,
+    "name": "Porina",
+    "stone": "Polychrome Jasper",
+    "body": "生日 1月29日\n\n多才多藝的她最難選定一個角色。搬魔術道具時唱歌，唱完接下一段表演呢？夥伴在她名字旁寫下「負責串場」。三樣本事一樣也不用刪。",
+    "stoneJa": "ポリクロームジャスパー",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 62,
+    "name": "Muka",
+    "stone": "Mookaite",
+    "body": "生日 7月13日\n\n她喜歡到新開的店嚐鮮，地圖上總是滿滿記號。「社團結束後，哪裡可以慢慢聊？」又發現一家店，這次她決定回程再標，先收起地圖往前走。",
+    "stoneJa": "ムーカイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 63,
+    "name": "Kanna",
+    "stone": "Kambaba Jasper",
+    "body": "生日 1月30日\n\n她愛講古，一不小心就加油添醋。「那妳呢？」手指突然停住。講到自己也追著石頭跑，連描著圓紋的手指都笑得發抖。",
+    "stoneJa": "カンババストーン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 64,
+    "name": "Jasumi",
+    "stone": "Green Jasper",
+    "body": "生日 5月8日\n\n她很有耐心，總拖到最後才求救。旁邊的人把半成品翻過來，原來也卡在同一處。下一個，她從打第一個結就在桌子中央做給對方看。",
+    "stoneJa": "グリーンジャスパー",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 65,
+    "name": "Forena",
+    "stone": "Rainforest Jasper",
+    "body": "生日 5月9日\n\n愛探險的她最容易被稀奇的東西吸引。聽見一聲「真的耶！」她抬起頭。畫在新發現旁邊的那張朋友的臉，像到本人一眼就認出來。",
+    "stoneJa": "レインフォレストジャスパー",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 66,
+    "name": "Hachika",
+    "stone": "Bumblebee Jasper",
+    "body": "生日 8月10日\n\n她什麼工作都接，這次的任務叫「一起休息」。時間一到，她把雙手放在膝上，好好坐了下來。兩人份的休息終於可以打勾了。",
+    "stoneJa": "バンブルビーストーン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 67,
+    "name": "Popina",
+    "stone": "Poppy Jasper",
+    "body": "生日 1月6日\n\n她愛熱鬧，偏偏這次要閉眼聽聲音猜對方摺了什麼。玩到後來，她還會等走廊的腳步聲遠去，才遞出下一張紙。",
+    "stoneJa": "ポピージャスパー",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 68,
+    "name": "Mariga",
+    "stone": "Maligano Jasper",
+    "body": "生日 1月31日\n\n她把工具和路線查得仔細，行程表第一行「出發」卻遲遲沒打勾。回頭發現校門已經在身後。「就是現在！」邊走邊畫的第一個圈有點長。",
+    "stoneJa": "マリガノジャスパー",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 69,
+    "name": "Nokuta",
+    "stone": "月光石",
+    "body": "生日 6月6日\n\n昨晚畫到太晚的她早上總睏得睜不開眼。昨夜才畫一條線的時候，怎麼也想不到下一筆。現在她睡眼惺忪地找鉛筆，用剛才遮住畫的手繼續畫。",
+    "stoneJa": "ムーンストーン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 70,
+    "name": "Tsukine",
+    "stone": "藍月光石",
+    "body": "生日 3月4日\n\n優雅的舞者最怕跳錯，追著紙卻多踏一步。旁邊有人拍手。大家追著紙跑，配上笑聲，看起來就像那支舞還沒結束。",
+    "stoneJa": "ブルームーンストーン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 71,
+    "name": "Momotsuki",
+    "stone": "蜜桃月光石",
+    "body": "生日 10月5日\n\n負責宵夜的她忍不住又拈了一小片海苔。最靠門口那張椅子特別舒服？她笑了。剛才她還特地假裝累了一天，親自坐過呢。",
+    "stoneJa": "ピーチムーンストーン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 72,
+    "name": "Kasumi",
+    "stone": "灰月光石",
+    "body": "生日 1月19日\n\n輪到她值班時，她常常想得太多。這次她把旁邊的椅子挪了一點，兩個人就一起聽夜裡的聲音，直到月光石上映出的那道窗光消失。",
+    "stoneJa": "グレームーンストーン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 73,
+    "name": "Nanase",
+    "stone": "彩虹月光石",
+    "body": "生日 10月2日\n\n她的問題總是一個跳到下一個。看見書裡伸出七色紙條，正想問，才發現那是照順序記下的石頭顏色。一個問題自己變成了答案。",
+    "stoneJa": "レインボームーンストーン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 74,
+    "name": "Hinata",
+    "stone": "日光石",
+    "body": "生日 11月5日\n\n她習慣給大家打氣，從不讓人看見愁容。她垂下肩，對方也跟著垂下肩。等她回過頭，早忘了要努力微笑，已經笑到抱著肚子。",
+    "stoneJa": "サンストーン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 75,
+    "name": "Oreria",
+    "stone": "奧勒岡日光石",
+    "body": "生日 11月8日\n\n她最愛逞強，本來只打算請人按住紙的另一邊。從對面看，石頭的隊形又不同。「要不要一起做到迎接客人為止？」她鬆開了紙角。",
+    "stoneJa": "オレゴンサンストーン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 76,
+    "name": "Rabura",
+    "stone": "拉長石",
+    "body": "生日 10月4日\n\n白天和晚上像兩個人的她，夜裡在觀察符號後面添了好多小臉。再翻回白天那一頁，仔細看，最早的符號也是一張側臉。",
+    "stoneJa": "ラブラドライト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 77,
+    "name": "Supeku",
+    "stone": "光譜石",
+    "body": "生日 10月6日\n\n她愛舞台效果，最怕瑣碎的善後。撿一張放箱子，再一張送去架上。最後還跑回空舞台，把謝幕時掉的小紙片也帶走了。",
+    "stoneJa": "スペクトロライト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 78,
+    "name": "Amane",
+    "stone": "天河石",
+    "body": "生日 5月10日\n\n她說話直，差點又一口氣說過頭。看見捏著紙角的手不動了，改問「白色的哪裡讓妳喜歡？」細影落在紙上時，第一個驚呼的反而是她。",
+    "stoneJa": "アマゾナイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 79,
+    "name": "Perisu",
+    "stone": "暈彩鈉長石",
+    "body": "生日 6月8日\n\n她怕吵，卻能把混在一起的雨聲一種種聽出來。小小聲音會的第一個節目決定了，就算雨停也能表演。",
+    "stoneJa": "ペリステライト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 80,
+    "name": "Orute",
+    "stone": "正長石",
+    "body": "生日 6月10日\n\n她愛畫設計圖，最捨不得擦掉排好的線。先把展台形狀的紙片放上去試。「這條留著吧。」決定最想保留的一筆後，橡皮擦終於動了。",
+    "stoneJa": "オーソクレース",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 81,
+    "name": "Aruba",
+    "stone": "鈉長石",
+    "body": "生日 6月12日\n\n她喜歡學新工作，樣樣都接，結果每樣只做完第一個。「哪一個想再做一次？」等有人拜託她做第三個，她也學會怎麼把別的工作託付出去。",
+    "stoneJa": "アルバイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 82,
+    "name": "Ande",
+    "stone": "中長石",
+    "body": "生日 11月11日\n\n談條件時她總是挺直腰背，輪到自己的願望卻害羞。「中間想放中長石。」對方把位置夾得分毫不差。「需要這麼準嗎？」她終於忍不住笑了。",
+    "stoneJa": "アンデシン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 83,
+    "name": "Raruka",
+    "stone": "拉維克岩",
+    "body": "生日 12月2日\n\n愛建築的她不太說話。大家圍到模型旁，把長椅移開又移回來。她看著看著，默默在柱子旁再添了一張椅子。",
+    "stoneJa": "ラルビカイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 84,
+    "name": "Diana",
+    "stone": "鑽石",
+    "body": "生日 4月1日\n\n她是招牌人物，也會被特別待遇弄得好累。拆空盒、反摺、綁繩，輪到下一個盒子，她從旁邊探頭看。這時的笑容比站在招牌前還燦爛。",
+    "stoneJa": "ダイヤモンド",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 85,
+    "name": "Marin",
+    "stone": "海藍寶石",
+    "body": "生日 3月1日\n\n她愛旅行，捨不得說再見。每講完一段，就說「對了，還有一件事」。看大家都在，她把地圖攤到最邊上。「我們現在才要到海邊！」",
+    "stoneJa": "アクアマリン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 86,
+    "name": "Sumara",
+    "stone": "祖母綠",
+    "body": "生日 5月1日\n\n優等生最不擅長開口求助。滿頁筆記只留下一題沒答案。「這個我怎麼想都想不通。」聽見別人的回答，那一行底下的字都雀躍起來了。",
+    "stoneJa": "エメラルド",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 87,
+    "name": "Moruna",
+    "stone": "摩根石",
+    "body": "生日 10月7日\n\n她總是優雅地替人鼓掌，手裡卻早就捏好三個小紙團。這次她也要玩！輕輕一鞠躬，就急忙跑去撿地上那兩個。",
+    "stoneJa": "モルガナイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 88,
+    "name": "Herika",
+    "stone": "金色綠柱石",
+    "body": "生日 8月12日\n\n她一做研究就急著下結論。靠窗那顆比較亮，移動後又發現自己的手遮了光。下一張紙，她先留出一大片空白，好畫個大問號。",
+    "stoneJa": "ヘリオドール",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 89,
+    "name": "Goshe",
+    "stone": "無色綠柱石",
+    "body": "生日 4月11日\n\n公平的評審從不說偏好。評分表收走後，換成問她回家想借哪一件。「因為風景好像也會跟著動。」這個理由，評分欄裡可沒有。",
+    "stoneJa": "ゴシェナイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 90,
+    "name": "Beriru",
+    "stone": "紅色綠柱石",
+    "body": "生日 7月15日\n\n她不喜歡特別待遇，跟大家一起學包裝。第一張露出一角，第二張摺得不順。她把三張皺巴巴的紙一起遞過來。「照順序看，就懂了。」",
+    "stoneJa": "レッドベリル",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  }
+]

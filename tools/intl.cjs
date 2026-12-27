@@ -26,7 +26,7 @@ function translate(ja,C,site,source=read){
   const id=Number(p.split('/')[1]),r=records.get(id);
   if(id&&!r)continue;
   const m=p.match(/birthday\/(\d+)/),color=p.match(/color\/([^/]+)/);
-  const title=r?r.name+' · '+r.stone+' #'+id:L.title(p,m,color);
+  const title=r?(lang==='zh-hant'?'社員圖鑑 · ':'')+r.name+' · '+r.stone+' #'+id:L.title(p,m,color);
   assert(title&&!titles.has(title)&&!/[ぁ-ヿ]/.test(title),title);titles.add(title);
   const linked=[...new Set([...h.matchAll(/href="[^"]*zukan\/(\d{3})\/"/g)].map(v=>+v[1]))];
   const ids=linked.filter(i=>records.has(i));
