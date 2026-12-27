@@ -34,6 +34,8 @@ for (const item of readings) {
 function reading(c) {
   const r = readingByNumber.get(c.n);
   if (!r) return "";
+  const peers = r.exercise ? [...readingByNumber].filter(([n,x])=>n!==c.n && x.exercise===r.exercise) : [];
+  if (r.exercise && peers.length!==2) throw Error("比較課題 "+r.exercise);
   return `<section class="card pad" id="reading">
 <h2>${esc(c.stone)}｜${esc(r.title)}</h2>
 ${r.body.map(p=>`<p>${esc(p)}</p>`).join("\n")}
@@ -42,7 +44,7 @@ ${r.body.map(p=>`<p>${esc(p)}</p>`).join("\n")}
   if(new URL(url).protocol!=="https:") throw Error(url);
   return `<a href="${esc(url)}">${esc(label)}</a>`;
 }).join(" ／ ")}</p>
-<a href="#main">担当の${esc(c.name)}を見る ↑</a></section>`;
+${peers.length ? `<nav>同じ観察を別の石で試す　${peers.map(([n,x])=>`<a href="../${pad3(n)}/#reading">${esc(x.stone)}</a>`).join(" ／ ")}</nav>` : ""}<a href="#main">担当の${esc(c.name)}を見る ↑</a></section>`;
 }
 
 const appJs = read("app.js");
