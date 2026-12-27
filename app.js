@@ -785,23 +785,49 @@ let rowObservers = [];
 function watchThumbnails(){
   rowObservers.forEach(observer=>observer.disconnect());
   rowObservers = [];
-  for(const row of app.querySelectorAll(".mq-row")){
-    const pictures = row.querySelectorAll("img[data-thumb]");
-    if(!("IntersectionObserver" in window)){
-      pictures.forEach(img=>{ img.src=img.dataset.thumb; });
-      continue;
-    }
-    // 流れてくる数人先まで読み込む。逆向きの列も左右同じ余白で扱う。
-    const observer = new IntersectionObserver(entries=>{
-      for(const {target,isIntersecting} of entries){
-        if(!isIntersecting) continue;
-        target.src = target.dataset.thumb;
-        observer.unobserve(target);
-      }
-    },{root:row,rootMargin:"0px 120px"});
-    pictures.forEach(img=>observer.observe(img));
-    rowObservers.push(observer);
+  function bind(img,done){
+    const button=img.closest('.mq-c');
+    img.onload=()=>{
+      button.disabled=false;
+      done();
+    };
+    img.onerror=()=>{
+      button.textContent=button.getAttribute('aria-label');
+      done();
+    };
   }
+  const pending=new Set();
+  let busy=0, closed=false;
+  const pump=()=>{
+    while(!closed && busy<2 && pending.size){
+      const img=pending.values().next().value;
+      pending.delete(img);
+      observer.unobserve(img);
+      busy++;
+      bind(img,()=>{busy--;pump()});
+      img.decoding="async";
+      img.fetchPriority="low";
+      img.src=img.dataset.thumb;
+    }
+  };
+  const pictures=app.querySelectorAll(".mq-row img[data-thumb]");
+  if(!pictures.length)return;
+  if(!window.IntersectionObserver){
+    pictures.forEach(img=>{bind(img,()=>{});img.loading="lazy";img.src=img.dataset.thumb});
+    return;
+  }
+  // Observe the viewport as well as the clipped marquee, in either direction.
+  const observer=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      if(isIntersecting) pending.add(target);
+      else pending.delete(target);
+    }
+    pump();
+  });
+  const timer=setTimeout(()=>pictures.forEach(img=>observer.observe(img)),1200);
+  rowObservers.push({disconnect(){
+    closed=true;clearTimeout(timer);observer.disconnect();pending.clear();
+  }});
 }
 function route(){
   const h = decodeURIComponent(location.hash.replace(/^#/,"")) || "/";
@@ -853,12 +879,12 @@ function marqRows(){
   const ROWS = 7, PER = 16; let k = 0, html = "";
   for(let r=0;r<ROWS;r++){
     const row = ns.slice(k, k+PER); k += PER;
-    const cells = row.map(n=>{ const c = BY.get(n); return `<button class="mq-c" data-mq="${n}" aria-label="${esc(c.name)}"><img data-thumb="img/thumb/${n}.webp" alt="" decoding="async"></button>`; }).join("");
+    const cells = row.map(n=>{ const c = BY.get(n); return `<button disabled class="mq-c" data-mq="${n}" aria-label="${esc(c.name)}"><img data-thumb="img/thumb/${n}.webp" alt="" decoding="async"></button>`; }).join("");
     html += `<div class="mq-row${r%2?" rev":""}" style="--dur:${70+((r*17)%30)}s"><div class="mq-track">${cells}${cells}</div></div>`;
   }
   return `<div class="marq" aria-label="いしけん！の部員たち">${html}</div>`;
 }
-document.addEventListener("click", e=>{ const b = e.target.closest(".mq-c"); if(!b) return; e.stopPropagation(); openFace(+b.dataset.mq, b); }, true);
+document.addEventListener("click", e=>{ const b = e.target.closest(".mq-c"); if(!b||b.disabled) return; e.stopPropagation(); openFace(+b.dataset.mq, b); }, true);
 
 function openFace(n, fromEl){
   closeFace(true);

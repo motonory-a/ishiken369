@@ -1,0 +1,23 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium'})
+ try{
+ const p=await b.newPage({viewport:{width:320,height:568}})
+ const s=require('fs').readFileSync('app.js','utf8')
+ await p.route('**/*',r=>r.abort())
+ await p.setContent('<base href="https://local.test/"><main id="app"></main>')
+ await p.addScriptTag({content:'const C=Array.from({length:112},(_,n)=>({n,name:"sample"+n})),BY=new Map(C.map(c=>[c.n,c])),esc=s=>s,app=document.querySelector("main");let opens=0;function openFace(){opens++};'+s.slice(s.indexOf('let rowObservers'),s.indexOf('function route()'))+s.slice(s.indexOf('function marqRows()'),s.indexOf('function openFace('))+';app.innerHTML=marqRows();watchThumbnails()'})
+ await p.waitForTimeout(550)
+ const first=p.locator('.mq-c').first()
+ await first.evaluate(e=>e.click())
+ console.log('opens',await p.evaluate(()=>opens),'disabled',await first.isDisabled())
+ assert(await first.isDisabled());assert.equal(await p.evaluate(()=>opens),0)
+ await p.waitForTimeout(1600);assert(await first.isDisabled());assert.match(await first.innerText(),/sample/)
+ await p.unrouteAll()
+ await p.route('**/*',r=>r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2"/></svg>'}))
+ await p.evaluate(()=>{app.innerHTML=marqRows();watchThumbnails()})
+ await p.waitForTimeout(1800)
+ assert(await first.isEnabled());await first.press('Enter');assert.equal(await p.evaluate(()=>opens),1)
+ console.log('load + keyboard OK')
+ }finally{await b.close()}
+})()
