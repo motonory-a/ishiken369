@@ -165,9 +165,10 @@ const noNav = page => page.evaluate(() => document.addEventListener("click", e =
       await page.close();
     }
     // 4. 診断結果: ボタンは1つ、44px以上、答えや誕生日は送らない
-    for (const [ua, width, store, href] of [["Android", 360, "google_play", GP], ["iPhone", 393, "app_store", AP], ["Desktop", 1000, "zukan_page", null]]) {
+    for (const [ua, width, store, href] of [["Android", 360, "google_play", GP], ["iPhone", 393, "app_store", AP], ["Desktop", 320, "zukan_page", null], ["Desktop", 360, "zukan_page", null], ["Desktop", 430, "zukan_page", null], ["Desktop", 1000, "zukan_page", null]]) {
       for (const big of [false, true]) {
         const { page, log } = await open(browser, { width, ua });
+        if (ua === "Desktop" && width <= 430) await page.addInitScript(() => { Math.random = () => 0.45; });
         await page.goto(`${origin}/#/quiz`);
         await page.selectOption("#qbm", "2"); await page.selectOption("#qbd", "14");
         await page.locator('[data-sex="m"]').click();
@@ -187,8 +188,8 @@ const noNav = page => page.evaluate(() => document.addEventListener("click", e =
         // じゃまにならない: 結果の名前・説明・推し登録より下、ほかのボタンに重ならない
         const pos = await page.evaluate(() => { const y = s => document.querySelector(s).getBoundingClientRect(); return { main: y(".qr-main").bottom, talk: y(".qr-talk").top, talkB: y(".qr-talk").bottom, next: y(".qr-bday, .qr-share").top, over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           card: Math.max(...[document.querySelector(".qr-talk"), ...document.querySelectorAll(".qr-talk *")].map(e => Math.max(e.getBoundingClientRect().right - y(".qr-main").right, e.scrollWidth - e.clientWidth))) }; });
-        // 文字1.5倍では、今のサイトの下のメニューが元から横にはみ出す（変更前も同じ）。ここでは足したカードだけを見る
-        assert(pos.main <= pos.talk + 1 && pos.talkB <= pos.next + 1 && pos.card <= 1 && (big || pos.over <= 1), JSON.stringify(pos));
+        // 文字1.5倍でも、診断の見出しを含めてページ全体が画面内に収まること。
+        assert(pos.main <= pos.talk + 1 && pos.talkB <= pos.next + 1 && pos.card <= 1 && pos.over <= 1, JSON.stringify(pos));
         assert.match(await page.locator(".qr-talk").innerText(), /13歳以上/);
         await page.waitForLoadState("networkidle");
         await page.evaluate(()=>document.fonts.ready);
