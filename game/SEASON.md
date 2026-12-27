@@ -1,7 +1,6 @@
-## お正月単独版（#27との選択用）
-配布用の表はお正月の1行だけ。旧表の端末対策で stage.js の boot でも同じIDだけを読みます。下記の一般的な表追加手順はこの版には適用しません。次の開催時には別途、表・許可ID・下記の検査を一緒に更新します。_checks は試験専用で実行時の読み込みもキャッシュもありません。
-正式絵で出す場合は通常の検査に加え python3 newyear-art.py --require-final も必須。仮版では停止します。
-game 内で node --test *-check.cjs と python3 ny-release-browser.py を実施。後者は旧表の応答・端末保存も再現します。節分を含む版と重ねて公開せず、採用する一方だけを選びます。
+## 2027年の発掘　お正月と節分
+発掘は12/31〜1/7と1/26〜2/3（日本時間、両端を含む）。ころりんの表は従来どおり。_checks の旧節分案（1/25開始）は互換試験専用。公開用の表と stage.js の許可条件は一緒に更新します。新年の正式絵は python3 newyear-art.py --require-final で確認します。
+game で node --test *-check.cjs、python3 ny-release-browser.py、python3 setsubun188-browser.py。端末に1/25開始の古い表だけがある場合は節分を開きません。新表は接続できる間に一度読み込みます。
 
 # 季節ステージの追加と接続
 
@@ -64,4 +63,4 @@ function onSeasonEnd(selected, g) {
 ## 2027年の画像更新
 - お正月は game/img/ に新しい版番号つきの WebP を置く。seasons.json の newyear-2027 直下の background を img/sun-v1.webp に変え、同じ深さに "gemArt":"img/sun-gem-v1.webp" を追加。両方を確認したら temporaryArt を false にする。
 - item.id、sprite、保存キー、開催日を変更しない。旧記録も今の絵で表示。保存済み端末で同名画像が残らないよう、変更時は別名にする。season-sample.cjs は見本用で、公開フォルダの外で実行する。
-- 節分だけ games.hakkutsu.course で easy または normal を指定。どちらも鉱脈は左右各1回で、段と順番が変わる。中央と左右固定で結晶の条件を満たさないことを node setsubun-check.cjs で確認。
+- 節分は beans。左・中央・右に各1回ある長い鉱脈を2回選び、灯りを保って最下層まで進むとクリア。結晶は3連鎖以上を2回で獲得。背景と結晶は既存の仮素材。

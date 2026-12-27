@@ -23,6 +23,27 @@ vm.createContext(box);
 for (const f of ["data/chars.js", "data/images.js", "data/stone_photos.js"]) vm.runInContext(read(f), box, { filename: f });
 const C = box.window.CHARS, IMG = box.window.IMAGES, STONEPH = box.window.STONEPH || {};
 const BY = new Map(C.map(c => [c.n, c]));
+const readings = require("../data/readings.json");
+const readingByNumber = new Map();
+for (const item of readings) {
+  const matches = C.filter(c => c.stone === item.stone && item.body.join("").includes(c.name));
+  if (matches.length !== 1 || readingByNumber.has(matches[0].n) || !item.sources.length)
+    throw Error("担当・出典を確認: "+item.stone);
+  readingByNumber.set(matches[0].n,item);
+}
+function reading(c) {
+  const r = readingByNumber.get(c.n);
+  if (!r) return "";
+  return `<section class="card pad" id="reading">
+<h2>${esc(c.stone)}｜${esc(r.title)}</h2>
+${r.body.map(p=>`<p>${esc(p)}</p>`).join("\n")}
+<p>色や形だけでは種類・産地・加工の有無は確定できません。手入れは加工や金具に合わせ、お店の説明を優先してください。</p>
+<p>資料　${r.sources.map(([label,url])=>{
+  if(new URL(url).protocol!=="https:") throw Error(url);
+  return `<a href="${esc(url)}">${esc(label)}</a>`;
+}).join(" ／ ")}</p>
+<a href="#main">担当の${esc(c.name)}を見る ↑</a></section>`;
+}
 
 const appJs = read("app.js");
 function pick(re, what) { const m = appJs.match(re); if (!m) throw new Error("app.js から読めません: " + what); return m[1]; }
@@ -263,7 +284,7 @@ ${intro(c).map(t => `<p>${esc(t)}</p>`).join("\n")}
   ${ph ? `<p class="ph-credit">写真：${esc(ph.by)}（<a href="${esc(ph.url)}" target="_blank" rel="noopener">${esc(ph.lic)}</a>・ウィキメディア・コモンズ）。写真は同じ種類の石の一例です。</p>` : ""}
   ${/加工石と人工素材/.test(c.group) ? `<div class="note-art">この子の担当は「加工石と人工素材」の仲間です。人の手で加工した石や、人の手でつくった素材が入っています。</div>` : ""}
 </div>
-${talkBlock(c)}
+${talkBlock(c)}${reading(c)}
 <h2 class="sec-t">似た石の子</h2>
 <ul class="zk-list">${sim.map(o => row(o.c, R, o.why)).join("")}</ul>
 <p class="zk-more"><a class="btn" href="${R}#/girl/${c.n}">絵をもっと見る・推しに登録 ›</a></p>

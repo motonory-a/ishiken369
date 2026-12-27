@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),test=require('node:test'),fs=require('node:fs');
 const {Run}=require('./stage-core'), {rng}=require('./core'), S=require('./season');
-const row=require('./stages.json')[0], event=S.load(require('./seasons.json').concat(require('../_checks/next-season.json')),'hakkutsu').find(e=>e.id==='setsubun-2027');
+const row=require('./stages.json')[0], event=S.load(require('./seasons.json'),'hakkutsu').find(e=>e.id==='setsubun-2027');
 const stats=[];
 function trial(seed,level,style,attempt=0){
   const g=new Run(row,level,rng(seed)),hand=rng(seed+7331);
@@ -54,7 +54,7 @@ test('reset between steps; crossing the third wave counts once per step',()=>{
   }
 });
 test('cached Date + Age at JST midnight; malformed ages cannot replace a good anchor',()=>{
-  const c=S.clock(null,()=>0,()=>0),base=Date.parse('2027-01-24T23:59:00+09:00');
+  const c=S.clock(null,()=>0,()=>0),base=Date.parse('2027-01-25T23:59:00+09:00');
   for(const age of [null,'0','60',120,'600']){
     assert(c.sync(new Date(base).toUTCString(),age));
     assert.equal(c.now(),base+Number(age)*1000);

@@ -134,6 +134,7 @@
     finally { preparing=false; }
   }
   function guide(row) {
+    if(row.goal.type==='triples') return '同じ色が3つ以上つながる道を2回選び、最下層へ。';
     if(row.goal.type==='chain') return '5連鎖の道を選ぼう。油で灯りを補給して最下層へ。';
     if(row.goal.type==='large') return '大結晶の道を選ぼう。油で最後の灯りを確保！';
     if(row.goal.type==='lamp') return '灯りを白い線より上に残そう。油の取りどきが決め手。';
@@ -270,7 +271,7 @@
       game.targets.some(t=>t.kind==='friend')?'仲間のいる道をタップ！':
       game.percent<40 && game.targets.some(t=>t.kind==='oil')?'油を取ってランプを回復しよう！':
       game.row.event?.rule.course && game.triples<2 && game.targets.some(t=>t.kind==='vein')?
-        '同じ色が3つ以上つながる側を選ぼう '+game.triples+' / 2回':
+        '同じ色が3つ以上つながる道を選ぼう '+game.triples+' / 2回':
       game.round===1?'毎段、中央からスタート。行きたい道をタップ！':
       rule?.metric==='triples' && game.triples>=rule.min ? '3連鎖の目標を達成！':
       rule?.metric==='triples' ? '3連鎖以上をねらおう　'+game.triples+' / '+rule.min+'回':
@@ -342,6 +343,7 @@
     const why=game.lamp<=0?'全'+total+'段の'+game.round+'段目で灯り切れ。'+got+'硬い岩をよけて油を取ろう':goal.type==='large' ? (game.large<goal.count ?
       '大結晶があと'+(goal.count-game.large)+'個。大きな紫の結晶をねらおう' :
       '灯りがあと'+(goal.lampPercent-game.percent)+'%。大結晶の後は油の道へ') :
+      goal.type==='triples'?'3連鎖以上があと'+(goal.count-game.triples)+'回。長い鉱脈を探そう':
       goal.type==='chain'?'最長'+game.best+'連鎖。あと'+(goal.count-game.best)+'段、同じ色の道へ':
       goal.type==='lamp'?'灯りがあと'+(goal.lampPercent-game.percent)+'%。線の下にいる時は油の道へ':
       goal.type==='crack'?'ひび岩があと'+(goal.count-game.cracks)+'個。連鎖がとどく道を選ぼう':
@@ -447,7 +449,9 @@
     try {
       const table=window.stageOffline ? window.seasonOffline || [] : await readJSON('seasons.json');
       // A previous worker or local fallback may still return a multi-event table.
-      const release=table.filter(row=>row?.id==='newyear-2027');
+      const release=table.filter(row=>row?.id==='newyear-2027' ||
+        (row?.id==='setsubun-2027' && row.start==='2027-01-26' && row.end==='2027-02-03' &&
+          row.games?.hakkutsu?.course==='beans' && row.games.hakkutsu.start==null));
       if (table.length && !release.length) throw Error('開催表の版が違います');
       seasonal=Season.load(release,'hakkutsu').map(event=>{
         if(event.id==='newyear-2027' && event.temporaryArt) event={...event,...sunrise};
