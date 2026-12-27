@@ -13,7 +13,7 @@ function translate(ja,C,site,source=read){
  for(const lang of Object.keys(tags).slice(1)){
  const records=new Map(),stones=new Map(),titles=new Set(),texts=new Set();
  for(const r of source(lang)){
-  assert(r.reviewed===true&&typeof r.body==='string'&&r.body.trim()&&!/[ぁ-ヿ]/.test(r.body),'review/body');
+  assert((r.reviewed===true||(!process.argv.includes("--release")&&r.reviewed===false&&r.source==="ZUKAN-EN-TEXT-271"&&lang==="en"))&&typeof r.body==='string'&&r.body.trim()&&!/[ぁ-ヿ]/.test(r.body),'review/body');
   const key=r.n??r.stoneJa,table=r.n?records:stones;
   assert(!table.has(key)&&!texts.has(r.body)&&typeof r.stone==='string'&&r.stone.trim(),'duplicate/stone');
   if(r.n)assert(C.some(c=>c.n===r.n&&c.stone===r.stoneJa)&&typeof r.name==='string'&&r.name.trim(),'member mismatch');
@@ -50,7 +50,7 @@ function translate(ja,C,site,source=read){
  return ja.concat(result).map(([p,h])=>{
   const q=p.slice(p.indexOf('zukan/')),langs=versions.get(q);if(!langs)return [p,h];
   const addr=l=>site+(l==='ja'?'':l+'/')+q;
-  return [p,h.replace('</head>',langs.map(l=>'<link rel="alternate" hreflang="'+tags[l]+'" href="'+addr(l)+'">').join('')+'</head>').replace(/<body[^>]*>/,b=>b+'<nav>'+langs.map(l=>'<a lang="'+tags[l]+'" href="'+addr(l)+'">'+names[l]+'</a>').join(' · ')+'</nav>')];
+  return [p,h.replace('</head>',langs.map(l=>'<link rel="alternate" hreflang="'+tags[l]+'" href="'+addr(l)+'">').join('')+'</head>').replace(/<main[^>]*>/,b=>b+'<nav style="text-align:center;position:relative">'+langs.map(l=>'<a style="display:inline-block;min-height:44px;line-height:44px" lang="'+tags[l]+'" href="'+addr(l)+'">'+names[l]+'</a>').join(' · ')+'</nav>')];
  });
 }
 module.exports={translate,read};

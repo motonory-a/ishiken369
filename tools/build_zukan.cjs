@@ -419,7 +419,7 @@ function build() {
   if (!mapSame && !CHECK) fs.writeFileSync(path.join(ROOT, "sitemap.xml"), map);
   const ms = Number(process.hrtime.bigint() - t0) / 1e6;
   const bytes = out.reduce((n, [, h]) => n + Buffer.byteLength(h), 0);
-  console.log(`${CHECK ? "点検" : "作成"}: ${out.length}ページ（部員${C.length}・一覧${out.length - C.length}） / 合計${(bytes / 1024 / 1024).toFixed(2)}MB / 変わった${changed}・消す${stale.length} / sitemap ${keep.length + rows.length}行${mapSame ? "" : "（更新）"} / ${ms.toFixed(0)}ms`);
+  console.log(`${CHECK ? "点検" : "作成"}: ${out.length}ページ（日本語部員${C.length}・日本語一覧30・外国語${out.length - C.length - 30}） / 合計${(bytes / 1024 / 1024).toFixed(2)}MB / 変わった${changed}・消す${stale.length} / sitemap ${keep.length + rows.length}行${mapSame ? "" : "（更新）"} / ${ms.toFixed(0)}ms`);
   if (CHECK && (changed || stale.length || !mapSame)) { console.log("古いまま: " + [...diff, ...stale].slice(0, 10).join(" ") + (mapSame ? "" : " sitemap.xml") + "\n→ node tools/build_zukan.cjs を実行してください"); process.exit(1); }
 }
 if (require.main === module) build();
