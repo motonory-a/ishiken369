@@ -1,5 +1,21 @@
 (()=>{
 "use strict";
+// ストアを開けない時も、今読んでいるページと診断結果を保つ。
+document.addEventListener("click", e => {
+  const a = e.target.closest?.("[data-talkbtn],[data-applink],[data-playlink]");
+  if (!a || navigator.onLine !== false) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const box = a.parentElement;
+  if (box.querySelector("[data-talk-offline]")) return;
+  const note = document.createElement("p");
+  note.dataset.talkOffline = "";
+  note.setAttribute("role","status");
+  box.append(note);
+  note.textContent = "電波が届いていません。通信が戻ってから、もう一度お試しください。";
+  window.addEventListener("online", () => note.remove(), {once:true});
+}, true);
+
 const C = window.CHARS || [];
 const IMG = window.IMAGES || {};
 const BY = new Map(C.map(c=>[c.n,c]));
@@ -171,8 +187,8 @@ function talkGuide(title="いしけん！トークで推しと話そう"){
 }
 // 診断結果からアプリへ進むボタン。1つだけ出す。
 // iPhoneはApp Store、AndroidはGoogle Play、それ以外は図鑑のページ（両方のストアと利用条件がある）へ。
-// アプリの年齢の歯止め(いしけん!トークの次の版)が本番に入ったら true にする
-const QUIZ_TALK_ON = false;
+// トーク1.2の年齢確認に合わせて表示。入口を止めるときは false。
+const QUIZ_TALK_ON = true;
 function quizTalk(c){
   if(!QUIZ_TALK_ON) return "";
   const store = isIOS() ? "app_store" : isAndroid() ? "google_play" : "zukan_page";

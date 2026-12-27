@@ -31,8 +31,6 @@ async function open(browser, { width, ua = "Desktop", height = 800 }) {
     const file = path.resolve(root, "." + rel);
     if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { log.errors.push("404 " + rel); return r.abort(); }
     const size = fs.statSync(file).size; log.bytes += size; log.files.push([rel, size]);
-    // 公開版では切ってある診断のボタンを、試験の中だけ入れて確かめる
-    if (rel === "/app.js") return r.fulfill({ contentType: "text/javascript", body: fs.readFileSync(file, "utf8").replace("QUIZ_TALK_ON = false", "QUIZ_TALK_ON = true") });
     return r.fulfill({ path: file });
   });
   return { page, log };
@@ -78,6 +76,28 @@ async function inspect(page, label) {
 }
 const bigger = page => page.evaluate(() => { const m = new Map(); for (const e of document.querySelectorAll("body *")) m.set(e, parseFloat(getComputedStyle(e).fontSize)); for (const [e, s] of m) e.style.fontSize = s * 1.5 + "px"; });
 const events = page => page.evaluate(() => Array.from(window.dataLayer || []).map(a => Array.from(a)).filter(a => a[0] === "event").map(a => [a[1], a[2]]));
+async function pressCentered(page, locator) {
+  const point = await locator.evaluate(async el => {
+    el.scrollIntoView({block:"center",behavior:"instant"});
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const r=el.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2;
+    if (!el.contains(document.elementFromPoint(x,y))) throw Error("ボタンが隠れています");
+    return [x-visualViewport.offsetLeft,y-visualViewport.offsetTop];
+  });
+  if (await page.evaluate(()=>navigator.maxTouchPoints>0)) await page.touchscreen.tap(...point);
+  else await page.mouse.click(...point);
+}
+async function offlineDoor(page) {
+  const before=page.url(), recorded=await events(page);
+  await page.context().setOffline(true);
+  const a=page.locator('[data-talkbtn]:visible').first();
+  for(let n=0;n<2;n++)assert.equal(await a.evaluate(el=>el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))),false);
+  assert.equal(page.url(),before);
+  assert.equal(await page.locator('[data-talk-offline]').count(),1);
+  assert.deepEqual(await events(page),recorded);
+  await page.context().setOffline(false);
+  await page.locator('[data-talk-offline]').waitFor({state:'detached'});
+}
 const noNav = page => page.evaluate(() => document.addEventListener("click", e => { if (e.target.closest("[data-talkbtn]")) e.preventDefault(); }));
 
 (async () => {
@@ -131,6 +151,7 @@ const noNav = page => page.evaluate(() => document.addEventListener("click", e =
     for (const [ua, width, stores] of [["Android", 360, ["google_play"]], ["iPhone", 393, ["app_store"]], ["Desktop", 1000, ["app_store", "google_play"]]]) {
       const { page, log } = await open(browser, { width, ua });
       await page.goto(`${origin}/zukan/${pad3(picks[1])}/`);
+      await offlineDoor(page);
       await noNav(page);
       assert.deepEqual(await page.locator("[data-talkbtn]:visible").evaluateAll(a => a.map(x => x.dataset.talkbtn)), stores);
       for (const s of stores) await page.locator(`[data-talkbtn="${s}"]`).click();
@@ -169,13 +190,17 @@ const noNav = page => page.evaluate(() => document.addEventListener("click", e =
         // 文字1.5倍では、今のサイトの下のメニューが元から横にはみ出す（変更前も同じ）。ここでは足したカードだけを見る
         assert(pos.main <= pos.talk + 1 && pos.talkB <= pos.next + 1 && pos.card <= 1 && (big || pos.over <= 1), JSON.stringify(pos));
         assert.match(await page.locator(".qr-talk").innerText(), /13歳以上/);
-        await page.locator(".qr-talk summary").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
-        await page.locator(".qr-talk summary").click();
+        await page.waitForLoadState("networkidle");
+        await page.evaluate(()=>document.fonts.ready);
+        console.log("quiz",ua,big,n);
+        await pressCentered(page,page.locator(".qr-talk summary"));
+        assert(await page.locator(".qr-talk [data-talk-conditions]").isVisible());
         assert.match(await page.locator(".qr-talk [data-talk-conditions]").innerText(), /18歳未満.*保護者の同意/s);
         if (SHOTS && !big) await page.screenshot({ path: path.join(SHOTS, `quiz_${width}.png`), fullPage: true });
         if (SHOTS && big && width === 360) await page.screenshot({ path: path.join(SHOTS, `quiz_${width}_x15.png`), fullPage: true });
+        await offlineDoor(page);
         await noNav(page);
-        await btn.click();
+        await pressCentered(page,btn);
         const ev = (await events(page)).filter(e => e[0] === "talk_button_click");
         assert.deepEqual(ev, [["talk_button_click", { talk_entry: "quiz_result", talk_store: store, page_location: "https://motonory-a.github.io/ishiken369/", page_title: "いしけん！", page_referrer: "" }]]);
         // ほかの計測にも、誕生日・性別・部員の番号は入らない
