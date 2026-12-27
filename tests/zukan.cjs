@@ -169,6 +169,7 @@ const noNav = page => page.evaluate(() => document.addEventListener("click", e =
         // 文字1.5倍では、今のサイトの下のメニューが元から横にはみ出す（変更前も同じ）。ここでは足したカードだけを見る
         assert(pos.main <= pos.talk + 1 && pos.talkB <= pos.next + 1 && pos.card <= 1 && (big || pos.over <= 1), JSON.stringify(pos));
         assert.match(await page.locator(".qr-talk").innerText(), /13歳以上/);
+        await page.locator(".qr-talk summary").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
         await page.locator(".qr-talk summary").click();
         assert.match(await page.locator(".qr-talk [data-talk-conditions]").innerText(), /18歳未満.*保護者の同意/s);
         if (SHOTS && !big) await page.screenshot({ path: path.join(SHOTS, `quiz_${width}.png`), fullPage: true });
