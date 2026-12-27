@@ -38,8 +38,8 @@
     if (sound) Snd.play('tap');
   }
   const soundButton = () => `<button class="switch" id="sound" aria-pressed="${sound}">${sound?'音あり':'音なし'}</button>`;
-  function portrait(r) {
-    const i=r.mechanics.friend-1;
+  function portrait(r,id=r.mechanics.friend) {
+    const i=id-1;
     return 'background-image:url(img/b'+Math.floor(i/12)+'.webp);background-position:'+
       (i%4*100/3)+'% '+(Math.floor(i%12/4)*50)+'%';
   }
@@ -50,6 +50,23 @@
   const clock=Season.clock(storage);
   const book=Season.collection('hakkutsu',()=>window.localStorage);
   let seasonal=[], configError=false;
+  // 下書きの面(6〜10)は ?stage=1&draft=1 の時だけ読む。公開中の1〜5面の表はそのまま。
+  const draft=!window.stageOffline && new URLSearchParams(location.search).get('draft')==='1';
+  const progressKey='season.v1.hakkutsu.stages';
+  function progress() {
+    try {
+      const data=JSON.parse(storage?.getItem(progressKey) || 'null');
+      if (data?.v===1 && data.s && typeof data.s==='object') return data.s;
+    } catch {}
+    return {};
+  }
+  let cleared=progress();
+  function remember(row,stars) {
+    if (row.event) return;
+    const old=cleared[row.id];
+    cleared={...progress(),[row.id]:{rev:row.rev||1,stars:Math.max(stars,old?.stars||0)}};
+    try { storage?.setItem(progressKey,JSON.stringify({v:1,s:cleared})); } catch {}
+  }
   const available=()=>active(rows,clock.now()).concat(
     seasonal.filter(r=>Season.within(r.event,clock.now())));
   // Resolve art from the current catalogue, including crystals earned with the old sprite.
@@ -120,7 +137,7 @@
         await navigator.serviceWorker.ready;
       }
       const files=new Set([location.pathname+'?stage=1',...window.stageScripts,
-        'stage-core.js','season.js','stage.js','stage.css','stages.json','seasons.json',
+        'stage-core.js','season.js','stage.js','stage.css','stages.json','seasons.json',...(draft?['stages-next.json']:[]),
         ...Object.keys(faces).map(name=>'img/stage-face/'+name+'.webp'),
         'img/parts.webp','img/parts2.webp','img/b0.webp',...seasonal.map(r=>r.background),
         ...seasonal.map(r=>r.event.gemArt).filter(Boolean),
@@ -134,6 +151,11 @@
     finally { preparing=false; }
   }
   function guide(row) {
+    if(row.mechanics.dimBelow) return '灯りが白い線より下だと、左右の道が暗くて見えない。';
+    if(row.goal.type==='colors') return '3連鎖でその色が標本箱に入る。まだ無い色をねらおう。';
+    if(row.goal.type==='rainbow') return '虹の結晶は、どの色ともつながる。虹を通る道へ。';
+    if(row.goal.type==='dark') return '黒水晶は灯りを吸う。灯りに余裕がある時にねらおう。';
+    if(row.mechanics.friends) return '光が岩にとどくと仲間を助けられる。とどく道を見分けよう。';
     if(row.goal.type==='chain') return '5連鎖の道を選ぼう。油で灯りを補給して最下層へ。';
     if(row.goal.type==='large') return '大結晶の道を選ぼう。油で最後の灯りを確保！';
     if(row.goal.type==='lamp') return '灯りを白い線より上に残そう。油の取りどきが決め手。';
@@ -145,19 +167,32 @@
     paused = false;
     const visible = available().sort((a,b)=>Number(!!b.event)-Number(!!a.event));
     mine.style.setProperty('--bg-img',visible.length ? scene(visible[0]) : 'none');
+    const stages=visible.filter(r=>!r.event);
+    const open=stages.filter(r=>r.status==='playable');
+    // 次に遊ぶ面: まだクリアしていない、いちばん若い番号。全部クリアしたら星の少ない面。
+    const todo=open.find(r=>!cleared[r.id]);
+    const next=todo || open.slice().sort((a,b)=>cleared[a.id].stars-cleared[b.id].stars)[0];
+    const done=open.filter(r=>cleared[r.id]).length;
+    const tile=(r,top) => `<section class="panel tile${top?' next':''}">
+        <div class="eyebrow">${r.event ? esc(r.start.slice(5).replace('-','/')+' 〜 '+r.end.slice(5).replace('-','/')+'　日本時間'+(r.event.temporaryArt?' ・ 仮の絵':'')) : (top?(todo?'つぎはここ ▶ ':'星をふやそう ▶ '):'')+'STAGE '+r.id}</div><h2>${esc(r.name)}</h2>
+        <div class="poster"><div class="portrait" style="${portrait(r)}"></div><div class="pod"></div></div>
+        <strong>${esc(r.goal.text)}</strong>
+        <p>毎段、中央からスタート。道をタップして選ぼう。<br>${guide(r)||'油で灯りを回復。最後は仲間のところへ！'}</p>
+        ${r.event?`<div class="season-note">${badge(r.event.item)}<br>無料 ・ ${Season.describe(r.event)}</div>`:''}
+        <button ${top?'id="continue"':'data-start="'+r.id+'"'} data-tile="${r.id}" class="primary">掘りにいく</button></section>`;
     mine.innerHTML = `<div class="menu">
       <div class="head"><span class="eyebrow">いしけん！ キラキラ発掘</span>${soundButton()}</div>
       ${window.stageOffline?'':'<button id="classic" class="switch">← 369m版に戻る</button>'}
       <div class="menu-title"><div class="eyebrow">STAGE SELECT</div><h1 class="hero-title">どこを掘る？</h1></div>
       ${shelf()}
-      ${visible.map(r => r.status==='playable' ? `<section class="panel tile">
-        <div class="eyebrow">${r.event ? esc(r.start.slice(5).replace('-','/')+' 〜 '+r.end.slice(5).replace('-','/')+'　日本時間'+(r.event.temporaryArt?' ・ 仮の絵':'')) : 'STAGE '+r.id}</div><h2>${esc(r.name)}</h2>
-        <div class="poster"><div class="portrait" style="${portrait(r)}"></div><div class="pod"></div></div>
-        <strong>${esc(r.goal.text)}</strong>
-        <p>毎段、中央からスタート。道をタップして選ぼう。<br>${guide(r)||'油で灯りを回復。最後は仲間のところへ！'}</p>
-        ${r.event?`<div class="season-note">${badge(r.event.item)}<br>無料 ・ ${Season.describe(r.event)}</div>`:''}
-        <button data-start="${r.id}" class="primary">掘りにいく</button></section>` :
-        `<div class="later"><span>${r.id}　${esc(r.name)}</span><b>準備中</b><small>${esc(r.goal.text)}</small></div>`).join('') || '開催中のステージはありません'}
+      ${visible.filter(r=>r.event && r.status==='playable').map(r=>tile(r)).join('')}
+      ${next?tile(next,true):''}
+      ${stages.length?`<div class="list-head"><span class="eyebrow">ぜんぶの面</span><span>クリア ${done} / ${open.length}</span></div>`:'開催中のステージはありません'}
+      <div class="stage-list">${stages.map(r => r.status==='playable' ?
+        `<button class="stage-row${cleared[r.id]?' done':''}${r===next?' now':''}" data-start="${r.id}">
+          <b class="num">${r.id}</b><span class="nm">${esc(r.name)}<small>${esc(r.goal.text)}</small></span>
+          <span class="st">${cleared[r.id]?'★'.repeat(cleared[r.id].stars)+'☆'.repeat(3-cleared[r.id].stars):r===next?'つぎ ▶':'まだ'}</span></button>` :
+        `<div class="later"><span>${r.id}　${esc(r.name)}</span><b>準備中</b><small>${esc(r.goal.text)}</small></div>`).join('')}</div>
       </div>`;
     $('sound').onclick = toggle;
     if ($('classic')) $('classic').onclick = () => {
@@ -173,13 +208,15 @@
       button.onclick=prepareOffline;
       mine.querySelector('.menu').append(button);
     }
-    for (const button of mine.querySelectorAll('[data-start]')) {
-      const r = visible.find(r=>String(r.id)===button.dataset.start);
-      button.closest(".tile").querySelector(".poster").style.setProperty('--scene',scene(r));
+    for (const button of mine.querySelectorAll('[data-start],#continue')) {
+      const r = visible.find(r=>String(r.id)===(button.dataset.start||button.dataset.tile));
+      button.closest(".tile")?.querySelector(".poster").style.setProperty('--scene',scene(r));
       button.onclick = () => start(r);
     }
   }
 
+  // 灯りの棒に立てる白い線: 目標の線(3・5面)か、暗くなる線(7面)。
+  const mark = row => Number(row.goal.lampPercent || row.mechanics.dimBelow || 0);
   function start(row) {
     if (!available().includes(row)) return menu();
     game = new Run(row,level);
@@ -188,11 +225,11 @@
     mine.style.setProperty('--bg-img',scene(row));
     mine.innerHTML = `<div class="hud">
       <div class="head"><span class="eyebrow">${row.event?"季節":row.id}　${esc(row.name)}</span><button id="pause" class="switch">一時停止</button></div>
-      <div class="meter">ランプ<div class="bar"><div id="fuel"></div>${row.goal.lampPercent?`<i class="line" style="left:${Number(row.goal.lampPercent)}%"></i>`:''}</div><strong id="percent"></strong></div>
+      <div class="meter">ランプ<div class="bar"><div id="fuel"></div>${mark(row)?`<i class="line" style="left:${mark(row)}%"></i>`:''}</div><strong id="percent"></strong></div>
       </div>
       <div class="face-slot"><div id="face" role="img"></div></div>
       <div class="objective${guide(row)?" challenge":""}"><span>${row.goal.type==='large'?'大結晶2個・灯り30%以上':esc(row.goal.text)}</span><span id="progress"></span><span id="combo"></span></div>
-      <div class="pit" id="pit"><div id="field"></div><div class="pod" id="drill"></div></div>
+      <div class="pit" id="pit"><div id="field"></div><div class="pod" id="drill"></div>${row.mechanics.dimBelow?'<div class="dark" style="left:0"><b>？</b></div><div class="dark" style="right:0"><b>？</b></div>':''}</div>
       <div class="controls"><div id="hint" class="hint" aria-live="polite"></div>
       <div class="choices">${['左','中央','右'].map((s,i)=>`<button id="lane${i}">${s}<small id="label${i}"></small></button>`).join('')}</div></div>
       <div class="overlay" id="overlay" hidden></div>`;
@@ -230,18 +267,34 @@
       if (!game.cells.some(c=>c.x===x && c.y===y)) html+=`<div class="ore block" style="${style(x,y)}${ore((x+3*y+game.round)%4)}"></div>`;
     }
     game.cells.forEach((c,i)=>{
-      const sprite = c.kind==='large'?game.m.largeSprite:c.kind==='gem'?c.color:c.kind==='oil'?29:c.kind==='crack'?27:26;
+      const sprite = c.kind==='large'?game.m.largeSprite:c.kind==='gem'?c.color:c.kind==='oil'?29:c.kind==='crack'||c.kind==='cage'?27:26;
+      const inside=c.kind==='cage'?`<div class="friend in" style="${portrait(game.row,friendId(game.saved))}"></div>`:'';
       html+=`<div id="cell${i}" style="position:absolute;${style(c.x,c.y,c.kind==='large'?1.65:1)}aspect-ratio:1">
-        <div class="${c.kind==='friend'?'friend':'ore'}" style="width:100%;${c.kind==='friend'?portrait(game.row):ore(sprite)}"></div></div>`;
+        <div class="${c.kind==='friend'?'friend':'ore'}" style="width:100%;${c.kind==='friend'?portrait(game.row):ore(sprite)}"></div>${inside}</div>`;
     });
     $('field').innerHTML = html;
     $('drill').style.width = Math.min(size*1.5,top*.85)+'px';
-    lanes.forEach((_,i)=>{
-      const t=game.targets[i];
-      $('label'+i).textContent=t.groups.length>1?t.groups.length+'連鎖'+(t.rocks?'＋岩':''):labels[t.kind];
-    });
+    $('fuel').closest('.meter').classList.remove('cost');
+    dim=null;
+    tray='';
+    relabel();
     choose(game.lane);
     draw();
+  }
+  // 岩の中の仲間は、助けた人数の順に出てくる。
+  const friendId = n => game.m.friends ? game.m.friends[Math.min(n,game.m.friends.length-1)] : game.m.friend;
+  let dim=null, tray='';
+  // 道のボタンの字。暗い間の左右は「？」。
+  function relabel() {
+    const goal=game.row.goal;
+    lanes.forEach((_,i)=>{
+      const t=game.targets[i], slot=$('label'+i), n=t.groups.length;
+      if (game.blind && i!==1) return slot.textContent='？';
+      if (goal.type==='colors' && n>=3 && t.color!==null)
+        return slot.innerHTML=`<i class="ore dot${game.tray.includes(t.color)||game.sets>=goal.count?' off':''}" style="${ore(t.color)}"></i>${n}連鎖`;
+      slot.textContent=t.darks?'黒'+t.darks+'個 灯り−'+t.darks*game.m.darkCost+(t.cages?'＋仲間':''):
+        n>1?n+'連鎖'+(t.cages?'＋仲間':t.wilds?'＋虹':t.rocks?'＋岩':''):labels[t.kind];
+    });
   }
   function choose(i) {
     if (paused || game.phase!=='fall') return;
@@ -251,14 +304,34 @@
       $('path'+j).classList.toggle('on',j===game.lane);
     });
     $('drill').style.left = pos(lanes[game.lane]);
-    const preview = game.target.groups.flat();
+    const preview = game.blind && game.lane!==1 ? [] : game.target.groups.flat();
     game.cells.forEach((c,i)=>{
       $('cell'+i).classList.toggle('hit',preview.includes(c) || c.x===lanes[game.lane] && c.y===0);
     });
     const goal=game.row.goal;
     const rule=game.row.event?.rule;
+    const m=game.m, some=f=>game.targets.some(f);
+    const fresh=t=>t.groups.length>=3 && t.color!==null && !game.tray.includes(t.color);
     $('hint').textContent =
-      goal.type==='large' && game.large<goal.count && game.targets.some(t=>t.kind==='large')?'大結晶をくだこう！':
+      (m.dimBelow && game.round===1 ? 'スタート！ 暗い…まず油で、灯りを白い線の上へ' :
+      game.blind ? '灯りが線の下。左右が暗くて見えない' :
+      goal.times && game.longs>=goal.times ? goal.count+'連鎖を'+goal.times+'回達成！ 灯りを守って最下層へ' :
+      goal.times && some(t=>t.groups.length>=goal.count) ? '今がチャンス！ '+goal.count+'連鎖の道へ　'+game.longs+' / '+goal.times+'回' :
+      goal.times ? '灯りを線の上に保って、'+goal.count+'連鎖の道を待とう' :
+      goal.type==='colors' && game.sets>=goal.count ? '標本が'+goal.count+'箱そろった！ 灯りを守って最下層へ' :
+      goal.type==='colors' && game.round===1 ? 'スタート！ 3連鎖で、その色が標本箱に入る' :
+      goal.type==='colors' && some(fresh) ? 'まだ無い色の3連鎖をねらおう' :
+      goal.type==='colors' ? '持っている色ばかり。油か、次の段を待とう' :
+      goal.type==='rainbow' && game.rainbows>=goal.count ? '虹を'+goal.count+'つ光らせた！ 灯りを守って最下層へ' :
+      goal.type==='rainbow' && some(t=>t.wilds) ? '虹を通る道へ！ ちがう色もつながる' :
+      goal.type==='dark' && game.darks>=goal.count ? '黒水晶を'+goal.count+'個くだいた！ 灯りを守って最下層へ' :
+      goal.type==='dark' && game.round===1 ? 'スタート！ 黒水晶は、くだくと灯りを吸う' :
+      goal.type==='dark' && some(t=>t.darks) ? (game.percent<45 ? '灯りが少ない。黒水晶より先に油を' : '黒水晶は灯りを吸う。残りの灯りと相談') :
+      m.friends && game.saved>=goal.count ? goal.count+'人とも助けた！ 灯りを守って最下層へ' :
+      m.friends && some(t=>t.cages) ? '仲間の岩に、光がとどく道へ！' :
+      m.friends && game.cells.some(c=>c.kind==='cage') ? 'この岩には光がとどかない。次をさがそう' :
+      undefined) ??
+      (goal.type==='large' && game.large<goal.count && game.targets.some(t=>t.kind==='large')?'大結晶をくだこう！':
       goal.type==='crack' && game.cracks<goal.count && game.targets.some(t=>t.rocks)?'ひび岩に光がとどく道へ！':
       goal.type==='crack' && game.cracks>=goal.count?'ひび岩を'+goal.count+'つ割った！ 灯りを守って最下層へ':
       goal.type==='lamp' && game.round===1?'スタート！ まず油で、灯りを白い線の上へ':
@@ -274,8 +347,8 @@
       game.round===1?'毎段、中央からスタート。行きたい道をタップ！':
       rule?.metric==='triples' && game.triples>=rule.min ? '3連鎖の目標を達成！':
       rule?.metric==='triples' ? '3連鎖以上をねらおう　'+game.triples+' / '+rule.min+'回':
-      '同じ色の結晶がつながる道を探そう';
-    face(game.targets.some(t=>t.kind==='friend')?'surprise':game.percent<40 && !(goal.type==='lamp' && game.round===1)?'sweat':preview.length>=3?'focus':'normal');
+      '同じ色の結晶がつながる道を探そう');
+    face(game.targets.some(t=>t.kind==='friend')?'surprise':game.percent<40 && !((goal.type==='lamp' || m.startLamp) && game.round===1)?'sweat':preview.length>=3?'focus':'normal');
   }
   function impact() {
     const t=game.target;
@@ -285,7 +358,7 @@
       if (!t.groups.length) {
         const stone=t.kind==='stone';
         face(stone?'hurt':'smile');
-        $('hint').textContent = t.kind==='large'?'大結晶をくだいた！　'+game.large+'個目':stone?'硬い岩でランプ −'+game.m.rockCost:'油を発見！ ランプ回復';
+        $('hint').textContent = game.blind && game.lane!==1 ? (stone?'暗がりで硬い岩に当たった！ ランプ −'+game.m.rockCost:'暗がりで油を見つけた！') : t.kind==='large'?'大結晶をくだいた！　'+game.large+'個目':stone?'硬い岩でランプ −'+game.m.rockCost:'油を発見！ ランプ回復';
         const i=game.cells.findIndex(c=>c.y===0 && c.x===lanes[game.lane]);
         $('cell'+i).firstElementChild.classList.add('broken');
         if (sound) Snd.play(stone?'clink':'tap');
@@ -300,11 +373,18 @@
       }
       const next=game.target.groups[beat+1] || [];
       for(const cell of next) $('cell'+game.cells.indexOf(cell)).classList.add('next-wave');
-      const rock=game.effects[beat].group.some(c=>c.kind==='crack');
-      if (sound) Snd.play(rock?'crack':'gem',beat);
+      const now=game.effects[beat].group, has=f=>now.some(f);
+      const rock=has(c=>c.kind==='crack'), cage=has(c=>c.kind==='cage'), darks=now.filter(c=>c.dark).length;
+      if (sound) Snd.play(rock||cage?'crack':'gem',beat);
       beat++;
-      face(beat>=3?'joy':'smile');
-      $('hint').textContent=rock?'ひび岩が割れた！ ランプ回復':beat===1?'結晶をくだいた！':beat+'連鎖！　光が次の結晶へ';
+      face(darks?'surprise':beat>=3?'joy':'smile');
+      if (darks) $('fuel').closest('.meter').classList.add('cost');
+      const goal=game.row.goal;
+      $('hint').textContent=cage?'岩が割れた！ 仲間が見えた':rock?'ひび岩が割れた！ ランプ回復':
+        darks?'黒水晶が灯りを吸った　ランプ −'+darks*game.m.darkCost:
+        has(c=>c.wild)?'虹がちがう色をつないだ！':
+        goal.type==='colors' && beat===3 && game.filled?(game.tray.length?'この色を標本箱へ！　'+game.tray.length+' / 3色':'3色そろった！ 標本が'+game.sets+'箱'):
+        beat===1?'結晶をくだいた！':beat+'連鎖！　光が次の結晶へ';
     }
   }
   function rescue() {
@@ -322,7 +402,7 @@
     if (step===3) face('joy');
     if (step===3 && sound) Snd.play('gem',3);
     layer.innerHTML=step<3?`<div class="split"><div class="ore" style="${ore(22+step)}"></div></div>`:
-      `<div class="thanks"><b>${esc(window.CHARS[game.m.friend-1][1])}を助けた！</b><div class="portrait" style="${portrait(game.row)}"></div><p>${esc(game.m.line)}</p><small>タップで進む</small></div>`;
+      `<div class="thanks"><b>${esc(window.CHARS[friendId(game.saved-1)-1][1])}を助けた！${game.m.friends?'　'+Math.min(game.saved,game.row.goal.count)+' / '+game.row.goal.count+'人':''}</b><div class="portrait" style="${portrait(game.row,friendId(game.saved-1))}"></div><p>${esc(game.m.line)}</p><small>タップで進む</small></div>`;
   }
   function settle() {
     if(game.phase==='fall') return build();
@@ -338,10 +418,20 @@
     const total=game.row.terrain.length;
     const got=goal.type==='chain'?'最長'+game.best+'連鎖(目標'+goal.count+')。':
       goal.type==='large'?'大結晶'+game.large+'/'+goal.count+'個。':
-      goal.type==='crack'?'ひび岩'+Math.min(game.cracks,goal.count)+'/'+goal.count+'個。':'';
+      goal.type==='crack'?'ひび岩'+Math.min(game.cracks,goal.count)+'/'+goal.count+'個。':
+      goal.times?goal.count+'連鎖'+Math.min(game.longs,goal.times)+'/'+goal.times+'回。':
+      goal.type==='colors'?'標本'+Math.min(game.sets,goal.count)+'/'+goal.count+'箱。':
+      goal.type==='rainbow'?'虹'+Math.min(game.rainbows,goal.count)+'/'+goal.count+'個。':
+      goal.type==='dark'?'黒水晶'+Math.min(game.darks,goal.count)+'/'+goal.count+'個。':
+      game.m.friends?'仲間'+Math.min(game.saved,goal.count)+'/'+goal.count+'人。':'';
     const why=game.lamp<=0?'全'+total+'段の'+game.round+'段目で灯り切れ。'+got+'硬い岩をよけて油を取ろう':goal.type==='large' ? (game.large<goal.count ?
       '大結晶があと'+(goal.count-game.large)+'個。大きな紫の結晶をねらおう' :
       '灯りがあと'+(goal.lampPercent-game.percent)+'%。大結晶の後は油の道へ') :
+      goal.times?goal.count+'連鎖があと'+(goal.times-game.longs)+'回。灯りを線の上に保つと、左右の道が見える':
+      goal.type==='colors'?'標本があと'+(goal.count-game.sets)+'箱(今の箱は'+game.tray.length+'/3色)。まだ無い色の3連鎖へ':
+      goal.type==='rainbow'?'虹があと'+(goal.count-game.rainbows)+'個。虹を通る道を選ぼう':
+      goal.type==='dark'?'黒水晶があと'+(goal.count-game.darks)+'個。灯りに余裕がある時にねらおう':
+      game.m.friends?'仲間があと'+(goal.count-game.saved)+'人。岩に光がとどく道を選ぼう':
       goal.type==='chain'?'最長'+game.best+'連鎖。あと'+(goal.count-game.best)+'段、同じ色の道へ':
       goal.type==='lamp'?'灯りがあと'+(goal.lampPercent-game.percent)+'%。線の下にいる時は油の道へ':
       goal.type==='crack'?'ひび岩があと'+(goal.count-game.cracks)+'個。連鎖がとどく道を選ぼう':
@@ -349,11 +439,14 @@
     // 成功した時だけ、次の番号の面へ進める。最後の面・季節の面・失敗の時は「もう一度」が主。
     const order=available().filter(r=>!r.event && r.status==='playable');
     const next=game.clear && !game.row.event ? order[order.indexOf(game.row)+1] : null;
+    if (game.clear) remember(game.row,game.stars);
     layer.innerHTML=`<div class="panel">
       <div class="eyebrow">${game.row.event?"季節":"STAGE "+game.row.id}　${esc(game.row.name)}</div>
-      <h2 class="hero-title">${game.clear?(guide(game.row)?'発掘成功！':'救出成功！'):'あと少し！'}</h2>
+      <h2 class="hero-title">${game.clear?(goal.type!=='rescue'?'発掘成功！':'救出成功！'):'あと少し！'}</h2>
       <div class="stars" aria-label="星${game.stars}つ">${'★'.repeat(game.stars)}${'☆'.repeat(3-game.stars)}</div>
-      <p>${game.clear?(goal.type==='large'?'大結晶 '+game.large+'個　':goal.type==='crack'?'ひび岩 '+game.cracks+'個　':'')+'最長 '+game.best+'連鎖　ランプ '+game.percent+'%':why}</p>
+      <p>${game.clear?(goal.type==='large'?'大結晶 '+game.large+'個　':goal.type==='crack'?'ひび岩 '+game.cracks+'個　':
+        goal.type==='colors'?'標本 '+game.sets+'箱　':goal.type==='rainbow'?'虹 '+game.rainbows+'個　':
+        goal.type==='dark'?'黒水晶 '+game.darks+'個　':game.m.friends?'仲間 '+game.saved+'人　':'')+'最長 '+game.best+'連鎖　ランプ '+game.percent+'%':why}</p>
       ${prize(game.row.event)}
       ${next?'<button class="primary" id="next">次の面へ　'+esc(next.id+' '+next.name)+'</button>':''}
       <button${next?'':' class="primary"'} id="retry">${available().includes(game.row)?'もう一度':'ステージ一覧へ'}</button>
@@ -414,10 +507,32 @@
     $('percent').textContent=game.percent+'%';
     $('fuel').style.width=game.percent+'%';
     const goal=game.row.goal;
-    $('combo').textContent=goal.type==='large'?'大結晶 '+game.large+'/'+goal.count:
-      goal.type==='crack'?'ひび岩 '+Math.min(game.cracks,goal.count)+'/'+goal.count:game.chain?game.chain+'連鎖':'最長 '+game.best;
+    if (goal.type!=='colors') $('combo').textContent=goal.type==='large'?'大結晶 '+game.large+'/'+goal.count:
+      goal.type==='crack'?'ひび岩 '+Math.min(game.cracks,goal.count)+'/'+goal.count:
+      goal.times?goal.count+'連鎖 '+Math.min(game.longs,goal.times)+'/'+goal.times:
+      goal.type==='rainbow'?'虹 '+Math.min(game.rainbows,goal.count)+'/'+goal.count:
+      goal.type==='dark'?'黒水晶 '+Math.min(game.darks,goal.count)+'/'+goal.count:
+      game.m.friends?'仲間 '+Math.min(game.saved,goal.count)+'/'+goal.count:
+      game.chain?game.chain+'連鎖':'最長 '+game.best;
+    if (goal.type==='colors') {
+      // 標本箱: 3色の枠。入った色が光る。
+      const state=game.tray.join()+'/'+game.sets;
+      if (tray!==state) {
+        tray=state;
+        $('combo').innerHTML=game.m.colors.map(c=>`<i class="ore dot${game.tray.includes(c)?'':' off'}" style="${ore(c)}"></i>`).join('')+
+          ' '+Math.min(game.sets,goal.count)+'/'+goal.count+'箱';
+        if (game.phase==='fall') relabel();
+      }
+    }
     // The white line on the bar is the goal. Below it the bar turns red.
-    $('fuel').closest('.meter').classList.toggle('under',!!goal.lampPercent && game.percent<goal.lampPercent);
+    $('fuel').closest('.meter').classList.toggle('under',!!mark(game.row) && game.percent<mark(game.row));
+    if (game.m.dimBelow && dim!==game.blind) {
+      // 暗くなった・見えるようになった瞬間に、幕と字を合わせる。
+      dim=game.blind;
+      $('pit').classList.toggle('blind',dim);
+      relabel();
+      if (game.phase==='fall') choose(game.lane);
+    }
     if (game.phase==='break') impact();
     if (game.phase==='rescue') rescue();
   }
@@ -444,6 +559,7 @@
   async function boot(){
     const sync=syncClock();
     rows = window.stageOffline || await readJSON('stages.json');
+    if (draft) rows = rows.concat(await readJSON('stages-next.json'));
     try {
       const table=window.stageOffline ? window.seasonOffline || [] : await readJSON('seasons.json');
       // A previous worker or local fallback may still return a multi-event table.

@@ -99,3 +99,32 @@ button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 #mine .meter.under #fuel{background:linear-gradient(#d6efff,#5aa9ff)}
 #mine .meter.under strong{color:#a9d6ff}
 @media(max-width:340px){#mine .hint{font-size:12.5px}}
+
+/* 一覧: 次に遊ぶ面を上に大きく、全部の面は1行ずつ */
+#mine .tile.next{border:2px solid var(--gold);box-shadow:0 6px 0 #0c0f23aa,0 0 22px #ffdc7755}
+#mine .list-head{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 8px;font-size:13px;color:#e2dcf5}
+#mine .stage-list{display:grid;gap:8px;margin-bottom:16px}
+#mine .stage-row{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;width:100%;min-height:58px;padding:8px 12px;text-align:left;border-radius:16px;background:#171932e8;border:1px solid #ffffff32;font-size:15px;line-height:1.3}
+#mine .stage-row .num{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#343659;border:2px solid #65628c;font-size:15px}
+#mine .stage-row small{display:block;font-size:11.5px;font-weight:bold;color:#c4c3dc}
+#mine .stage-row .st{font-size:13px;color:#c4c3dc;white-space:nowrap}
+#mine .stage-row.done .num{background:#ffe09a;color:#312343;border-color:#fff9e1}
+#mine .stage-row.done .st{color:var(--gold);letter-spacing:1px}
+#mine .stage-row.now{border:2px solid var(--gold);background:#2c2a4cf5}
+#mine .stage-row.now .st{color:#38233c;background:linear-gradient(#ffe89c,#ffbd51);border-radius:12px;padding:3px 9px;font-weight:1000}
+/* 6面: 標本箱の色の印 */
+#mine .ore.dot{position:static;display:inline-block;width:18px;vertical-align:-4px;margin-right:2px}
+#mine .ore.dot.off{filter:grayscale(1) brightness(.5);opacity:.75}
+#mine .choices small .dot{width:15px;vertical-align:-3px}
+/* 7面: 灯りが線より下の間、左右の道にかかる暗い幕 */
+#mine .dark{position:absolute;top:0;bottom:0;width:35.7%;display:grid;place-items:center;background:#05060f;color:#8d8fb8;font-size:34px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:2}
+#mine .dark b{margin-top:38%}
+#mine .pit.blind .dark{opacity:1}
+#mine .pit.blind .shaft:not(#path1){border-color:transparent;background:none}
+@media(prefers-reduced-motion:reduce){#mine .dark{transition:none}}
+/* 9面: 黒水晶が灯りを吸った時の棒の色 */
+#mine .meter.cost #fuel{background:linear-gradient(#ecd2ff,#9a5cff)}
+#mine .meter.cost strong{color:#d6b3ff}
+/* 10面: ひび岩の中の仲間 */
+#mine .friend.in{width:74%;left:13%;top:13%;border-width:2px;box-shadow:0 0 0 2px #9de9ff,0 0 10px #ffed6d}
+@media(prefers-reduced-motion:no-preference){#mine #combo .dot:not(.off){animation:pop .45s ease-out}@keyframes pop{from{transform:scale(1.9)}to{transform:scale(1)}}}
