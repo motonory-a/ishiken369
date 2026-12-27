@@ -158,6 +158,16 @@ function crumbs(list) {
 function shell({ p, title, desc, image, imageAlt, graph, body, crumb }) {
   const depth = p.split("/").filter(Boolean).length;
   const R = "../".repeat(depth);
+  const no=Number(p.split("/")[1]);
+  const focus=require("./search226.cjs")(p,BY.get(no),readingByNumber.get(no));
+  let content=body(R);
+  if(focus){
+    title=focus.subject+"｜"+title;
+    const prefix=focus.subject+"。"+focus.summary;
+    desc=prefix+desc.split("。").filter(Boolean).reduce((out,line)=>prefix.length+out.length+line.length<130?out+line+"。":out,"");
+    graph=graph.map(x=>x.description?{...x,description:desc}:x);
+    content=content.replace("</h1>",()=>`<small style="display:block;font-size:.72em">${esc(focus.subject)}</small></h1><p class="zk-focus">${esc(focus.summary)}</p>`);
+  }
   const img = image || "img/icon/icon-512.png";
   const size = image ? [480, 480] : [512, 512];
   return `<!DOCTYPE html>
@@ -203,7 +213,7 @@ ${ld({ "@context": "https://schema.org", "@graph": [WEBSITE, ...graph, crumbs(cr
 </nav>
 <main id="main">
 <nav class="zk-crumb" aria-label="現在の場所"><ol>${crumb.map(([name, cp], i) => i === crumb.length - 1 ? `<li aria-current="page">${esc(name)}</li>` : `<li><a href="${R}${cp}">${esc(name)}</a></li>`).join("")}</ol></nav>
-${body(R)}
+${content}
 </main>
 <footer class="ft">
   <p>${esc(SITE_NAME)}</p>
