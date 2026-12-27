@@ -45,7 +45,7 @@ function near(g){
     goal.type==='rainbow'?g.rainbows===goal.count-1:
     goal.type==='dark'?g.darks>=goal.count-2:
     goal.type==='rescue'?g.saved===goal.count-1:
-    goal.type==='chain'?g.longs===goal.times-1:false);
+    goal.type==='chain'?(g.longs===goal.times-1&&g.percent>=(goal.lampPercent||0))||(g.longs>=goal.times&&g.percent>=goal.lampPercent-10):false);
 }
 function result(g){return {win:!!g.clear,near:near(g),bottom:g.lamp>0,stars:g.stars,time:g.time,best:g.best,lamp:g.percent,round:g.round}}
 // 3種類の遊び手。段が始まって0.8秒後に1回だけ決める(1〜5面と同じ)。

@@ -50,7 +50,7 @@ for(const r of rows)for(let seed=1;seed<=300;seed++){
 console.log('OK 並び: 重なり無し、目標に届く道は決まった部品だけ(5面×300通り)');
 
 // 境目
-for(const [id,key,n] of [[8,'rainbows',5],[9,'darks',10],[10,'saved',3],[6,'sets',2],[7,'longs',2]])
+for(const [id,key,n] of [[8,'rainbows',5],[9,'darks',10],[10,'saved',3],[6,'sets',2],])
   for(const [value,ok] of [[n-1,false],[n,true]]){
     const r=by(id),g=new Run(r,0,rng(5));g.round=r.terrain.length;g[key]=value;g.finish();
     assert.equal(g.clear,ok,id+'面 '+key+' '+value);
@@ -104,6 +104,16 @@ for(const r of rows){
   for(const level of [1,2]){
     let n=0;for(let seed=1;seed<=200;seed++)n+=fixed(by(9),'目標だけ(灯りを見ない)',seed,level).win;
     assert(n<=10,'9面 強化'+level+' 灯りを見ないと尽きる '+n);
+  }
+  // 7面: いちばん長い連鎖だけでは届かない。油を自分で取らないと、灯りが線の下で終わる。強化した人でも同じ。
+  for(const level of [0,1,2]){
+    let n=0,top=0;
+    for(let seed=1;seed<=400;seed++){const x=fixed(by(7),'いつも一番長い連鎖',seed,level);n+=x.win;if(x.bottom)top=Math.max(top,x.lamp)}
+    assert(n===0&&top<=by(7).goal.lampPercent-5,'7面 強化'+level+' 長い連鎖だけ '+n+' 最後の灯りの最大 '+top);
+  }
+  for(const [value,ok] of [[39.99,false],[40,true]]){
+    const r=by(7),g=new Run(r,0,rng(5));g.round=r.terrain.length;g.longs=2;g.lamp=value;g.finish();
+    assert.equal(g.clear,ok,'7面 5連鎖2回でも、灯りが線の下なら届かない');
   }
   const s10=Object.fromEntries(strategies(by(10),N).map(x=>[x.plan,x.clear]));
   assert(s10['いつも一番長い連鎖']<=N*.3);

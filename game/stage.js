@@ -52,20 +52,13 @@
   let seasonal=[], configError=false;
   // 下書きの面(6〜10)は ?stage=1&draft=1 の時だけ読む。公開中の1〜5面の表はそのまま。
   const draft=!window.stageOffline && new URLSearchParams(location.search).get('draft')==='1';
-  const progressKey='season.v1.hakkutsu.stages';
-  function progress() {
-    try {
-      const data=JSON.parse(storage?.getItem(progressKey) || 'null');
-      if (data?.v===1 && data.s && typeof data.s==='object') return data.s;
-    } catch {}
-    return {};
-  }
-  let cleared=progress();
+  // クリアと星の控え(計算の本体と同じ物を試験でも使う)。369m版の記録と季節の結晶には触らない。
+  const record=Excavation.progress(()=>window.localStorage);
+  let cleared=record.all(), kept='saved';
   function remember(row,stars) {
     if (row.event) return;
-    const old=cleared[row.id];
-    cleared={...progress(),[row.id]:{rev:row.rev||1,stars:Math.max(stars,old?.stars||0)}};
-    try { storage?.setItem(progressKey,JSON.stringify({v:1,s:cleared})); } catch {}
+    kept=record.save(row.id,row.rev||1,stars);
+    cleared=record.all();
   }
   const available=()=>active(rows,clock.now()).concat(
     seasonal.filter(r=>Season.within(r.event,clock.now())));
@@ -151,7 +144,7 @@
     finally { preparing=false; }
   }
   function guide(row) {
-    if(row.mechanics.dimBelow) return '灯りが白い線より下だと、左右の道が暗くて見えない。';
+    if(row.mechanics.dimBelow) return '灯りが白い線より下だと、左右が暗くて見えない。最後も線の上で帰ろう。';
     if(row.goal.type==='colors') return '3連鎖でその色が標本箱に入る。まだ無い色をねらおう。';
     if(row.goal.type==='rainbow') return '虹の結晶は、どの色ともつながる。虹を通る道へ。';
     if(row.goal.type==='dark') return '黒水晶は灯りを吸う。灯りに余裕がある時にねらおう。';
@@ -165,6 +158,7 @@
   function menu() {
     game = null;
     paused = false;
+    cleared = record.all();
     const visible = available().sort((a,b)=>Number(!!b.event)-Number(!!a.event));
     mine.style.setProperty('--bg-img',visible.length ? scene(visible[0]) : 'none');
     const stages=visible.filter(r=>!r.event);
@@ -221,15 +215,19 @@
     if (!available().includes(row)) return menu();
     game = new Run(row,level);
     paused = false;
+    // 始まる前の1秒: 灯りは減らず、もぐりん号も動かない。その間に、この面の決まりを絵で見せる。
+    intro = row.mechanics.cue ? 1 : 0;
+    mine.classList.toggle('cue',intro>0);
+    shown = {};
     last = performance.now();
     mine.style.setProperty('--bg-img',scene(row));
     mine.innerHTML = `<div class="hud">
       <div class="head"><span class="eyebrow">${row.event?"季節":row.id}　${esc(row.name)}</span><button id="pause" class="switch">一時停止</button></div>
-      <div class="meter">ランプ<div class="bar"><div id="fuel"></div>${mark(row)?`<i class="line" style="left:${mark(row)}%"></i>`:''}</div><strong id="percent"></strong></div>
+      <div class="meter">ランプ<div class="bar"><div id="fuel"></div>${row.mechanics.darkCost?'<i id="cost"></i>':''}${mark(row)?`<i class="line" style="left:${mark(row)}%"></i>`:''}</div><strong id="percent"></strong></div>
       </div>
       <div class="face-slot"><div id="face" role="img"></div></div>
       <div class="objective${guide(row)?" challenge":""}"><span>${row.goal.type==='large'?'大結晶2個・灯り30%以上':esc(row.goal.text)}</span><span id="progress"></span><span id="combo"></span></div>
-      <div class="pit" id="pit"><div id="field"></div><div class="pod" id="drill"></div>${row.mechanics.dimBelow?'<div class="dark" style="left:0"><b>？</b></div><div class="dark" style="right:0"><b>？</b></div>':''}</div>
+      <div class="pit" id="pit"><div id="field"></div><div class="pod" id="drill" style="top:0"></div>${row.mechanics.dimBelow?'<div class="dark" style="left:0"><b>？</b></div><div class="dark" style="right:0"><b>？</b></div>':''}</div>
       <div class="controls"><div id="hint" class="hint" aria-live="polite"></div>
       <div class="choices">${['左','中央','右'].map((s,i)=>`<button id="lane${i}">${s}<small id="label${i}"></small></button>`).join('')}</div></div>
       <div class="overlay" id="overlay" hidden></div>`;
@@ -259,8 +257,10 @@
     $('overlay').className = 'overlay';
     $('overlay').onclick = null;
     $('progress').textContent = game.round+' / '+game.row.terrain.length;
+    // 大きさを測るのは段の始まりと画面の向きが変わった時だけ。毎コマは測らない。
     const pit = $('pit'), size = Math.min(pit.clientWidth/7,pit.clientHeight/6.15);
     const top = pit.clientHeight-4*size;
+    geo = {top, pod:Math.min(size*1.5,top*.85)};
     const style = (x,y,w=1) => `left:${pos(x)};top:${top+y*size}px;width:${size*w}px;transform:translateX(-50%);`;
     let html = lanes.map((x,i)=>`<div class="shaft" id="path${i}" style="left:${(x-.5)*100/7}%"></div>`).join('');
     for(let y=0;y<4;y++) for(let x=0;x<7;x++) {
@@ -273,7 +273,7 @@
         <div class="${c.kind==='friend'?'friend':'ore'}" style="width:100%;${c.kind==='friend'?portrait(game.row):ore(sprite)}"></div>${inside}</div>`;
     });
     $('field').innerHTML = html;
-    $('drill').style.width = Math.min(size*1.5,top*.85)+'px';
+    $('drill').style.width = geo.pod+'px';
     $('fuel').closest('.meter').classList.remove('cost');
     dim=null;
     tray='';
@@ -283,7 +283,13 @@
   }
   // 岩の中の仲間は、助けた人数の順に出てくる。
   const friendId = n => game.m.friends ? game.m.friends[Math.min(n,game.m.friends.length-1)] : game.m.friend;
-  let dim=null, tray='';
+  let dim=null, tray='', intro=0, geo=null, shown={};
+  // 同じ中身は書き直さない(毎コマの並べ直しを減らす)。
+  function put(id,key,value) {
+    if (shown[id+key]===value) return;
+    shown[id+key]=value;
+    if (key==='text') $(id).textContent=value; else $(id).style[key]=value;
+  }
   // 道のボタンの字。暗い間の左右は「？」。
   function relabel() {
     const goal=game.row.goal;
@@ -315,7 +321,7 @@
     $('hint').textContent =
       (m.dimBelow && game.round===1 ? 'スタート！ 暗い…まず油で、灯りを白い線の上へ' :
       game.blind ? '灯りが線の下。左右が暗くて見えない' :
-      goal.times && game.longs>=goal.times ? goal.count+'連鎖を'+goal.times+'回達成！ 灯りを守って最下層へ' :
+      goal.times && game.longs>=goal.times ? goal.count+'連鎖を'+goal.times+'回達成！ あとは灯りを線の上で持ち帰ろう' :
       goal.times && some(t=>t.groups.length>=goal.count) ? '今がチャンス！ '+goal.count+'連鎖の道へ　'+game.longs+' / '+goal.times+'回' :
       goal.times ? '灯りを線の上に保って、'+goal.count+'連鎖の道を待とう' :
       goal.type==='colors' && game.sets>=goal.count ? '標本が'+goal.count+'箱そろった！ 灯りを守って最下層へ' :
@@ -325,7 +331,7 @@
       goal.type==='rainbow' && game.rainbows>=goal.count ? '虹を'+goal.count+'つ光らせた！ 灯りを守って最下層へ' :
       goal.type==='rainbow' && some(t=>t.wilds) ? '虹を通る道へ！ ちがう色もつながる' :
       goal.type==='dark' && game.darks>=goal.count ? '黒水晶を'+goal.count+'個くだいた！ 灯りを守って最下層へ' :
-      goal.type==='dark' && game.round===1 ? 'スタート！ 黒水晶は、くだくと灯りを吸う' :
+      goal.type==='dark' && game.round===1 ? 'スタート！ 黒水晶は灯りを吸う(棒の紫の分)' :
       goal.type==='dark' && some(t=>t.darks) ? (game.percent<45 ? '灯りが少ない。黒水晶より先に油を' : '黒水晶は灯りを吸う。残りの灯りと相談') :
       m.friends && game.saved>=goal.count ? goal.count+'人とも助けた！ 灯りを守って最下層へ' :
       m.friends && some(t=>t.cages) ? '仲間の岩に、光がとどく道へ！' :
@@ -427,7 +433,8 @@
     const why=game.lamp<=0?'全'+total+'段の'+game.round+'段目で灯り切れ。'+got+'硬い岩をよけて油を取ろう':goal.type==='large' ? (game.large<goal.count ?
       '大結晶があと'+(goal.count-game.large)+'個。大きな紫の結晶をねらおう' :
       '灯りがあと'+(goal.lampPercent-game.percent)+'%。大結晶の後は油の道へ') :
-      goal.times?goal.count+'連鎖があと'+(goal.times-game.longs)+'回。灯りを線の上に保つと、左右の道が見える':
+      goal.times?(game.longs<goal.times?goal.count+'連鎖があと'+(goal.times-game.longs)+'回。灯りを線の上に保つと、左右の道が見える':
+        '灯りがあと'+(goal.lampPercent-game.percent)+'%。長い連鎖より、油で線の上へ'):
       goal.type==='colors'?'標本があと'+(goal.count-game.sets)+'箱(今の箱は'+game.tray.length+'/3色)。まだ無い色の3連鎖へ':
       goal.type==='rainbow'?'虹があと'+(goal.count-game.rainbows)+'個。虹を通る道を選ぼう':
       goal.type==='dark'?'黒水晶があと'+(goal.count-game.darks)+'個。灯りに余裕がある時にねらおう':
@@ -448,6 +455,7 @@
         goal.type==='colors'?'標本 '+game.sets+'箱　':goal.type==='rainbow'?'虹 '+game.rainbows+'個　':
         goal.type==='dark'?'黒水晶 '+game.darks+'個　':game.m.friends?'仲間 '+game.saved+'人　':'')+'最長 '+game.best+'連鎖　ランプ '+game.percent+'%':why}</p>
       ${prize(game.row.event)}
+      ${game.clear && !game.row.event && kept==='session'?'<small class="note">端末に保存できないため、星はこの画面を開いている間だけ残ります</small>':''}
       ${next?'<button class="primary" id="next">次の面へ　'+esc(next.id+' '+next.name)+'</button>':''}
       <button${next?'':' class="primary"'} id="retry">${available().includes(game.row)?'もう一度':'ステージ一覧へ'}</button>
       <button id="backMenu">ステージを選ぶ</button>
@@ -499,21 +507,25 @@
     $('backMenu').onclick=menu;
   }
   function draw() {
-    const height=$('pit').clientHeight;
-    const top=height-4*Math.min($('pit').clientWidth/7,height/6.15);
     const progress=game.phase==='fall'?game.elapsed/game.m.seconds:1;
-    const y=$('drill').clientWidth;
-    $('drill').style.top=(y*.92+(top-y*.92+6)*progress)+'px';
-    $('percent').textContent=game.percent+'%';
-    $('fuel').style.width=game.percent+'%';
+    const y=geo.pod;
+    put('drill','transform','translate(-50%,'+(y*.92+(geo.top-y*.92+6)*progress-y).toFixed(1)+'px)');
+    put('percent','text',game.percent+'%');
+    put('fuel','width',game.percent+'%');
+    if (game.m.darkCost) {
+      // 選んでいる道の黒水晶が吸う分を、棒の先に紫のしまで先に見せる。
+      const cost=game.phase==='fall' && !(game.blind && game.lane!==1) ? Math.min(game.percent,Math.round(game.target.darks*game.m.darkCost*100/game.max)) : 0;
+      put('cost','left',(game.percent-cost)+'%');
+      put('cost','width',cost+'%');
+    }
     const goal=game.row.goal;
-    if (goal.type!=='colors') $('combo').textContent=goal.type==='large'?'大結晶 '+game.large+'/'+goal.count:
+    if (goal.type!=='colors') put('combo','text',goal.type==='large'?'大結晶 '+game.large+'/'+goal.count:
       goal.type==='crack'?'ひび岩 '+Math.min(game.cracks,goal.count)+'/'+goal.count:
       goal.times?goal.count+'連鎖 '+Math.min(game.longs,goal.times)+'/'+goal.times:
       goal.type==='rainbow'?'虹 '+Math.min(game.rainbows,goal.count)+'/'+goal.count:
       goal.type==='dark'?'黒水晶 '+Math.min(game.darks,goal.count)+'/'+goal.count:
       game.m.friends?'仲間 '+Math.min(game.saved,goal.count)+'/'+goal.count:
-      game.chain?game.chain+'連鎖':'最長 '+game.best;
+      game.chain?game.chain+'連鎖':'最長 '+game.best);
     if (goal.type==='colors') {
       // 標本箱: 3色の枠。入った色が光る。
       const state=game.tray.join()+'/'+game.sets;
@@ -539,7 +551,10 @@
   function frame(now) {
     const dt=Math.max(0,Math.min(.05,(now-last)/1000));
     last=now;
-    if(game && !paused && game.phase!=='done'){
+    if(game && !paused && game.phase!=='done' && intro>0){
+      intro-=dt;
+      if(intro<=0) mine.classList.remove('cue');
+    } else if(game && !paused && game.phase!=='done'){
       game.tick(dt);
       if(game.phase==='done'||game.phase==='fall' && phase!=='fall') settle();
       else draw();

@@ -137,10 +137,28 @@ with sync_playwright() as pw:
             p.evaluate("async()=>{await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));await document.fonts.ready}")
             look(p,f'{stage}面 始まり');shot(p,f's{stage}-00s')
             if stage==7:
-                p.wait_for_timeout(320)   # 幕が下りきるまで(0.25秒)
+                p.wait_for_timeout(1000)   # 合図の間に幕が下りきるまで
                 check(f'{w} 7面 始まりは暗い: 左右に幕と「？」、線が棒の中に見える',p.evaluate("""()=>{const l=document.querySelector('.bar .line').getBoundingClientRect(),b=document.querySelector('.bar').getBoundingClientRect();
                   return document.querySelector('#pit').classList.contains('blind')&&document.querySelector('#label0').textContent==='？'&&document.querySelector('#label2').textContent==='？'&&
                     getComputedStyle(document.querySelector('.dark')).opacity==='1'&&l.left>b.left&&l.right<b.right&&document.querySelector('#face').dataset.mood!=='sweat'}"""))
+            if stage==6:
+                check(f'{w} 6面 色の枠は24px以上',p.evaluate("[...document.querySelectorAll('#combo .dot')].every(d=>{const r=d.getBoundingClientRect();return r.width>=24&&r.height>=24})&&document.querySelectorAll('#combo .dot').length===3"))
+            if stage==10:
+                check(f'{w} 10面 岩の中の顔は44px以上で、画面の中',p.evaluate("(()=>{const r=document.querySelector('.friend.in').getBoundingClientRect(),pit=document.querySelector('#pit').getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=pit.left&&r.right<=pit.right&&r.bottom<=pit.bottom+1})()"),p.evaluate("JSON.stringify(document.querySelector('.friend.in').getBoundingClientRect())"))
+            if stage in (7,9):
+                # 始まる前の1秒: 灯りは減らず、段も進まない。合図が出ている。
+                before=p.inner_text('#percent')
+                if stage==9:
+                    check(f'{w} 9面 これから吸われる分が棒に紫で出ている',p.evaluate("(()=>{const c=document.querySelector('#cost').getBoundingClientRect(),f=document.querySelector('#fuel').getBoundingClientRect();return c.width>=20&&Math.abs(c.right-f.right)<=2})()"))
+                    shot(p,'s9-cue')
+                p.evaluate("advance(18)")
+                check(f'{w} {stage}面 始まる前の1秒は灯りが減らず、合図が出ている',p.inner_text('#percent')==before and p.evaluate("document.querySelector('#mine').classList.contains('cue')") and p.inner_text('#progress').startswith('1 /'),p.inner_text('#percent'))
+                p.evaluate("advance(3)")
+                check(f'{w} {stage}面 1秒たつと合図が終わって動き出す',p.evaluate("!document.querySelector('#mine').classList.contains('cue')"))
+                if stage==9:
+                    p.tap('#lane0')
+                    check(f'{w} 9面 黒水晶の無い道を選ぶと紫が消える',p.evaluate("(advance(1),document.querySelector('#cost').getBoundingClientRect().width===0)"))
+                    p.tap('#lane1');p.evaluate("advance(1)")
             p.evaluate("advance(70)");shot(p,f's{stage}-03s')
             if stage==9:check(f'{w} 9面 黒水晶を吸った時、棒の色が変わる',p.evaluate("document.querySelector('.meter').classList.contains('cost')"))
             p.evaluate("advance(22)")
@@ -188,10 +206,40 @@ with sync_playwright() as pw:
             got=p.evaluate("document.querySelector('.stage-row.now')?.dataset.start")
             check(f'{w} {stage}面のあと、一覧の「つぎ」は'+(want or '星の少ない面'),got==want if want else got is not None and '星をふやそう' in p.inner_text('.tile.next'),got)
         look(p,'一覧(全部クリア)');shot(p,'menu-all')
+        stars=p.evaluate("localStorage.getItem('season.v1.hakkutsu.stages')")
+        p.reload();p.wait_for_selector('[data-start="10"]')
+        check(f'{w} 開き直しても星がそのまま(増えも減りもしない)',p.evaluate("localStorage.getItem('season.v1.hakkutsu.stages')")==stars and p.evaluate("document.querySelectorAll('.stage-row.done').length")==10)
         keys=p.evaluate("Object.keys(localStorage).sort()")
         check(f'{w} 保存の鍵は季節の形のまま',all(k in saved or k.startswith('season.v1.') for k in keys),keys)
         check(f'{w} 画面の誤りなし',not errors,errors[:2])
         p.close()
+    # 保存できない端末・先の版の控え・背の低い画面
+    def one(setup,size=(360,740)):
+        p=browser.new_page(viewport=dict(width=size[0],height=size[1]),has_touch=True,is_mobile=True,service_workers='block')
+        p.set_default_timeout(5000);p.route('**/*',offline);bad=[];p.on('pageerror',lambda e:bad.append(str(e)))
+        p.add_init_script(init.split('if(!sessionStorage')[0]+setup)
+        p.goto('https://local.test/game/?stage=1&draft=1');p.wait_for_selector('[data-start="10"]')
+        return p,bad
+    p,bad=one("Object.defineProperty(window,'localStorage',{get(){throw new DOMException('denied','SecurityError')}})")
+    check('保存できない端末 一覧が開き、次は1面',p.evaluate("document.querySelector('.stage-row.now').dataset.start==='1'"))
+    p.tap('[data-start="8"]');p.wait_for_selector('#pit');p.evaluate(finish,8)
+    check('保存できない端末 クリアでき、「この画面の間だけ」と出る','成功' in p.inner_text('#overlay') and 'この画面を開いている間だけ' in p.inner_text('#overlay'),p.inner_text('#overlay')[:80])
+    bad2=p.evaluate(clipped);check('保存できない端末 字が切れない',not bad2,bad2)
+    if out:p.screenshot(path=out/'360-nosave.jpg',type='jpeg',quality=88,animations='disabled')
+    p.wait_for_timeout(730);p.tap('#backMenu');p.wait_for_selector('.stage-row')
+    check('保存できない端末 この画面の間は星が残る',p.evaluate("document.querySelector('[data-start=\"8\"]').classList.contains('done')"))
+    check('保存できない端末 画面の誤りなし',not bad,bad[:2]);p.close()
+    newer=json.dumps({"v":2,"s":{"1":{"rev":1,"stars":3,"time":31.2}},"extra":1})
+    p,bad=one("localStorage.setItem('season.v1.hakkutsu.stages',"+json.dumps(newer)+")")
+    check('先の版の控え 読める星は出る',p.evaluate("document.querySelector('[data-start=\"1\"]').textContent.includes('★★★')&&document.querySelector('.stage-row.now').dataset.start==='2'"))
+    p.tap('[data-start="8"]');p.wait_for_selector('#pit');p.evaluate(finish,8)
+    check('先の版の控え 上書きしない',p.evaluate("localStorage.getItem('season.v1.hakkutsu.stages')")==newer and not bad);p.close()
+    p,bad=one("",(360,640))
+    p.tap('[data-start="10"]');p.wait_for_selector('#pit')
+    check('背の低い画面(360×640) 10面の顔は44px以上',p.evaluate("(()=>{const r=document.querySelector('.friend.in').getBoundingClientRect();return r.width>=44&&r.height>=44})()"))
+    bad2=p.evaluate(clipped);check('背の低い画面 10面 字が切れない',not bad2,bad2)
+    p.goto('https://local.test/game/?stage=1&draft=1');p.wait_for_selector('[data-start="10"]');p.tap('[data-start="6"]');p.wait_for_selector('#pit')
+    bad2=p.evaluate(clipped);check('背の低い画面 6面 字が切れない',not bad2,bad2);p.close()
     browser.close()
 assert not problems,problems
 print('全部OK')

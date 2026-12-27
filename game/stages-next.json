@@ -220,7 +220,8 @@
    "type": "chain",
    "count": 5,
    "times": 2,
-   "text": "5連鎖を2回つなげる"
+   "lampPercent": 40,
+   "text": "5連鎖2回・灯りを線の上に"
   },
   "terrain": [
    [
@@ -270,23 +271,23 @@
    ],
    [
     "vein",
-    "oil",
+    "single",
     "stone"
    ],
    [
     "stone",
-    "pair",
+    "oil",
     "vein"
    ],
    [
     "long",
-    "oil",
-    "stone"
+    "single",
+    "oil"
    ],
    [
     "stone",
-    "oil",
-    "vein"
+    "single",
+    "stone"
    ],
    [
     "oil",
@@ -299,19 +300,19 @@
     "oil"
    ],
    [
-    "vein",
-    "oil",
+    "stone",
+    "single",
     "stone"
    ],
    [
-    "stone",
+    "oil",
     "single",
-    "vein"
+    "stone"
    ],
    [
     "long",
-    "oil",
-    "stone"
+    "single",
+    "oil"
    ]
   ],
   "mechanics": {
@@ -324,7 +325,7 @@
    "dimBelow": 40,
    "upgradeCap": 2,
    "extraPerLevel": 3,
-   "drain": 2.2,
+   "drain": 1.8,
    "oil": 22,
    "crystal": 1.2,
    "rockCost": 9,
@@ -411,7 +412,8 @@
     14,
     9
    ],
-   "friend": 2
+   "friend": 2,
+   "cue": true
   },
   "background": "img/lay4.webp",
   "reward": {
@@ -964,7 +966,8 @@
     9,
     10
    ],
-   "friend": 2
+   "friend": 2,
+   "cue": true
   },
   "background": "img/lay5.webp",
   "reward": {

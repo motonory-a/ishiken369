@@ -145,7 +145,7 @@
     finish() {
       this.phase = 'done';
       const goal=this.row.goal;
-      const met=goal.type==='chain' ? (goal.times ? this.longs>=goal.times : this.best>=goal.count) :
+      const met=goal.type==='chain' ? (goal.times ? this.longs>=goal.times && (!goal.lampPercent || this.percent>=goal.lampPercent) : this.best>=goal.count) :
         goal.type==='colors' ? this.sets>=goal.count :
         goal.type==='rainbow' ? this.rainbows>=goal.count :
         goal.type==='dark' ? this.darks>=goal.count :
@@ -220,7 +220,55 @@
       else this.next();
     }
   }
-  const api = {active, waves, spread, Run, lanes, seasonStage};
+  // クリアと星の控え。保存できない端末ではこの画面の間だけ覚える。読むたびに端末の中身と合わせ、
+  // 面ごとに星の多いほうを残す(別のタブや古い版が書いた分を消さない・足し算もしない)。
+  function progress(store, key = 'season.v1.hakkutsu.stages') {
+    const db = () => typeof store === 'function' ? store() : store;
+    const memory = {};
+    let locked = false;
+    const better = (a,b) => !a || b.stars > a.stars || b.stars === a.stars && b.rev > a.rev ? b : a;
+    function clean(s) {
+      const out = {};
+      if (s && typeof s === 'object') for (const [id,r] of Object.entries(s)) {
+        if (Number.isInteger(r?.stars) && r.stars >= 1 && r.stars <= 3)
+          out[id] = {rev:Number.isInteger(r.rev) ? r.rev : 1, stars:r.stars};
+      }
+      return out;
+    }
+    // {s, ok}: ok=false は端末が読めない時。
+    function stored() {
+      let raw;
+      try { raw = db().getItem(key); } catch { return {s:{}, ok:false}; }
+      if (raw == null) return {s:{}, ok:true};
+      try {
+        const data = JSON.parse(raw);
+        if (!Number.isInteger(data?.v) || data.v < 1) throw Error('形がちがう');
+        // 先の版が書いた控えは読むだけ。こちらの形で上書きしない。
+        locked = data.v > 1;
+        return {s:clean(data.s), ok:true};
+      } catch {
+        // こわれた控えは別の鍵へ1回だけ写してから、新しく書けるようにする。
+        try { if (db().getItem(key+'.bad') == null) db().setItem(key+'.bad',raw); } catch {}
+        return {s:{}, ok:true};
+      }
+    }
+    function merged(s) {
+      const out = {...s};
+      for (const [id,r] of Object.entries(memory)) out[id] = better(out[id],r);
+      return out;
+    }
+    const all = () => merged(stored().s);
+    function save(id, rev, stars) {
+      if (!Number.isInteger(stars) || stars < 1 || stars > 3) return 'ignored';
+      memory[id] = better(memory[id],{rev:Number.isInteger(rev) ? rev : 1, stars});
+      const now = stored();
+      if (!now.ok || locked) return 'session';
+      try { db().setItem(key,JSON.stringify({v:1, s:merged(now.s)})); return 'saved'; }
+      catch { return 'session'; }
+    }
+    return {all, save};
+  }
+  const api = {active, waves, spread, Run, lanes, seasonStage, progress};
   if (typeof module !== 'undefined') module.exports = api;
   else root.Excavation = api;
 })(globalThis);
