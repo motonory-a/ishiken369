@@ -8,7 +8,7 @@ function read(lang){
  assert(Array.isArray(a)&&a.length<=30,f);return a;}):[];
 }
 function translate(ja,C,site,source=read){
- const result=[],versions=new Map(),names={ja:'日本語',en:'English'},tags={ja:'ja',en:'en'};
+ const result=[],versions=new Map(),names={ja:'日本語',en:'English','zh-hant':'繁體中文'},tags={ja:'ja',en:'en','zh-hant':'zh-Hant'};
  const member=n=>'zukan/'+String(n).padStart(3,'0')+'/';
  for(const lang of Object.keys(tags).slice(1)){
  const records=new Map(),stones=new Map(),titles=new Set(),texts=new Set();
@@ -26,7 +26,7 @@ function translate(ja,C,site,source=read){
   const id=Number(p.split('/')[1]),r=records.get(id);
   if(id&&!r)continue;
   const m=p.match(/birthday\/(\d+)/),color=p.match(/color\/([^/]+)/);
-  const title=r?r.name+' · '+r.stone+' #'+id:L.title(p,m,color);
+  const title=r?(lang==='zh-hant'?'社員圖鑑 · ':'')+r.name+' · '+r.stone+' #'+id:L.title(p,m,color);
   assert(title&&!titles.has(title)&&!/[ぁ-ヿ]/.test(title),title);titles.add(title);
   const linked=[...new Set([...h.matchAll(/href="[^"]*zukan\/(\d{3})\/"/g)].map(v=>+v[1]))];
   const ids=linked.filter(i=>records.has(i));

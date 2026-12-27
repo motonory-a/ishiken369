@@ -1,0 +1,302 @@
+[
+  {
+    "n": 271,
+    "name": "Tafea",
+    "stone": "Taaffeite",
+    "body": "生日 2月20日　｜　二年級　｜　動手製作\n\n她對手藝有自信，卻認定沒人懂。直到遇見一位看得懂她作品的夥伴。",
+    "stoneJa": "ターフェアイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 272,
+    "name": "Koneri",
+    "stone": "Kornerupine",
+    "body": "生日 3月15日　｜　一年級　｜　管理社費\n\n她算帳一絲不苟，心情卻連光線角度一變都會受影響。能安心做自己的地方，格外難得。",
+    "stoneJa": "コーネルピン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 273,
+    "name": "Podore",
+    "stone": "Poudretteite",
+    "body": "生日 7月26日　｜　三年級　｜　整理紀錄\n\n她總覺得自己做的沒什麼。有人說起這些紀錄對大家有多重要，她才重新看待自己的付出。",
+    "stoneJa": "ポードレッタイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 274,
+    "name": "Jere",
+    "stone": "Jeremejevite",
+    "body": "生日 3月28日　｜　三年級　｜　管理社費\n\n她謹慎到連花錢都怕。這回為了社團需要，她下定決心把錢用在該用的地方。",
+    "stoneJa": "ジェレメジェバイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 275,
+    "name": "Auna",
+    "stone": "Haüyne",
+    "body": "生日 9月22日　｜　三年級　｜　查閱文獻\n\n與眾不同有時也很寂寞。愛讀書的她最開心的時刻，是跟大家一起笑出聲。",
+    "stoneJa": "アウイナイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 276,
+    "name": "Papago",
+    "stone": "Papagoite",
+    "body": "生日 9月23日　｜　一年級　｜　拍攝社團照片\n\n她常窩在自己的小世界。為了替大家拍照，拍著拍著自己也融入了人群。",
+    "stoneJa": "パパゴアイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 277,
+    "name": "Burana",
+    "stone": "Brazilianite",
+    "body": "生日 8月30日　｜　一年級　｜　管理社費\n\n她以自己的家鄉巴西為榮，一說起來就精神百倍。換大家聊自己的家鄉，她也聽得津津有味。",
+    "stoneJa": "ブラジリアナイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 278,
+    "name": "Anburi",
+    "stone": "Amblygonite",
+    "body": "生日 11月9日　｜　二年級　｜　保養工具\n\n大家老是記不住她的名字。想看她開心的樣子嗎？打招呼時，記得叫她一聲。",
+    "stoneJa": "アンブリゴナイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 279,
+    "name": "Shinha",
+    "stone": "Sinhalite",
+    "body": "生日 11月12日　｜　三年級　｜　保管標本\n\n她很有自尊，最討厭被認錯。再遇上同樣的事，她也能笑笑帶過了。",
+    "stoneJa": "シンハライト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 280,
+    "name": "Kurino",
+    "stone": "Clinohumite",
+    "body": "生日 11月27日　｜　一年級　｜　動手製作\n\n她手快又心急。放慢速度才知道，作品還沒完成，光是動手做就很好玩。",
+    "stoneJa": "クリノヒューマイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 281,
+    "name": "Hakuma",
+    "stone": "Hackmanite",
+    "body": "生日 2月22日　｜　三年級　｜　查閱文獻\n\n陽光換個角度，她的心情也跟著變。每一面的自己都有人願意接納，讓她好安心。",
+    "stoneJa": "ハックマナイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 282,
+    "name": "Razuna",
+    "stone": "Lazulite",
+    "body": "生日 9月24日　｜　二年級　｜　負責宣傳\n\n她負責讓大家認識社團，自己卻常和名字相近的石頭搞混。聽見有人叫對她的名字，格外開心。",
+    "stoneJa": "ラズライト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 283,
+    "name": "Kabana",
+    "stone": "Cavansite",
+    "body": "生日 9月25日　｜　三年級　｜　帶新社員認識環境\n\n她溫柔地替新生帶路，心裡卻怕自己不起眼。沒想到那點微光也有人注意，還特地誇了她。",
+    "stoneJa": "カバンサイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 284,
+    "name": "Hemina",
+    "stone": "Hemimorphite",
+    "body": "生日 3月29日　｜　一年級　｜　動手製作\n\n她做事認真，卻只讓別人看見一半的自己。等她準備好，另一半也終於出現在大家眼前。",
+    "stoneJa": "ヘミモルファイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 285,
+    "name": "Sumina",
+    "stone": "Smithsonite",
+    "body": "生日 3月30日　｜　二年級　｜　練習研磨\n\n她心思柔軟，很容易受傷。有人溫柔地在旁看顧，她就能在一次次研磨中慢慢成長。",
+    "stoneJa": "スミソナイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 286,
+    "name": "Teze",
+    "stone": "Dioptase",
+    "body": "生日 3月17日　｜　二年級　｜　保管標本\n\n她總是挺得筆直，把脆弱藏好。願意讓人護著容易碎的地方，對她來說很不容易。",
+    "stoneJa": "ダイオプテーズ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 287,
+    "name": "Shata",
+    "stone": "Shattuckite",
+    "body": "生日 9月26日　｜　一年級　｜　查閱文獻\n\n安靜的她平常捨不得離開書裡的世界。把讀到的故事說給大家聽，才知道能讓人這麼開心。",
+    "stoneJa": "シャッタカイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 288,
+    "name": "Azumara",
+    "stone": "Azurmalachite",
+    "body": "生日 9月27日　｜　二年級　｜　拍攝社團照片\n\n她擅長凝聚大家，自己的心情卻糾結成一團。原來兩種感受都是真的，也都是她。",
+    "stoneJa": "アズロマラカイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 289,
+    "name": "Adama",
+    "stone": "Adamite",
+    "body": "生日 11月15日　｜　一年級　｜　管理社費\n\n她把帳目理得清清楚楚，自己的光芒卻藏得好深。居然還是有人發現了。",
+    "stoneJa": "アダマイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 290,
+    "name": "Vana",
+    "stone": "Vanadinite",
+    "body": "生日 7月29日　｜　三年級　｜　負責宣傳\n\n耀眼的她常一肩扛下太多責任。這回她把手裡的重擔分了一些給夥伴。",
+    "stoneJa": "バナジナイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 291,
+    "name": "Kuroko",
+    "stone": "Crocoite",
+    "body": "生日 11月28日　｜　二年級　｜　拍攝社團照片\n\n熱愛攝影的她其實很容易受傷。知道壞掉的東西也能修好，故事就能繼續。",
+    "stoneJa": "クロコイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 292,
+    "name": "Uruna",
+    "stone": "Wulfenite",
+    "body": "生日 11月29日　｜　三年級　｜　動手製作\n\n她有職人的堅持，跟人相處難免有稜有角。怎麼把事情圓滿收尾，也是她正在學的手藝。",
+    "stoneJa": "ウルフェナイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 293,
+    "name": "Tojika",
+    "stone": "Staurolite",
+    "body": "生日 12月19日　｜　一年級　｜　整理紀錄\n\n她站在岔路口總想好久。知道不管選哪條路都有夥伴同行，就敢邁出腳步了。",
+    "stoneJa": "スタウロライト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 294,
+    "name": "Asutori",
+    "stone": "Astrophyllite",
+    "body": "生日 8月15日　｜　二年級　｜　帶新社員認識環境\n\n她一帶路就聊起宇宙，話題飛得好遠。今天她停下來，聽眼前的學妹說說自己的事。",
+    "stoneJa": "アストロフィライト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 295,
+    "name": "Buruka",
+    "stone": "Brookite",
+    "body": "生日 12月21日　｜　二年級　｜　規劃展覽\n\n她很堅持要與眾不同。偶爾做點人人都會做的事，竟然也這麼好玩。",
+    "stoneJa": "ブルッカイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 296,
+    "name": "Datona",
+    "stone": "Datolite",
+    "body": "生日 3月19日　｜　三年級　｜　管理社費\n\n她慢條斯理，偶爾也慢過頭。這回趕在期限內交出帳目，聽見稱讚特別有成就感。",
+    "stoneJa": "ダトーライト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 297,
+    "name": "Torena",
+    "stone": "Tremolite",
+    "body": "生日 6月25日　｜　一年級　｜　規劃展覽\n\n她一直嫌自己太樸素。沒想到親手布置的簡單展覽，讓大家都深受感動。",
+    "stoneJa": "トレモライト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 298,
+    "name": "Enna",
+    "stone": "Enstatite",
+    "body": "生日 12月23日　｜　三年級　｜　動手製作\n\n沉著的她總覺得還沒使出全力。這次毫無保留做出的作品，終於得到了肯定。",
+    "stoneJa": "エンスタタイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 299,
+    "name": "Buronna",
+    "stone": "Bronzite",
+    "body": "生日 12月25日　｜　一年級　｜　練習研磨\n\n她練習得很勤，偏偏沒看見自己的光。磨得越久，那份光澤就越清楚。",
+    "stoneJa": "ブロンザイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 300,
+    "name": "Shina",
+    "stone": "Hypersthene",
+    "body": "生日 12月29日　｜　二年級　｜　規劃展覽\n\n她總讓人猜不透真正的心思。這回她笑著開口，把心裡話說了出來。",
+    "stoneJa": "ハイパーシーン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  }
+]
