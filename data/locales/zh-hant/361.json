@@ -1,0 +1,92 @@
+[
+  {
+    "n": 361,
+    "name": "Rabona",
+    "stone": "Lab-Grown Diamond",
+    "body": "生日 4月29日　｜　二年級　｜　籌備文化祭\n\n凡事求完美的她，曾經很在意鑽石是在實驗室培育的。如今她也以人手造就的美為榮。",
+    "stoneJa": "ラボグロウンダイヤモンド",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 362,
+    "name": "Kyubi",
+    "stone": "Cubic Zirconia",
+    "body": "生日 4月30日　｜　三年級　｜　規劃展覽\n\n光彩奪目的她常被拿來跟鑽石比。這一次，讓立方氧化鋯展現自己的閃耀，她也能為這道光自豪。",
+    "stoneJa": "キュービックジルコニア",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 363,
+    "name": "Cheri",
+    "stone": "Cherry Quartz (glass)",
+    "body": "生日 4月7日　｜　三年級　｜　練習研磨\n\n聽見「假貨」，開朗的她也會在意。名字裡雖然有石英，材質其實是玻璃。有人欣賞玻璃本身的美，她特別高興。",
+    "stoneJa": "チェリークォーツ（ガラス）",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 364,
+    "name": "Midora",
+    "stone": "Green Goldstone",
+    "body": "生日 6月19日　｜　三年級　｜　查閱文獻\n\n她懂得很多，卻常因為是人工製作的就小看自己。想想製作過程中的一雙雙手，她感受到了人的溫度。",
+    "stoneJa": "グリーンゴールドストーン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 365,
+    "name": "Rora",
+    "stone": "Rose Aura Quartz",
+    "body": "生日 4月10日　｜　一年級　｜　保養工具\n\n她待人開朗，卻只肯讓人看見精心打扮的樣子。願意素顏來社辦，表示她跟大家相處時更自在了。",
+    "stoneJa": "ローズオーラ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 366,
+    "name": "Uru",
+    "stone": "Zincite",
+    "body": "生日 2月29日　｜　一年級　｜　帶新社員認識環境\n\n碰上平年，月曆上就少了二月二十九日。翻到三月，一張摺得長長的紙滑出來，每打開一摺都是不同的筆跡，為她慶生。她把紙摺好，留一小角給下一個人打開。",
+    "stoneJa": "ジンカイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 367,
+    "name": "Homura",
+    "stone": "Fire Agate",
+    "body": "生日 7月31日　｜　二年級　｜　籌備文化祭\n\n她剪了滿桌的紅色火焰，牆上卻一張也沒貼。先貼最小的一張，隔天再加一張。每天都有別人添上火焰。補滿最後的空隙時，她已經認不出最初那朵小火苗。「你燒了好久呢。」",
+    "stoneJa": "ファイヤーアゲート",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 368,
+    "name": "Mikana",
+    "stone": "Mandarin Garnet",
+    "body": "生日 12月23日　｜　三年級　｜　負責宣傳\n\n她為了做一期聽得見聲音的社刊，寫滿整張訪綱。窗邊兩人靜靜等小扣子扣上。「喀！」兩人相視而笑。隔天大家念出這個標題也笑了。還好當時她沒急著開口。",
+    "stoneJa": "マンダリンガーネット",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 369,
+    "name": "Miroku",
+    "stone": "Azeztulite",
+    "body": "生日 3月6日　｜　三年級　｜　統籌社務\n\n走出三步，她又回頭惦記明天的桌子。黑板角落的小方格圍成一圈，其中一格是她的座位。平常她搬的箱子旁都寫了兩個幫手的名字。她坐下，剛好看見每一張臉。「明天也幫我留這個位子，好嗎？」回應繞了一圈傳回來。",
+    "stoneJa": "アゼツライト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  }
+]
