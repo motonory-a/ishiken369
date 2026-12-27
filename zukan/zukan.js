@@ -1,6 +1,22 @@
 /* 図鑑の静かなページ用。送るのは決まった言葉だけ（入力・名前・番号は送らない） */
 (() => {
   "use strict";
+// ストアを開けない時も、今読んでいるページと診断結果を保つ。
+document.addEventListener("click", e => {
+  const a = e.target.closest?.("[data-talkbtn],[data-applink],[data-playlink]");
+  if (!a || navigator.onLine !== false) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const box = a.parentElement;
+  if (box.querySelector("[data-talk-offline]")) return;
+  const note = document.createElement("p");
+  note.dataset.talkOffline = "";
+  note.setAttribute("role","status");
+  box.append(note);
+  note.textContent = "電波が届いていません。通信が戻ってから、もう一度お試しください。";
+  window.addEventListener("online", () => note.remove(), {once:true});
+}, true);
+
   const btn = document.getElementById("menuBtn"), drawer = document.getElementById("drawer");
   const close = () => { drawer.hidden = true; btn.setAttribute("aria-expanded", "false"); };
   btn.addEventListener("click", () => { drawer.hidden = !drawer.hidden; btn.setAttribute("aria-expanded", String(!drawer.hidden)); });
