@@ -34,7 +34,14 @@ const feed=()=>({version:1,checkedAt:Date.now()-500,products});
   await go("stone/アマゾナイト");
   await page.addStyleTag({content:"html{font-size:"+(100*zoom)+"%}"});
   const link=page.locator("[data-stock-stone] a");
-  for(const [stone,n,item] of pairs)for(const url of ["stone/"+stone,"girl/"+n]){
+  // FIX64:人のページは main のまま(今ある購入ボタンを残す。在庫の案内は石のページにだけ足す)
+  for(const [stone,n,item] of pairs){
+   await page.goto(host+"/index.html#/girl/"+n);
+   const buy=page.locator('section.card.shop a[href^="https://kojigen.base.shop/items/'+item+'?"]');
+   await buy.waitFor();
+   assert.equal(await buy.count(),1);assert.equal(await page.locator("#app [data-stock-stone]").count(),0);
+  }
+  for(const [stone,n,item] of pairs)for(const url of ["stone/"+stone]){
    await go(url);
    await link.waitFor();
    assert.equal(await link.getAttribute("href"),"https://kojigen.base.shop/items/"+item);
@@ -42,7 +49,7 @@ const feed=()=>({version:1,checkedAt:Date.now()-500,products});
    assert(await link.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().right<=innerWidth+1));
    assert.equal(await page.locator("[data-stock-stone]").getAttribute("data-stock-stone"),stone);
   }
-  for(const route of ["stone/北投石","girl/329","stone/水晶"]){
+  for(const route of ["stone/北投石","stone/ピンクサンゴ","stone/水晶"]){
    await go(route);await page.waitForTimeout(50);assert.equal(await link.count(),0);
   }
   await go("stone/アマゾナイト");
@@ -66,7 +73,7 @@ const feed=()=>({version:1,checkedAt:Date.now()-500,products});
   await page.waitForSelector('[data-stock-stone="水晶"]',{state:"attached"});
   await page.evaluate(()=>finish());assert.equal(await link.count(),0);
   assert.deepEqual(errors,[]);await page.close();
-  console.log("PASS",width,zoom,"12 exact targets, 3 exclusions, 12 unavailable, offline/online, expiry, late reply");
+  console.log("PASS",width,zoom,"6 kept buy buttons, 6 exact targets, 3 exclusions, 12 unavailable, offline/online, expiry, late reply");
  }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
