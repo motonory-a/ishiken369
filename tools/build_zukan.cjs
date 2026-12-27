@@ -383,7 +383,7 @@ ${noColor.length ? `<h2 class="sec-t">色分けがまだの子</h2><p class="mut
     }));
   }
   for (const c of C) out.push(memberPage(c));
-  return out;
+  return require("./intl.cjs").translate(out,C,SITE);
 }
 
 /* ---------- 書き出し ---------- */
@@ -396,7 +396,7 @@ function build() {
   // sitemap: zukan/ 以外の行は今のまま残す。zukan/ は中身が変わったページだけ日付を新しくする
   const oldMap = fs.existsSync(path.join(ROOT, "sitemap.xml")) ? read("sitemap.xml") : "";
   const oldRows = [...oldMap.matchAll(/^\s*<url>.*<\/url>\s*$/gm)].map(m => m[0].trim());
-  const keep = oldRows.filter(r => !r.includes(`<loc>${SITE}zukan/`));
+  const keep = oldRows.filter(r => !["","en/","zh-hant/"].some(l=>r.includes(`<loc>${SITE}${l}zukan/`)));
   const oldDate = new Map(oldRows.map(r => [(/<loc>([^<]+)<\/loc>/.exec(r) || [])[1], (/<lastmod>([^<]+)<\/lastmod>/.exec(r) || [])[1]]));
   let changed = 0; const diff = [];
   const rows = [];
@@ -412,6 +412,7 @@ function build() {
   const stale = [];
   const walk = d => { for (const e of fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }) : []) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (e.name === "index.html") { const rel = path.relative(ROOT, d).split(path.sep).join("/") + "/"; if (!seen.has(rel)) stale.push(rel); } } };
   walk(path.join(ROOT, "zukan"));
+  for(const lang of ["en","zh-hant"]) walk(path.join(ROOT,lang,"zukan"));
   if (!CHECK) for (const s of stale) fs.rmSync(path.join(ROOT, s, "index.html"));
   const map = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...keep, ...rows].map(r => "  " + r).join("\n")}\n</urlset>\n`;
   const mapSame = map === oldMap;
