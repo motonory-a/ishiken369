@@ -10,6 +10,7 @@ for(const [k,v] of Object.entries(entries)){
  assert.match(v,/^(b|g|bg)$/);
  for(const kind of v){
   const file=kind+k.padStart(3,'0')+'.mp4';
+  if(kind==='g' && (+k===52 || (+k>=96 && +k<=101)))assert(fs.statSync('video/'+file).size<=600000);
   files.push(file);assert(fs.statSync('video/'+file).size<=1000000);
  }
 }
@@ -94,12 +95,28 @@ assert.deepEqual(fs.readdirSync('video').filter(x=>x.endsWith('.mp4')).sort(),fi
      return v?.currentSrc.endsWith(name)&&v.currentTime>0&&v.muted&&v.videoWidth===540;
     },kind+String(id).padStart(3,'0')+'.mp4');
     await playing('g');
-    assert.deepEqual([...new Set(seen.slice(count))],['g0'+id+'.mp4']);
+    assert.deepEqual([...new Set(seen.slice(count))],['g'+String(id).padStart(3,'0')+'.mp4']);
     await page.getByRole('button',{name:/誕生日を再生/}).tap();
     await playing('b');
     await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden;});
     assert.equal(await page.locator('video').count(),0);
    }
+   await page.evaluate(()=>Object.defineProperty(navigator,'connection',{configurable:true,value:{saveData:true,effectiveType:'2g'}}));
+   for (const id of [52,96,97,98,99,100,101]){
+     const count=seen.length;
+     await page.goto('https://local.invalid/#/girl/'+id);
+     await page.getByText('通信を節約しています。',{exact:false}).waitFor();
+     assert.equal(seen.length,count);
+     await page.tap('[data-movie=g]');
+     await page.waitForFunction(()=>document.querySelector('video')?.currentTime>0);
+     assert.deepEqual([...new Set(seen.slice(count))],['g'+String(id).padStart(3,'0')+'.mp4']);
+     await page.getByRole('button',{name:'閉じる',exact:true}).last().tap();
+   }
+   await page.route('**/video/g101.mp4',r=>setTimeout(()=>r.abort().catch(()=>{}),4200));
+   await page.tap('[data-movie=g]');
+   await page.getByText('読み込みに時間がかかるため、写真に戻りました。').waitFor();
+   assert.equal(await page.locator('video').count(),0);
+   await page.unroute('**/video/g101.mp4');
    fail=true;
    await page.tap('[data-movie=g]');
    await page.waitForFunction(()=>document.querySelector('.member-movie p').textContent.includes('開けません'));

@@ -17,6 +17,11 @@
     trigger.setAttribute('aria-label',member.name+'の'+labels[first]+'を再生（音なし・1本1MB以内）');
     const note=document.createElement('p');
     note.setAttribute('role','status');
+    const slow=()=>{
+      const link=navigator.connection;
+      return !!(link?.saveData||['slow-2g','2g'].includes(link?.effectiveType));
+    };
+    if(slow())note.textContent='通信を節約しています。写真のまま見られます。';
     section.append(trigger,note);
     const portrait=hero.querySelector('.face-top')||hero.querySelector('.hero2-pics');
     if(portrait)portrait.after(section);
@@ -66,7 +71,8 @@
         alt.onclick=()=>play(other);
         dialog.setAttribute('aria-label',member.name+'・'+labels[kind]);
         clearTimeout(timer);
-        timer=setTimeout(failed,15000);
+        // On a stalled connection close the player and reveal the existing portrait.
+        timer=setTimeout(()=>finish('読み込みに時間がかかるため、写真に戻りました。'),slow()?3500:10000);
         video.muted=true;
         video.src='video/'+kind+id+'.mp4';
         video.play().catch(e=>{if(seq===serial&&!ended&&e.name!=='NotAllowedError')failed()});
