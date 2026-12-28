@@ -50,8 +50,9 @@
   const clock=Season.clock(storage);
   const book=Season.collection('hakkutsu',()=>window.localStorage);
   let seasonal=[], configError=false;
-  // 下書きの面(6〜10)は ?stage=1&draft=1 の時だけ読む。公開中の1〜5面の表はそのまま。
-  const draft=!window.stageOffline && new URLSearchParams(location.search).get('draft')==='1';
+  // draft=1 は従来の1〜10面。699だけが次の10面も含む。
+  const preview = !window.stageOffline && new URLSearchParams(location.search).get('draft');
+  const draft = preview==='1' || preview==='699';
   // クリアと星の控え(計算の本体と同じ物を試験でも使う)。369m版の記録と季節の結晶には触らない。
   const record=Excavation.progress(()=>window.localStorage);
   let cleared=record.all(), kept='saved';
@@ -130,7 +131,7 @@
         await navigator.serviceWorker.ready;
       }
       const files=new Set([location.pathname+'?stage=1',...window.stageScripts,
-        'stage-core.js','season.js','stage.js','stage.css','stages.json','seasons.json',...(draft?['stages-next.json']:[]),
+        'stage-core.js','season.js','stage.js','stage.css','stages.json','seasons.json',...(draft?['stages-next.json']:[]),...(preview==='699'?['stages-699.json']:[]),
         ...Object.keys(faces).map(name=>'img/stage-face/'+name+'.webp'),
         'img/parts.webp','img/parts2.webp','img/b0.webp',...seasonal.map(r=>r.background),
         ...seasonal.map(r=>r.event.gemArt).filter(Boolean),
@@ -577,6 +578,7 @@
     const sync=syncClock();
     rows = window.stageOffline || await readJSON('stages.json');
     if (draft) rows = rows.concat(await readJSON('stages-next.json'));
+    if (preview==='699') rows = rows.concat(await readJSON('stages-699.json'));
     try {
       const table=window.stageOffline ? window.seasonOffline || [] : await readJSON('seasons.json');
       // A previous worker or local fallback may still return a multi-event table.
