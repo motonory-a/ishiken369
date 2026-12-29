@@ -37,8 +37,9 @@ with sync_playwright() as pw:
             p.goto('https://local.test/game/?stage=1')
             p.wait_for_selector('[data-start="1"]')
             assert p.locator('[data-start="season-newyear-2027"]').count()==expected
-            assert p.locator('[data-start^="season-"]').count()==expected,(mode,when)
-            assert '節分の福集め' not in p.locator('body').inner_text()
+            bean = int(mode=='release' and '03 Feb' in when)
+            assert p.locator('[data-start^="season-"]').count()==expected+bean,(mode,when)
+            assert ('節分の福集め' in p.locator('body').inner_text()) == bool(bean)
             assert '季節の表を読み込めません' not in p.locator('body').inner_text()
             if expected:
                 assert '仮の絵' not in p.locator('#mine').text_content()
@@ -53,4 +54,4 @@ with sync_playwright() as pw:
             print('PASS',mode,when,flush=True)
             p.close()
     b.close()
-assert [r['id'] for r in rows]==['newyear-2027']
+assert [r['id'] for r in rows]==['newyear-2027','setsubun-2027']

@@ -1,5 +1,21 @@
 (()=>{
 "use strict";
+// ストアを開けない時も、今読んでいるページと診断結果を保つ。
+document.addEventListener("click", e => {
+  const a = e.target.closest?.("[data-talkbtn],[data-applink],[data-playlink]");
+  if (!a || navigator.onLine !== false) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const box = a.parentElement;
+  if (box.querySelector("[data-talk-offline]")) return;
+  const note = document.createElement("p");
+  note.dataset.talkOffline = "";
+  note.setAttribute("role","status");
+  box.append(note);
+  note.textContent = "電波が届いていません。通信が戻ってから、もう一度お試しください。";
+  window.addEventListener("online", () => note.remove(), {once:true});
+}, true);
+
 const C = window.CHARS || [];
 const IMG = window.IMAGES || {};
 const BY = new Map(C.map(c=>[c.n,c]));
@@ -169,6 +185,24 @@ function talkGuide(title="いしけん！トークで推しと話そう"){
     <div class="row-btns">${talkLinks()}</div>
   </div>`;
 }
+// 診断結果からアプリへ進むボタン。1つだけ出す。
+// iPhoneはApp Store、AndroidはGoogle Play、それ以外は図鑑のページ（両方のストアと利用条件がある）へ。
+// トーク1.2の年齢確認に合わせて表示。入口を止めるときは false。
+const QUIZ_TALK_ON = true;
+function quizTalk(c){
+  if(!QUIZ_TALK_ON) return "";
+  const store = isIOS() ? "app_store" : isAndroid() ? "google_play" : "zukan_page";
+  const href = store==="app_store" ? APPSTORE_URL : store==="google_play" ? PLAY_URL : `zukan/${pad3(c.n)}/#talk`;
+  return `<section class="card pad install-card qr-talk" data-talk-guide aria-label="${esc(c.name)}とアプリで話す">
+    <strong>いしけん！トーク（13歳以上）</strong><br>アプリで${esc(c.name)}を推しに選ぶと、文字で話せます。無料で話せるのは推し1人です。
+    <details><summary>くわしく</summary>
+      ${talkConditions()}
+      <b>声と履歴について</b>
+      ${voiceHistory()}
+    </details>
+    <div class="row-btns"><a class="btn pri wide" href="${href}"${store==="zukan_page"?"":' target="_blank" rel="noopener"'} data-talkbtn="${store}">この子と話す ›</a></div>
+  </section>`;
+}
 function talkCard(){
   return `<section class="card pad install-card">${talkGuide()}</section>`;
 }
@@ -191,6 +225,19 @@ document.addEventListener("click", e => {
   try{
     gtag("event",link.hasAttribute("data-playlink")?"play_store_click":"app_store_click",{
       talk_entry:source, page_location:"https://motonory-a.github.io/ishiken369/",
+      page_title:"いしけん！", page_referrer:""
+    });
+  }catch(err){}
+});
+// 「この子と話す」が押された回数。送るのは決まった言葉だけ（診断の答え・誕生日・部員の番号は送らない）。
+document.addEventListener("click", e => {
+  const b=e.target.closest?.("[data-talkbtn]");
+  if(!b)return;
+  const store=["app_store","google_play","zukan_page"].find(x=>x===b.dataset.talkbtn);
+  if(!store)return;
+  try{
+    gtag("event","talk_button_click",{
+      talk_entry:"quiz_result", talk_store:store, page_location:"https://motonory-a.github.io/ishiken369/",
       page_title:"いしけん！", page_referrer:""
     });
   }catch(err){}
@@ -476,6 +523,7 @@ function vStone(name){
     ${w.length? `<p><b>言い伝え</b>　${w.map(x=>esc(WISH[x].t)).slice(0,2).join("")}</p><p class="muted">願い事：${w.join("・")}</p>`:""}
     ${isArtificial(c)? `<div class="note-art">人の手でつくられた素材です（天然石ではありません）。</div>`:""}
   </section>
+  <div class="stock-link" data-stock-stone="${esc(s.name)}"></div>
   <h2 class="sec-t">この石の担当の子</h2>
   <div class="grid2">${s.list.map(gcard).join("")}</div>
   <section class="card shop" style="margin-top:16px">${bracelet([colorOf(c),"#ffffff"])}
@@ -600,6 +648,7 @@ function vQuizResult(){
     ${w? `<p class="muted qr-wish">${esc(c.stone)}は「${esc(w)}」の言い伝えがある石です。</p>`:""}
     <div class="row-btns qr-btns"><button class="btn pink" data-oshi-big="${c.n}" aria-pressed="${on}">${on? "♥ 推し登録ずみ":"♡ 推しに登録"}</button><a class="btn" href="#/girl/${c.n}">${esc(c.name)}のページへ ›</a></div>
   </section>
+  ${quizTalk(c)}
 
   ${bday? `<section class="card qr-bday" style="--tc:${colorOf(bday)}"><a class="qr-mpic" href="#/girl/${bday.n}">${pic(bday)}</a><div><span class="qr-kicker">${+QS.bm}月${+QS.bd}日生まれのあなたの</span><b>誕生日石の子</b><div class="qr-bname">${esc(bday.name)}<small>${esc(bday.stone)}</small></div><a class="btn sm" href="#/girl/${bday.n}">会いにいく ›</a></div></section>`:""}
   <section class="card qr-share">
@@ -737,23 +786,49 @@ let rowObservers = [];
 function watchThumbnails(){
   rowObservers.forEach(observer=>observer.disconnect());
   rowObservers = [];
-  for(const row of app.querySelectorAll(".mq-row")){
-    const pictures = row.querySelectorAll("img[data-thumb]");
-    if(!("IntersectionObserver" in window)){
-      pictures.forEach(img=>{ img.src=img.dataset.thumb; });
-      continue;
-    }
-    // 流れてくる数人先まで読み込む。逆向きの列も左右同じ余白で扱う。
-    const observer = new IntersectionObserver(entries=>{
-      for(const {target,isIntersecting} of entries){
-        if(!isIntersecting) continue;
-        target.src = target.dataset.thumb;
-        observer.unobserve(target);
-      }
-    },{root:row,rootMargin:"0px 120px"});
-    pictures.forEach(img=>observer.observe(img));
-    rowObservers.push(observer);
+  function bind(img,done){
+    const button=img.closest('.mq-c');
+    img.onload=()=>{
+      button.disabled=false;
+      done();
+    };
+    img.onerror=()=>{
+      button.textContent=button.getAttribute('aria-label');
+      done();
+    };
   }
+  const pending=new Set();
+  let busy=0, closed=false;
+  const pump=()=>{
+    while(!closed && busy<2 && pending.size){
+      const img=pending.values().next().value;
+      pending.delete(img);
+      observer.unobserve(img);
+      busy++;
+      bind(img,()=>{busy--;pump()});
+      img.decoding="async";
+      img.fetchPriority="low";
+      img.src=img.dataset.thumb;
+    }
+  };
+  const pictures=app.querySelectorAll(".mq-row img[data-thumb]");
+  if(!pictures.length)return;
+  if(!window.IntersectionObserver){
+    pictures.forEach(img=>{bind(img,()=>{});img.loading="lazy";img.src=img.dataset.thumb});
+    return;
+  }
+  // Observe the viewport as well as the clipped marquee, in either direction.
+  const observer=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      if(isIntersecting) pending.add(target);
+      else pending.delete(target);
+    }
+    pump();
+  });
+  const timer=setTimeout(()=>pictures.forEach(img=>observer.observe(img)),1200);
+  rowObservers.push({disconnect(){
+    closed=true;clearTimeout(timer);observer.disconnect();pending.clear();
+  }});
 }
 function route(){
   const h = decodeURIComponent(location.hash.replace(/^#/,"")) || "/";
@@ -774,6 +849,7 @@ function route(){
     default: html = vNotFound();
   }
   app.innerHTML = html;
+  window.mountStoneShop?.();
   if(p==="girl" && BY.has(+a)) window.mountMemberVideos?.(app,BY.get(+a));
   watchThumbnails();
   document.body.classList.toggle("at-home", !p); topLogoCheck();
@@ -805,12 +881,12 @@ function marqRows(){
   const ROWS = 7, PER = 16; let k = 0, html = "";
   for(let r=0;r<ROWS;r++){
     const row = ns.slice(k, k+PER); k += PER;
-    const cells = row.map(n=>{ const c = BY.get(n); return `<button class="mq-c" data-mq="${n}" aria-label="${esc(c.name)}"><img data-thumb="img/thumb/${n}.webp" alt="" decoding="async"></button>`; }).join("");
+    const cells = row.map(n=>{ const c = BY.get(n); return `<button disabled class="mq-c" data-mq="${n}" aria-label="${esc(c.name)}"><img data-thumb="img/thumb/${n}.webp" alt="" decoding="async"></button>`; }).join("");
     html += `<div class="mq-row${r%2?" rev":""}" style="--dur:${70+((r*17)%30)}s"><div class="mq-track">${cells}${cells}</div></div>`;
   }
   return `<div class="marq" aria-label="いしけん！の部員たち">${html}</div>`;
 }
-document.addEventListener("click", e=>{ const b = e.target.closest(".mq-c"); if(!b) return; e.stopPropagation(); openFace(+b.dataset.mq, b); }, true);
+document.addEventListener("click", e=>{ const b = e.target.closest(".mq-c"); if(!b||b.disabled) return; e.stopPropagation(); openFace(+b.dataset.mq, b); }, true);
 
 function openFace(n, fromEl){
   closeFace(true);

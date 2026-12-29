@@ -48,6 +48,15 @@
     const row={...base,id:'season-'+event.id,name,start,end,background,event};
     const course=event.rule.course;
     if (!course) return row;
+    if (course==='beans') {
+      row.mechanics={...base.mechanics,drain:4.2};
+      row.goal={type:'triples',count:2,text:'3連鎖以上を2回'};
+      // Three opportunities, one in every lane. Two matches require moving.
+      row.terrain=[['pair','single','oil'],['vein','single','stone'],['oil','single','pair'],
+        ['single','vein','pair'],['oil','single','pair'],['stone','single','vein'],
+        ['pair','single','oil'],['oil','single','pair']];
+      return row;
+    }
     if (!['easy','normal'].includes(course)) throw Error('季節の地形を確認してください');
     const rest=course==='easy'?['pair','single','oil']:['stone','single','pair'];
     // One long vein on each wall. The descent picks the order and depths.
@@ -69,7 +78,10 @@
         this.course=row.terrain.slice();
         const swap=(a,b)=>{[this.course[a],this.course[b]]=[this.course[b],this.course[a]]};
         swap(1,Math.floor(rand()*3));
-        swap(5,3+Math.floor(rand()*3));
+        if (row.event.rule.course==='beans') {
+          swap(5,4+Math.floor(rand()*2));
+          if (rand()<.5) swap(3,5);
+        } else swap(5,3+Math.floor(rand()*3));
         this.reverseVeins=rand()<.5;
       }
       this.next();
@@ -131,7 +143,8 @@
     finish() {
       this.phase = 'done';
       const goal=this.row.goal;
-      const met=goal.type==='chain' ? this.best>=goal.count :
+      const met=goal.type==='triples' ? this.triples>=goal.count :
+        goal.type==='chain' ? this.best>=goal.count :
         goal.type==='large' ? this.large>=goal.count && this.percent>=goal.lampPercent :
         goal.type==='lamp' ? this.percent>=goal.lampPercent :
         goal.type==='crack' ? this.cracks>=goal.count :
