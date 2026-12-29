@@ -22,8 +22,6 @@ const box = { window: {} };
 vm.createContext(box);
 for (const f of ["data/chars.js", "data/images.js", "data/stone_photos.js", "data/videos.js"]) vm.runInContext(read(f), box, { filename: f });
 const C = box.window.CHARS, IMG = box.window.IMAGES, STONEPH = box.window.STONEPH || {};
-// First 30 approved profiles, pinned so adding a new video never removes a page.
-const pilot = new Set([1,3,4,6,7,10,12,13,14,15,16,19,20,21,23,27,29,31,38,39,43,45,46,47,52,53,54,56,57,63]);
 const BY = new Map(C.map(c => [c.n, c]));
 const readings = require("../data/readings.json");
 const readingByNumber = new Map();
@@ -231,7 +229,7 @@ ${content}
   <a href="${R}#/oshi"><i class="ic ic-heart"></i>推しベスト5</a>
   <a href="${R}zukan/birthday/"><i class="ic ic-cal"></i>誕生月</a>
 </nav>
-<script defer src="${R}zukan/zukan.js"></script>${pilot.has(no) && box.window.MEMBER_VIDEOS[no] ? `
+<script defer src="${R}zukan/zukan.js"></script>${box.window.MEMBER_VIDEOS[no] ? `
 <script defer src="${R}data/videos.js"></script>
 <script defer src="${R}member-video.js"></script>
 <script defer src="${R}zukan/watch.js" data-member="${no}"></script>` : ""}
@@ -301,7 +299,7 @@ ${intro(c).map(t => `<p>${esc(t)}</p>`).join("\n")}
   ${ph ? `<p class="ph-credit">写真：${esc(ph.by)}（<a href="${esc(ph.url)}" target="_blank" rel="noopener">${esc(ph.lic)}</a>・ウィキメディア・コモンズ）。写真は同じ種類の石の一例です。</p>` : ""}
   ${/加工石と人工素材/.test(c.group) ? `<div class="note-art">この子の担当は「加工石と人工素材」の仲間です。人の手で加工した石や、人の手でつくった素材が入っています。</div>` : ""}
 </div>
-${talkBlock(c)}${reading(c)}
+${talkBlock(c)}${reading(c)}${require("./next268.cjs").story(c,esc)}
 <h2 class="sec-t">似た石の子</h2>
 <ul class="zk-list">${sim.map(o => row(o.c, R, o.why)).join("")}</ul>
 <p class="zk-more"><a class="btn" href="${R}#/girl/${c.n}">絵をもっと見る・推しに登録 ›</a></p>
@@ -317,7 +315,7 @@ function listPage({ p, title, desc, h1, lead, sections, crumb, extra = () => "" 
   const graph = [{ "@type": "CollectionPage", "@id": url(p), url: url(p), name: title, description: desc, inLanguage: "ja", isPartOf: { "@id": SITE + "#website" }, mainEntity: itemList(all) }];
   const body = R => `<h1 class="ribbon">${esc(h1)}</h1>
 <div class="card pad zk-intro">${lead(R)}</div>
-${extra(R)}
+${extra(R)}${require("./next268.cjs").group(p,esc)}
 ${sections.map(s => `${s.title ? `<h2 class="sec-t"${s.id ? ` id="${s.id}"` : ""}>${esc(s.title)}</h2>` : ""}${s.note ? `<p class="muted zk-note">${esc(s.note)}</p>` : ""}
 <ul class="zk-list">${s.list.map(c => row(c, R, s.extra ? s.extra(c) : "")).join("")}</ul>`).join("\n")}`;
   return [p, shell({ p, title, desc, graph, body, crumb })];
@@ -348,6 +346,7 @@ function pages() {
     const body = R => `<h1 class="ribbon">石の名前で探す</h1>
 <div class="card pad zk-intro"><p>いしけん！の石は369種類。1つの石を1人の部員が担当しています。石の名前を押すと、その石と担当の子のページが開きます。</p>
 <nav class="zk-jump" aria-label="行へ移動">${stoneSecs.map(s => `<a href="#${s.id}">${esc(s.title.replace("ではじまる石", ""))}</a>`).join("")}</nav></div>
+${require("./next268.cjs").group(p,esc)}
 ${stoneSecs.map(s => `<h2 class="sec-t" id="${s.id}">${esc(s.title)}</h2>${s.note ? `<p class="muted zk-note">${esc(s.note)}</p>` : ""}
 <ul class="zk-names">${s.list.map(c => `<li><a href="${R}${memberPath(c)}"><i style="background:${colorOf(c)}" aria-hidden="true"></i>${stoneFirst(c.stone)}<span>担当：${esc(c.name)}</span></a></li>`).join("")}</ul>`).join("\n")}`;
     return [p, shell({ p, title, desc, graph, body, crumb: [["ホーム", ""], ["図鑑", "zukan/"], ["石の名前で探す", p]] })];

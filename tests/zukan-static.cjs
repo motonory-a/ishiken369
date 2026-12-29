@@ -75,7 +75,9 @@ for (const [p, html] of members) {
     assert.deepEqual(paragraphs.slice(0,-2),r.body.map(text),p);
     assert(!/要確認|検討中|掲載外|部内メモ/.test(text(article)),p);
   }
-  assert(!leaked.test(text(main.replace(article,"")).replace(/利用前と購入前に保護者の同意が必要です|AIへの送信に同意が必要です/g, "")), `${p}: 部内メモが出ている ${(t.match(leaked) || [])[0]}`);
+  const scene=require("../tools/next268.cjs").story(z.C[Number(p.split("/")[1])-1],s=>s);
+  if(scene)assert(main.includes(scene)&&!/要確認|検討中|掲載外|部内メモ/.test(scene),p);
+  assert(!leaked.test(text(main.replace(article,"").replace(scene,"")).replace(/利用前と購入前に保護者の同意が必要です|AIへの送信に同意が必要です/g, "")), `${p}: 部内メモが出ている ${(t.match(leaked) || [])[0]}`);
   // 似た石の子は自分以外の3人
   const sim = main.split("似た石の子</h2>")[1].split("</ul>")[0];
   const ids = [...sim.matchAll(/href="\.\.\/\.\.\/zukan\/(\d{3})\/"/g)].map(m => +m[1]);
