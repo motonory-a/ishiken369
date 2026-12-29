@@ -33,13 +33,13 @@ const app = document.getElementById("app");
 const COLOR = {"緑":"#79c99a","茶":"#b88a5a","ピンク":"#f4a5c4","赤":"#df5f6c","黒":"#4b4a59","白":"#efeaf6","青":"#4f6fd8","黄":"#f1cf55","透明":"#dcebf7","水色":"#86d0e8","虹":"#c9a7f0","紫":"#a07ae0","橙":"#f2a057","金銀":"#d4bf78"};
 const COLOR_ORDER = ["透明","白","ピンク","赤","橙","黄","緑","水色","青","紫","茶","黒","金銀","虹"];
 const WISH = {
-  "恋愛":   {c:["ピンク","赤"], t:"やさしい気持ちや人とのご縁を育てる石として、昔から大切にされてきたと言われています。"},
-  "仕事・勉強":{c:["黄","青","金銀"], t:"集中力や前に進む力を後押しする石として、身につける人が多いと言われています。"},
-  "金運":   {c:["黄","金銀","緑"], t:"豊かさや実りを呼ぶ色の石として、お財布のそばに置かれてきたと言われています。"},
-  "癒やし": {c:["水色","緑","紫"], t:"心を落ち着かせ、ほっとする時間をくれる石と言われています。"},
-  "お守り": {c:["黒","茶","透明","白"], t:"身をまもるお守りの石として、旅や新しい場所へ持っていく人がいると言われています。"},
-  "直感":   {c:["紫","青","虹"], t:"ひらめきや自分らしさに気づかせてくれる石と言われています。"},
-  "元気":   {c:["赤","橙","黄"], t:"太陽のような明るさで、やる気を引き出してくれる石と言われています。"}
+  "恋愛":   {c:["ピンク","赤"], t:"恋愛をテーマに、ピンクや赤の石を集めました。"},
+  "仕事・勉強":{c:["黄","青","金銀"], t:"仕事や勉強をテーマに、黄色や青、金色や銀色の石を集めました。"},
+  "金運":   {c:["黄","金銀","緑"], t:"金運をテーマに、黄色や金色、銀色、緑の石を集めました。"},
+  "癒やし": {c:["水色","緑","紫"], t:"水色や緑、紫の石を集めました。色の違いを見比べてみてね。"},
+  "お守り": {c:["黒","茶","透明","白"], t:"お守りをテーマに、黒や茶色、透明な石や白い石を集めました。"},
+  "直感":   {c:["紫","青","虹"], t:"直感をテーマに、紫や青、虹色の石を集めました。"},
+  "元気":   {c:["赤","橙","黄"], t:"太陽を思わせる明るい色の石を見てみよう。"}
 };
 const wishesOf = c => Object.keys(WISH).filter(w=>WISH[w].c.includes(c.color));
 const isArtificial = c => /人工/.test(c.group||"");
@@ -63,7 +63,7 @@ function setPick(p){ pickMem = p; try{ localStorage.setItem("ishiken_pick", JSON
 function toggleOshi(n){
   const v = store.get(); const i = v.indexOf(n);
   if(i>=0){ v.splice(i,1); store.set(v); toast(`${BY.get(n).name}を推しから外しました`); return false; }
-  if(v.length>=5){ toast("推しは5人までです。推しベスト5で入れ替えてください"); return true===false; }
+  if(v.length>=5){ toast("5人を登録済みです。「推しベスト5」で入れ替えられます"); return true===false; }
   v.push(n); store.set(v); toast(`${BY.get(n).name}を推し${v.length}位に登録しました`); return true;
 }
 
@@ -309,7 +309,7 @@ function vHome(){
   </section>
   <p class="h-hint">✦ 流れていく部員の中から、気になる子をタップ ✦</p>
   ${IMG.group? `<p class="h-sub"><b data-count="369">369</b>人の部員が、あなたの推しを待っています</p>`:""}
-  <div class="h-cta"><a class="btn pri" href="#/quiz">3分で推し診断 ›</a><a class="btn" href="#/girls">369人を見る</a></div>
+  <div class="h-cta"><a class="btn pri" href="#/quiz">8問で推し診断 ›</a><a class="btn" href="#/girls">369人を見る</a></div>
   ${birthdayCard()}
   <div class="entries">
     <a class="entry e-girls" href="#/girls"><span class="eic"><i class="ic ic-girls"></i></span><span>女の子から探す<small>369人の中からビビッとくる子を</small></span></a>
@@ -319,7 +319,7 @@ function vHome(){
   <h2 class="sec-t">あなたの推しベスト5</h2>
   <div class="card best-row">${row}</div>
   <section class="card pad ohayo">
-    <h2 class="sec-t" style="margin-top:0">好きな時間に「おはよう」を受け取る</h2>
+    <h2 class="sec-t" style="margin-top:0">朝の予定をカレンダーに入れる</h2>
     <p class="muted" style="margin:0 0 8px">スマホのカレンダーに毎朝の予定を入れます。時間になると通知が出て、押すとその日の誕生日の子に会えます。</p>
     <div class="ohayo-row"><label>毎朝 <input type="time" id="ohayoTime" value="${esc(ohayoTime())}" step="300"></label><button class="btn pri" id="ohayoAdd">カレンダーに入れる</button></div>
   </section>
@@ -353,7 +353,7 @@ function renderList(){
   el.innerHTML = `
     <div class="count-row"><span>全 <b>${r.length}</b> 人</span>
       <select id="sort" aria-label="並べ替え"><option value="no"${LS.sort==="no"?" selected":""}>番号順</option><option value="kana"${LS.sort==="kana"?" selected":""}>あいうえお順</option><option value="date"${LS.sort==="date"?" selected":""}>誕生日順</option></select></div>
-    ${r.length? `<div class="grid2">${r.slice(0,LS.shown).map(gcard).join("")}</div>`:`<p class="center muted">見つかりませんでした。条件を変えてみてね。</p>`}
+    ${r.length? `<div class="grid2">${r.slice(0,LS.shown).map(gcard).join("")}</div>`:`<p class="center muted">条件に合う部員がいません。条件を減らしてみてね。</p>`}
     ${r.length>LS.shown? `<div class="center"><button class="btn more" id="more">もっと見る（あと${r.length-LS.shown}人）</button></div>`:""}`;
 }
 function dateNum(c){ const m=(c.date||"").match(/(\d+)月(\d+)日/); return m? +m[1]*100+ +m[2] : 9999; }
@@ -438,7 +438,6 @@ function vGirl(n){
   const fr = friendsOf(c);
   const on = store.get().includes(c.n);
   const prof = [["学年",c.grade],["身長",c.height],["誕生日",c.date],["部活の役割",c.role],["見た目",c.look],["小物",c.acc]].filter(x=>x[1]);
-  const w = wishesOf(c);
   return `
   <a class="back" href="#/girls">‹ 一覧へ</a>
   <section class="card hero2">
@@ -467,7 +466,6 @@ function vGirl(n){
       : `<a class="stone-img" href="#/stone/${encodeURIComponent(c.stone)}" style="--sc:${colorOf(c)};background:linear-gradient(160deg,#fff,${colorOf(c)}44)" aria-label="${esc(c.stone)}のページへ"></a>`; })()}
     <div><h3>${esc(c.stone)}</h3>
       <p class="muted">色：${esc(c.color||"—")}　仲間：${esc(c.group)}</p>
-      ${w.length? `<p><b>言い伝え</b>　${esc(WISH[w[0]].t)}</p>`:""}
     </div></div>
     ${(()=>{ const ph = (window.STONEPH||{})[c.n]; return ph? `<p class="ph-credit">写真：${esc(ph.by)}（<a href="${esc(ph.url)}" target="_blank" rel="noopener">${esc(ph.lic)}</a>・ウィキメディア・コモンズ）。写真は同じ種類の石の一例です</p>`:""; })()}
     ${isArtificial(c)? `<div class="note-art">この子の担当は、人の手でつくられた素材です（天然石ではありません）。</div>`:""}
@@ -508,7 +506,8 @@ function renderStones(){
   let r = stones().filter(s => (!q || s.name.includes(q)) && (!SS.color || s.color===SS.color) && (!SS.wish || WISH[SS.wish].c.includes(s.color)) && (!SS.month || s.list.some(c=>dateNum(c)>=SS.month*100 && dateNum(c)<SS.month*100+100)));
   const el = document.getElementById("slist"); if(!el) return;
   el.innerHTML = `<div class="count-row"><span>全 <b>${r.length}</b> 種類の石</span>${(SS.color||SS.wish||SS.month)?`<button class="chip" id="sclear">条件をクリア</button>`:""}</div>
-  ${r.length? `<div class="grid3">${r.map(s=>`<a class="scard" href="#/stone/${encodeURIComponent(s.name)}"><div class="stone-img" style="--sc:${colorOf(s.rep)};background:linear-gradient(160deg,#fff,${colorOf(s.rep)}55)"></div>${pic(s.rep,"face")}<b>${esc(s.name)}</b></a>`).join("")}</div>`:`<p class="center muted">見つかりませんでした。</p>`}`;
+  ${SS.wish? `<p class="muted">${esc(WISH[SS.wish].t)}</p>`:""}
+  ${r.length? `<div class="grid3">${r.map(s=>`<a class="scard" href="#/stone/${encodeURIComponent(s.name)}"><div class="stone-img" style="--sc:${colorOf(s.rep)};background:linear-gradient(160deg,#fff,${colorOf(s.rep)}55)"></div>${pic(s.rep,"face")}<b>${esc(s.name)}</b></a>`).join("")}</div>`:`<p class="center muted">該当する石がありません。条件を変えてみてね。</p>`}`;
 }
 function vStone(name){
   const s = stones().find(x=>x.name===name); if(!s) return vNotFound();
@@ -520,7 +519,7 @@ function vStone(name){
     <div class="stone-img" style="--sc:${colorOf(c)};background:linear-gradient(160deg,#fff,${colorOf(c)}55)"></div>
     <div><h2 style="font-size:24px">${esc(s.name)}</h2><p class="muted">色：${esc(c.color||"—")}<br>仲間：${esc(c.group)}</p></div></div>
     ${(()=>{const h=s.list.find(x=>x.n>200&&x.hook);return h? `<p><b>特徴</b>　${esc(clean(h.hook).split("。")[0])}。</p>`:"";})()}
-    ${w.length? `<p><b>言い伝え</b>　${w.map(x=>esc(WISH[x].t)).slice(0,2).join("")}</p><p class="muted">願い事：${w.join("・")}</p>`:""}
+    ${w.length? `<p class="muted">願い事：${w.join("・")}</p>`:""}
     ${isArtificial(c)? `<div class="note-art">人の手でつくられた素材です（天然石ではありません）。</div>`:""}
   </section>
   <div class="stock-link" data-stock-stone="${esc(s.name)}"></div>
