@@ -99,3 +99,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 #mine .meter.under #fuel{background:linear-gradient(#d6efff,#5aa9ff)}
 #mine .meter.under strong{color:#a9d6ff}
 @media(max-width:340px){#mine .hint{font-size:12.5px}}
+
+/* 静かな道案内。選択中の金色とは枠と矢印でも区別する。 */
+#mine .choices button.rescue-cue{background:#164754;border-color:#94f9ea;box-shadow:0 0 0 2px #164754,0 0 0 4px #94f9ea;color:white}
+#mine .choices button.rescue-cue small::before{content:"▼ "}
+#mine .shaft.rescue-cue{border-inline:3px solid #94f9ea;background:linear-gradient(#94f9ea28,#94f9ea50,transparent)}

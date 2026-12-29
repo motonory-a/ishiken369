@@ -181,8 +181,21 @@
     }
   }
 
+  // Count the first visible rescue choice, not an earlier attempt that ran out of light.
+  const cueKey='hakkutsu-rescue-cue-v1';
+  let cueSeen=false, rescueLane=-1;
+  function firstRescue() {
+    if (cueSeen || game.row.id!==1 || game.row.event || game.round!==game.row.terrain.length) return;
+    const side=game.targets.findIndex(t=>t.kind==='friend');
+    if (side!==0 && side!==2) return;
+    cueSeen=true;
+    try { if(storage?.getItem(cueKey)==='1') return; } catch {}
+    rescueLane=side;
+    try { storage?.setItem(cueKey,'1'); } catch {} // Keep the in-page guard even if storage is full.
+  }
   function start(row) {
     if (!available().includes(row)) return menu();
+    rescueLane=-1;
     game = new Run(row,level);
     paused = false;
     last = performance.now();
@@ -241,6 +254,7 @@
       const t=game.targets[i];
       $('label'+i).textContent=t.groups.length>1?t.groups.length+'連鎖'+(t.rocks?'＋岩':''):labels[t.kind];
     });
+    firstRescue();
     choose(game.lane);
     draw();
   }
@@ -248,6 +262,11 @@
     if (paused || game.phase!=='fall') return;
     game.choose(i);
     lanes.forEach((_,j)=>{
+      if (rescueLane!==-1) {
+        const mark=j===rescueLane && j!==game.lane;
+        $('lane'+j).classList.toggle('rescue-cue',mark);
+        $('path'+j).classList.toggle('rescue-cue',mark);
+      }
       $('lane'+j).setAttribute('aria-pressed',String(j===game.lane));
       $('path'+j).classList.toggle('on',j===game.lane);
     });
@@ -259,6 +278,8 @@
     const goal=game.row.goal;
     const rule=game.row.event?.rule;
     $('hint').textContent =
+      rescueLane!==-1 ? (game.lane===rescueLane ? '仲間の道を選んだよ！' :
+        rescueLane===0 ? '← 左の仲間の道を押そう' : '右の仲間の道を押そう →') :
       goal.type==='large' && game.large<goal.count && game.targets.some(t=>t.kind==='large')?'大結晶をくだこう！':
       goal.type==='crack' && game.cracks<goal.count && game.targets.some(t=>t.rocks)?'ひび岩に光がとどく道へ！':
       goal.type==='crack' && game.cracks>=goal.count?'ひび岩を'+goal.count+'つ割った！ 灯りを守って最下層へ':
