@@ -4,7 +4,9 @@ const fs=require("node:fs"),path=require("node:path"),http=require("node:http");
 const {gzipSync}=require("node:zlib"),assert=require("node:assert/strict");
 const {execFileSync}=require("node:child_process");
 const root=path.resolve(__dirname,"..");
-const hold=process.argv.includes('--hold-app');
+const mix=process.argv.includes('--mix');
+const hold=mix||process.argv.includes('--hold-app');
+if(mix&&!process.argv.some(a=>/^[0-9a-f]{7,40}$/.test(a))) throw Error("Specify the old commit SHA for --mix");
 const ref=process.argv.slice(2).find(s=>!s.startsWith('--')), old=new Map(), cache=new Map();
 if(ref)for(const file of ["index.html","app.js"]){
   old.set(file,execFileSync("git",["show",ref+":"+file],{cwd:root}));
@@ -20,7 +22,8 @@ const serve=http.createServer((req,res)=>{
   const type=({html:"text/html",js:"text/javascript",css:"text/css",json:"application/json",svg:"image/svg+xml",jpg:"image/jpeg"})[ext]||"image/"+ext;
   const compress=/^(html|css|js|json)$/.test(ext);
   if(!cache.has(u.pathname)){
-    const data=(version==="before"&&old.get(name))||fs.readFileSync(file);
+    const previous=version==="before"||(version==="oldJS"&&name==="app.js")||(version==="oldHTML"&&name==="index.html");
+    const data=(previous&&old.get(name))||fs.readFileSync(file);
     cache.set(u.pathname,compress?gzipSync(data,{level:6}):data);
   }
   res.writeHead(200,{"Content-Type":type,"Cache-Control":"no-store",...(compress?{"Content-Encoding":"gzip"}:{})});
@@ -33,7 +36,7 @@ const serve=http.createServer((req,res)=>{
   const stats={};
   const openedImmediately=p=>p.evaluate(()=>!drawer.hidden&&menuBtn.getAttribute("aria-expanded")==="true");
   async function run(version,i){
-    const ctx=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true,serviceWorkers:"block"});
+    const ctx=await browser.newContext({viewport:{width:mix?[320,390,430][i]:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true,serviceWorkers:"block"});
     const p=await ctx.newPage(),errors=[];
     p.on("pageerror",err=>errors.push(err.message));
     try{
@@ -66,14 +69,17 @@ const serve=http.createServer((req,res)=>{
       assert(xy);await p.touchscreen.tap(...xy);
       if(hold){
         await p.waitForFunction(()=>window.early===true);
-        assert.equal(await openedImmediately(p),version==="after");
+        assert.equal(await openedImmediately(p),version==="after"||version==="oldJS");
       }
       release();
       await p.waitForLoadState("load");await p.waitForTimeout(120);
       const opened=()=>p.evaluate(()=>!drawer.hidden&&menuBtn.getAttribute("aria-expanded")==="true"&&drawer.getBoundingClientRect().height>0);
       const hit=await opened(),early=await p.evaluate(()=>window.early);
+      if(mix)assert.equal(hit,version==="after"||version==="oldJS",version+" after render");
       if(!hit)await p.touchscreen.tap(...xy);
       assert(await opened(),"再タップでも開かなかった");
+      await p.keyboard.press("Escape");assert(!await opened());
+      await p.touchscreen.tap(...xy);assert(await opened(),version+" tap");
       await p.keyboard.press("Escape");assert(!await opened());
       await p.locator("#menuBtn").press("Enter");assert(await opened());
       await p.locator('#drawer a[href="#/quiz"]').tap();
@@ -85,6 +91,10 @@ const serve=http.createServer((req,res)=>{
     }finally{await ctx.close()}
   }
   try{
+    if(mix){
+      for(let i=0;i<3;i++)for(const version of ["oldJS","oldHTML","before","after"])await run(version,i);
+      console.log(JSON.stringify(stats));return;
+    }
     for(let i=0;i<20;i++)for(const v of ref?(i%2?["after","before"]:["before","after"]):["after"])await run(v,i);
     console.log(JSON.stringify(stats));assert.equal(stats.after.opened,20);
   }finally{await browser.close();serve.close()}

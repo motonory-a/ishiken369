@@ -81,29 +81,36 @@
 <nav class="drawer" id="drawer" hidden>
   <a href="#/">ホーム</a><a href="#/girls">女の子から探す</a><a href="#/stones">石から探す</a><a href="#/quiz">質問から探す</a><a href="#/oshi">推しベスト5</a><a href="#/calendar">誕生日カレンダー</a><a href="#/manga">4コマ漫画</a><a href="#/about">いしけん！について</a>
 </nav>
+<main id="app" tabindex="-1"></main>
 <script>
-// 一覧データより先に動かす。初回描画やインストール案内の再描画でも開いたままにする。
+// 一覧データを待たずに操作を受け、初回描画で app.js（旧キャッシュを含む）に引き継ぐ。
 (() => {
   const button = document.getElementById("menuBtn");
   const panel = document.getElementById("drawer");
-  function show(open) {
+  let open = false;
+  function show(next) {
+    open = next;
     panel.hidden = !open;
     button.setAttribute("aria-expanded", String(open));
   }
-  button.onclick = () => show(panel.hidden);
-  panel.addEventListener("click", e => {
-    if (e.target.closest("a")) show(false);
+  const toggle = () => show(!open);
+  const escape = e => { if (e.key === "Escape" && open) { show(false); button.focus(); } };
+  const close = () => show(false);
+  button.addEventListener("click", toggle);
+  panel.addEventListener("click", close);
+  document.addEventListener("keydown", escape);
+  window.addEventListener("hashchange", close);
+  const ready = new MutationObserver(() => {
+    ready.disconnect();
+    button.removeEventListener("click", toggle);
+    panel.removeEventListener("click", close);
+    document.removeEventListener("keydown", escape);
+    window.removeEventListener("hashchange", close);
+    show(open); // 旧版の初回描画が勝手に閉じた場合も、利用者の選択を保つ。
   });
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && !panel.hidden) {
-      show(false);
-      button.focus({preventScroll:true});
-    }
-  });
-  window.addEventListener("hashchange", () => show(false));
+  ready.observe(document.getElementById("app"), {childList:true});
 })();
 </script>
-<main id="app" tabindex="-1"></main>
 <section id="faq" aria-labelledby="faq-heading">
 <h2 id="faq-heading">よくある質問</h2>
 <details><summary>初めて見るときはどこから探せますか？</summary><p>「女の子から探す」で369人の部員の一覧を見られます。好きな天然石がある方は「石から探す」を開いてください。</p></details>

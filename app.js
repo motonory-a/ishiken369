@@ -1076,18 +1076,14 @@ document.addEventListener("input", e=>{
   if(e.target.id==="sq"){ SS.q = e.target.value; renderStones(); }
 });
 document.addEventListener("change", e=>{ if(e.target.id==="sort"){ LS.sort = e.target.value; renderList(); } });
-// 古いHTMLがキャッシュされていた時だけ、ここで開閉を補う。
-const menuBtn = document.getElementById("menuBtn");
-if (!menuBtn.onclick) {
-  const drawer = document.getElementById("drawer");
-  function toggle(open) {
-    drawer.hidden = !open;
-    menuBtn.setAttribute("aria-expanded", String(open));
-  }
-  menuBtn.onclick = () => toggle(drawer.hidden);
-  document.addEventListener("keydown", e => { if (e.key === "Escape") toggle(false); });
-  window.addEventListener("hashchange", () => toggle(false));
-}
+const menuBtn = document.getElementById("menuBtn"), drawer = document.getElementById("drawer");
+function closeMenu(){ drawer.hidden = true; menuBtn.setAttribute("aria-expanded","false"); }
+menuBtn.addEventListener("click", ()=>{ drawer.hidden = !drawer.hidden; menuBtn.setAttribute("aria-expanded", String(!drawer.hidden)); });
+drawer.addEventListener("click", e=>{ if(e.target.closest("a")) closeMenu(); });
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape" && !drawer.hidden){ closeMenu(); menuBtn.focus({preventScroll:true}); }
+});
+window.addEventListener("hashchange", closeMenu);
 window.addEventListener("hashchange", route);
 route();
 })();
