@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const labels={b:'誕生日',g:'見つめる'};
-  window.mountMemberVideos=(app,member)=>{
+  window.mountMemberVideos=(app,member,base='./')=>{
     const types=window.MEMBER_VIDEOS?.[member.n];
     const hero=app.querySelector('.hero2');
     if (!hero || !['b','g','bg'].includes(types)) return;
@@ -74,7 +74,7 @@
         // On a stalled connection close the player and reveal the existing portrait.
         timer=setTimeout(()=>finish('読み込みに時間がかかるため、写真に戻りました。'),slow()?3500:10000);
         video.muted=true;
-        video.src='video/'+kind+id+'.mp4';
+        video.src=base+'video/'+kind+id+'.mp4';
         video.play().catch(e=>{if(seq===serial&&!ended&&e.name!=='NotAllowedError')failed()});
       };
       window.addEventListener('hashchange',leave);

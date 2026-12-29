@@ -11,7 +11,7 @@ const one = (html, re, what, p) => { const m = [...html.matchAll(re)]; assert.eq
 // 1. 作り直しても同じ（古いままのページが無い）
 execFileSync(process.execPath, [path.join(root, "tools/build_zukan.cjs"), "--check"], { cwd: root, stdio: "pipe" });
 
-const pages = z.pages();
+const pages = z.pages().filter(([p])=>p.startsWith("zukan/"));
 const members = pages.filter(([p]) => /^zukan\/\d{3}\/$/.test(p));
 assert.equal(members.length, 369);
 assert.equal(pages.length, 369 + 30);
