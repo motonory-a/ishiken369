@@ -163,7 +163,9 @@ with sync_playwright() as pw:
         p.evaluate(finish,plans[3]);p.wait_for_timeout(730);p.tap('#next');p.wait_for_selector('#pit')
         check(f'{w} 3面の成功から4面へ進む',p.inner_text('.hud .eyebrow').startswith('4') and p.inner_text('#progress').startswith('1 /'))
         keys=p.evaluate("Object.keys(localStorage).sort()")
-        check(f'{w} 保存の鍵は増えても季節の形のまま',all(k in saved or k.startswith('season.v1.') for k in keys),keys)
+        cue='hakkutsu-rescue-cue-v1'
+        check(f'{w} 初回案内の印は1のみ',p.evaluate("k=>localStorage.getItem(k)",cue)=='1')
+        check(f'{w} 初回案内以外で増えた鍵は季節の形のまま',all(k in saved or k==cue or k.startswith('season.v1.') for k in keys),keys)
         check(f'{w} 画面の誤りなし',not errors,errors[:2])
         p.close()
     browser.close()
