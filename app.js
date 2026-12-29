@@ -859,7 +859,6 @@ function route(){
   document.querySelectorAll(".tabs a").forEach(x=>x.classList.toggle("on", x.dataset.tab===tab));
   const c = p==="girl" && BY.get(+a);
   document.title = p==="manga" ? "4コマ漫画｜いしけん！〜天然石研究部〜" : c ? `${c.name}（${c.stone}）｜いしけん！〜天然石研究部〜` : homeTitle;
-  closeMenu();
   if(location.hash==="#faq") document.getElementById("faq").scrollIntoView();
   else if(!route.keep) window.scrollTo(0,0);
   route.keep = false;
@@ -1077,10 +1076,18 @@ document.addEventListener("input", e=>{
   if(e.target.id==="sq"){ SS.q = e.target.value; renderStones(); }
 });
 document.addEventListener("change", e=>{ if(e.target.id==="sort"){ LS.sort = e.target.value; renderList(); } });
-const menuBtn = document.getElementById("menuBtn"), drawer = document.getElementById("drawer");
-function closeMenu(){ drawer.hidden = true; menuBtn.setAttribute("aria-expanded","false"); }
-menuBtn.addEventListener("click", ()=>{ drawer.hidden = !drawer.hidden; menuBtn.setAttribute("aria-expanded", String(!drawer.hidden)); });
-document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeMenu(); });
+// 古いHTMLがキャッシュされていた時だけ、ここで開閉を補う。
+const menuBtn = document.getElementById("menuBtn");
+if (!menuBtn.onclick) {
+  const drawer = document.getElementById("drawer");
+  function toggle(open) {
+    drawer.hidden = !open;
+    menuBtn.setAttribute("aria-expanded", String(open));
+  }
+  menuBtn.onclick = () => toggle(drawer.hidden);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") toggle(false); });
+  window.addEventListener("hashchange", () => toggle(false));
+}
 window.addEventListener("hashchange", route);
 route();
 })();

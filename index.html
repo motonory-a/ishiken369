@@ -76,11 +76,33 @@
   <a href="#/" class="logo" aria-label="いしけん！ホームへ">
     <img class="logo-img" src="img/logo.webp" alt="いしけん！〜天然石研究部〜" width="1200" height="400">
   </a>
-  <button class="menu-btn" id="menuBtn" aria-label="メニュー" aria-expanded="false"><span></span><span></span><span></span></button>
+  <button class="menu-btn" id="menuBtn" aria-controls="drawer" aria-label="メニュー" aria-expanded="false"><span></span><span></span><span></span></button>
 </header>
 <nav class="drawer" id="drawer" hidden>
   <a href="#/">ホーム</a><a href="#/girls">女の子から探す</a><a href="#/stones">石から探す</a><a href="#/quiz">質問から探す</a><a href="#/oshi">推しベスト5</a><a href="#/calendar">誕生日カレンダー</a><a href="#/manga">4コマ漫画</a><a href="#/about">いしけん！について</a>
 </nav>
+<script>
+// 一覧データより先に動かす。初回描画やインストール案内の再描画でも開いたままにする。
+(() => {
+  const button = document.getElementById("menuBtn");
+  const panel = document.getElementById("drawer");
+  function show(open) {
+    panel.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+  }
+  button.onclick = () => show(panel.hidden);
+  panel.addEventListener("click", e => {
+    if (e.target.closest("a")) show(false);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !panel.hidden) {
+      show(false);
+      button.focus({preventScroll:true});
+    }
+  });
+  window.addEventListener("hashchange", () => show(false));
+})();
+</script>
 <main id="app" tabindex="-1"></main>
 <section id="faq" aria-labelledby="faq-heading">
 <h2 id="faq-heading">よくある質問</h2>
