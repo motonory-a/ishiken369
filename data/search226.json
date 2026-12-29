@@ -1,0 +1,638 @@
+[
+  {
+    "id": 1,
+    "term": "天然石 種類",
+    "page": "stones/",
+    "primary": true
+  },
+  {
+    "id": 2,
+    "term": "天然石 種類一覧",
+    "page": "stones/",
+    "primary": false,
+    "alternative": "天然石の種類一覧"
+  },
+  {
+    "id": 3,
+    "term": "天然石 種類 意味",
+    "page": "stones/",
+    "primary": false,
+    "alternative": "天然石の種類と名前の意味"
+  },
+  {
+    "id": 4,
+    "term": "天然石 種類 わからない",
+    "page": "stones/",
+    "primary": false,
+    "alternative": "天然石の種類がわからないとき"
+  },
+  {
+    "id": 5,
+    "term": "天然石 種類 色",
+    "page": "stones/",
+    "primary": false,
+    "alternative": "色から探す天然石の種類"
+  },
+  {
+    "id": 6,
+    "term": "天然石 種類 調べ 方",
+    "page": "stones/",
+    "primary": false,
+    "alternative": "天然石の種類の調べ方"
+  },
+  {
+    "id": 7,
+    "term": "天然石 種類 見分け方",
+    "page": "stones/",
+    "primary": false,
+    "alternative": "天然石の見分け方と限界"
+  },
+  {
+    "id": 8,
+    "term": "天然石 色",
+    "page": "color/",
+    "primary": true
+  },
+  {
+    "id": 9,
+    "term": "天然石 色 意味",
+    "page": "color/",
+    "primary": false,
+    "alternative": "天然石の色と意味"
+  },
+  {
+    "id": 10,
+    "term": "天然石 色変わる",
+    "page": "color/",
+    "primary": false,
+    "alternative": "天然石の色が変わって見えるとき"
+  },
+  {
+    "id": 11,
+    "term": "天然石 色 一覧",
+    "page": "color/",
+    "primary": false,
+    "alternative": "天然石の色一覧"
+  },
+  {
+    "id": 12,
+    "term": "天然石 色落ち",
+    "page": "color/",
+    "primary": false,
+    "alternative": "天然石の色落ちと扱い方"
+  },
+  {
+    "id": 13,
+    "term": "天然石 青",
+    "page": "color/blue/",
+    "primary": true
+  },
+  {
+    "id": 14,
+    "term": "天然石 赤",
+    "page": "color/red/",
+    "primary": true
+  },
+  {
+    "id": 15,
+    "term": "天然石 緑",
+    "page": "color/green/",
+    "primary": true
+  },
+  {
+    "id": 16,
+    "term": "天然石 ピンク",
+    "page": "color/pink/",
+    "primary": true
+  },
+  {
+    "id": 17,
+    "term": "天然石 黄色",
+    "page": "color/yellow/",
+    "primary": true
+  },
+  {
+    "id": 18,
+    "term": "天然石 水色",
+    "page": "color/lightblue/",
+    "primary": true
+  },
+  {
+    "id": 19,
+    "term": "天然石 紫",
+    "page": "color/purple/",
+    "primary": true
+  },
+  {
+    "id": 20,
+    "term": "天然石 白",
+    "page": "color/white/",
+    "primary": true
+  },
+  {
+    "id": 21,
+    "term": "天然石 黒",
+    "page": "color/black/",
+    "primary": true
+  },
+  {
+    "id": 22,
+    "term": "天然石 オレンジ",
+    "page": "color/orange/",
+    "primary": true
+  },
+  {
+    "id": 23,
+    "term": "天然石 透明",
+    "page": "color/clear/",
+    "primary": true
+  },
+  {
+    "id": 24,
+    "term": "天然石 茶色",
+    "page": "color/brown/",
+    "primary": true
+  },
+  {
+    "id": 25,
+    "term": "天然石 虹色",
+    "page": "color/rainbow/",
+    "primary": true
+  },
+  {
+    "id": 26,
+    "term": "誕生日石",
+    "page": "birthday/",
+    "primary": true
+  },
+  {
+    "id": 27,
+    "term": "誕生日石 一覧",
+    "page": "birthday/",
+    "primary": false,
+    "alternative": "部員の誕生日石一覧"
+  },
+  {
+    "id": 28,
+    "term": "誕生日石 月",
+    "page": "birthday/",
+    "primary": false,
+    "alternative": "誕生日石を月で探す"
+  },
+  {
+    "id": 29,
+    "term": "誕生日石 正しい",
+    "page": "birthday/",
+    "primary": false,
+    "alternative": "正しい誕生日石は一つ？"
+  },
+  {
+    "id": 30,
+    "term": "1月 誕生日石",
+    "page": "birthday/01/",
+    "primary": true
+  },
+  {
+    "id": 31,
+    "term": "2月 誕生日石",
+    "page": "birthday/02/",
+    "primary": true
+  },
+  {
+    "id": 32,
+    "term": "3月 誕生日石",
+    "page": "birthday/03/",
+    "primary": true
+  },
+  {
+    "id": 33,
+    "term": "4月 誕生日石",
+    "page": "birthday/04/",
+    "primary": true
+  },
+  {
+    "id": 34,
+    "term": "5月 誕生日石",
+    "page": "birthday/05/",
+    "primary": true
+  },
+  {
+    "id": 35,
+    "term": "6月 誕生日石",
+    "page": "birthday/06/",
+    "primary": true
+  },
+  {
+    "id": 36,
+    "term": "7月 誕生日石",
+    "page": "birthday/07/",
+    "primary": true
+  },
+  {
+    "id": 37,
+    "term": "8月 誕生日石",
+    "page": "birthday/08/",
+    "primary": true
+  },
+  {
+    "id": 38,
+    "term": "9月 誕生日石",
+    "page": "birthday/09/",
+    "primary": true
+  },
+  {
+    "id": 39,
+    "term": "誕生石 1月",
+    "page": "100/",
+    "primary": true
+  },
+  {
+    "id": 40,
+    "term": "誕生石 2月",
+    "page": "002/",
+    "primary": false,
+    "alternative": "2月の誕生石"
+  },
+  {
+    "id": 41,
+    "term": "誕生石 3月",
+    "page": "085/",
+    "primary": true
+  },
+  {
+    "id": 42,
+    "term": "誕生石 4月",
+    "page": "084/",
+    "primary": true
+  },
+  {
+    "id": 43,
+    "term": "誕生石 5月",
+    "page": "086/",
+    "primary": true
+  },
+  {
+    "id": 44,
+    "term": "誕生石 6月",
+    "page": "069/",
+    "primary": true
+  },
+  {
+    "id": 45,
+    "term": "誕生石 7月",
+    "page": "091/",
+    "primary": true
+  },
+  {
+    "id": 46,
+    "term": "誕生石 8月",
+    "page": "129/",
+    "primary": true
+  },
+  {
+    "id": 47,
+    "term": "誕生石 9月",
+    "page": "092/",
+    "primary": true
+  },
+  {
+    "id": 48,
+    "term": "誕生石 10月",
+    "page": "140/",
+    "primary": true
+  },
+  {
+    "id": 49,
+    "term": "誕生石 11月",
+    "page": "134/",
+    "primary": true
+  },
+  {
+    "id": 50,
+    "term": "誕生石 12月",
+    "page": "115/",
+    "primary": true
+  },
+  {
+    "id": 51,
+    "term": "推し石",
+    "page": "stones/",
+    "primary": false,
+    "alternative": "推し石を探す"
+  },
+  {
+    "id": 52,
+    "term": "推し活 天然石",
+    "page": "color/",
+    "primary": false,
+    "alternative": "推し活の天然石を色から選ぶ"
+  },
+  {
+    "id": 53,
+    "term": "推し活 パワーストーン",
+    "page": "stones/",
+    "primary": false,
+    "alternative": "推し活で選ぶパワーストーン"
+  },
+  {
+    "id": 54,
+    "term": "推し 誕生石",
+    "page": "birthday/",
+    "primary": false,
+    "alternative": "推しの誕生石と誕生日"
+  },
+  {
+    "id": 55,
+    "term": "推しカラー 一覧",
+    "page": "color/",
+    "primary": false,
+    "alternative": "推しカラー一覧"
+  },
+  {
+    "id": 56,
+    "term": "推し色 アクセサリー",
+    "page": "color/",
+    "primary": false,
+    "alternative": "推し色のアクセサリーを考える"
+  },
+  {
+    "id": 57,
+    "term": "神社 天然石",
+    "page": "stones/",
+    "primary": false,
+    "alternative": "神社で見る天然石の名前"
+  },
+  {
+    "id": 58,
+    "term": "神社 天然石 ブレスレット",
+    "page": "stones/",
+    "primary": false,
+    "alternative": "神社の天然石ブレスレットと素材名"
+  },
+  {
+    "id": 59,
+    "term": "神社 お守り 石",
+    "page": "stones/",
+    "primary": false,
+    "alternative": "神社のお守りに使われる石"
+  },
+  {
+    "id": 60,
+    "term": "神社 水晶ブレスレット",
+    "page": "001/",
+    "primary": false,
+    "alternative": "神社の水晶ブレスレットと丸玉"
+  },
+  {
+    "id": 61,
+    "term": "神社 水晶",
+    "page": "001/",
+    "primary": false,
+    "alternative": "神社で見かける水晶"
+  },
+  {
+    "id": 62,
+    "term": "神社 水晶 お守り",
+    "page": "001/",
+    "primary": false,
+    "alternative": "神社の水晶のお守りと素材"
+  },
+  {
+    "id": 63,
+    "term": "神社 水晶 玉",
+    "page": "001/",
+    "primary": false,
+    "alternative": "神社の水晶玉と透明度"
+  },
+  {
+    "id": 64,
+    "term": "神社 水晶 本物",
+    "page": "001/",
+    "primary": false,
+    "alternative": "神社の水晶は見た目で本物とわかる？"
+  },
+  {
+    "id": 65,
+    "term": "神社 パワーストーン",
+    "page": "stones/",
+    "primary": false,
+    "alternative": "神社のパワーストーンと石の名前"
+  },
+  {
+    "id": 66,
+    "term": "神社 勾玉",
+    "page": "204/",
+    "primary": false,
+    "alternative": "神社の勾玉と素材"
+  },
+  {
+    "id": 67,
+    "term": "神社 勾玉 お守り",
+    "page": "204/",
+    "primary": false,
+    "alternative": "神社の勾玉のお守り"
+  },
+  {
+    "id": 68,
+    "term": "神社 勾玉 意味",
+    "page": "204/",
+    "primary": false,
+    "alternative": "神社の勾玉の形と意味"
+  },
+  {
+    "id": 69,
+    "term": "神社 翡翠",
+    "page": "204/",
+    "primary": true
+  },
+  {
+    "id": 70,
+    "term": "神社 翡翠 ブレスレット",
+    "page": "204/",
+    "primary": false,
+    "alternative": "神社の翡翠ブレスレットと産地表示"
+  },
+  {
+    "id": 71,
+    "term": "神社 石 種類",
+    "page": "stones/",
+    "primary": false,
+    "alternative": "神社で見る石の種類"
+  },
+  {
+    "id": 72,
+    "term": "神社 石 名前",
+    "page": "stones/",
+    "primary": false,
+    "alternative": "神社の石の名前の調べ方"
+  },
+  {
+    "id": 73,
+    "term": "神社 石 持ち帰る",
+    "page": "stones/",
+    "primary": false,
+    "alternative": "神社の石は持ち帰っていい？"
+  },
+  {
+    "id": 74,
+    "term": "水晶 英語",
+    "page": "001/",
+    "primary": true
+  },
+  {
+    "id": 75,
+    "term": "ラピスラズリとは",
+    "page": "006/",
+    "primary": true
+  },
+  {
+    "id": 76,
+    "term": "アメジスト 英語",
+    "page": "002/",
+    "primary": true
+  },
+  {
+    "id": 77,
+    "term": "ローズクォーツとは",
+    "page": "003/",
+    "primary": true
+  },
+  {
+    "id": 78,
+    "term": "ルチルクォーツ 英語",
+    "page": "005/",
+    "primary": true
+  },
+  {
+    "id": 79,
+    "term": "アメトリンとは",
+    "page": "009/",
+    "primary": true
+  },
+  {
+    "id": 80,
+    "term": "モリオン 英語",
+    "page": "010/",
+    "primary": true
+  },
+  {
+    "id": 81,
+    "term": "ミルキークォーツとは",
+    "page": "011/",
+    "primary": true
+  },
+  {
+    "id": 82,
+    "term": "ラベンダーアメジスト アメジスト 違い",
+    "page": "012/",
+    "primary": true
+  },
+  {
+    "id": 83,
+    "term": "ピンクアメジストとは",
+    "page": "013/",
+    "primary": true
+  },
+  {
+    "id": 84,
+    "term": "ファントムクォーツとは",
+    "page": "014/",
+    "primary": true
+  },
+  {
+    "id": 85,
+    "term": "ガーデンクォーツとは",
+    "page": "015/",
+    "primary": true
+  },
+  {
+    "id": 86,
+    "term": "ヘマタイトインクォーツとは",
+    "page": "017/",
+    "primary": true
+  },
+  {
+    "id": 87,
+    "term": "ハーキマー水晶とは",
+    "page": "018/",
+    "primary": true
+  },
+  {
+    "id": 88,
+    "term": "アイリスクォーツとは",
+    "page": "019/",
+    "primary": true
+  },
+  {
+    "id": 89,
+    "term": "レッドクォーツとは",
+    "page": "020/",
+    "primary": true
+  },
+  {
+    "id": 90,
+    "term": "タイチンルチルクォーツとは",
+    "page": "023/",
+    "primary": true
+  },
+  {
+    "id": 91,
+    "term": "プラチナルチルクォーツとは",
+    "page": "024/",
+    "primary": true
+  },
+  {
+    "id": 92,
+    "term": "デュモルチェライトインクォーツ 英語",
+    "page": "027/",
+    "primary": true
+  },
+  {
+    "id": 93,
+    "term": "アクチノライトインクォーツ 硬度",
+    "page": "028/",
+    "primary": true
+  },
+  {
+    "id": 94,
+    "term": "レピドクロサイトインクォーツ 英語",
+    "page": "031/",
+    "primary": true
+  },
+  {
+    "id": 95,
+    "term": "カコクセナイトインクォーツとは",
+    "page": "032/",
+    "primary": true
+  },
+  {
+    "id": 96,
+    "term": "リモナイトインクォーツとは",
+    "page": "033/",
+    "primary": true
+  },
+  {
+    "id": 97,
+    "term": "ギラライトインクォーツ 英語",
+    "page": "035/",
+    "primary": true
+  },
+  {
+    "id": 98,
+    "term": "ホワイトカルセドニーとは",
+    "page": "036/",
+    "primary": true
+  },
+  {
+    "id": 99,
+    "term": "ブルーカルセドニーとは",
+    "page": "037/",
+    "primary": true
+  },
+  {
+    "id": 100,
+    "term": "ピンクカルセドニーとは",
+    "page": "038/",
+    "primary": true
+  }
+]

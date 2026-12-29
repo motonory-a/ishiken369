@@ -1,0 +1,302 @@
+[
+  {
+    "n": 151,
+    "name": "Akina",
+    "stone": "斧石",
+    "body": "生日 12月7日\n\n她手腳太俐落，教人時容易跳步。這次盯著對方的手，才發現自己總會用小指勾一下線。趁還記得，她翻到標牌背面，畫了好大一根小指。",
+    "stoneJa": "アキシナイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 152,
+    "name": "Epina",
+    "stone": "綠簾石",
+    "body": "生日 5月21日\n\n她踏實調查，說起成果卻總輕描淡寫。「試了幾次？到底是幾次？」一張紙上密密麻麻，只有發現小點的地方，周圍特意留得乾乾淨淨。",
+    "stoneJa": "エピドート",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 153,
+    "name": "Yukure",
+    "stone": "藍柱石",
+    "body": "生日 3月12日\n\n她愛整齊，對自己也嚴。今天卻覺得一收好畫，一天就真的結束了。下次再想畫，只要伸手就拿得到鉛筆。",
+    "stoneJa": "ユークレース",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 154,
+    "name": "Fena",
+    "stone": "矽鈹石",
+    "body": "生日 4月15日\n\n她一探險就想多跑幾站。發現反光，正要奔向下一處，卻看到還有人在爬樓梯。最後光是一個地點的心得，就多到滿出原來那個圈。",
+    "stoneJa": "フェナカイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 155,
+    "name": "Petara",
+    "stone": "透鋰長石",
+    "body": "生日 4月16日\n\n她記得大家想去哪，偏偏漏掉自己的願望。畫地圖時，指尖一次次回到同個轉角。對方傾身想聽的模樣太像平常的自己，她還沒說就先笑了。",
+    "stoneJa": "ペタライト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 156,
+    "name": "Sufera",
+    "stone": "榍石",
+    "body": "生日 8月18日\n\n她最愛當場示範，見人分心就緊張。「兩隻手疊起來，只有那裡看不見。」她把雙臂大大打開，從頭慢慢再做一遍。",
+    "stoneJa": "スフェーン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 157,
+    "name": "Sufana",
+    "stone": "閃鋅礦",
+    "body": "生日 12月9日\n\n她講起故事興致一來就滿口答應。光是入口的招呼已經用了不少時間。再試一次，計時的夥伴比出一個圈。連最後的鞠躬都剛好塞進一分鐘！",
+    "stoneJa": "スファレライト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 158,
+    "name": "Sukapi",
+    "stone": "方柱石",
+    "body": "生日 3月14日\n\n她傳話認真，時間地點確認了又確認。走到門口才補一句自己的心情。對方回的「好期待喔」，這句只聽一次就牢牢記住了。",
+    "stoneJa": "スキャポライト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 159,
+    "name": "Besuna",
+    "stone": "符山石",
+    "body": "生日 5月22日\n\n她愛爬山，總比預定多走一段。這次停在平常匆匆經過的轉角，大家都能放下背包。抬頭才發現，從這裡就看得清下一座山。",
+    "stoneJa": "ベスビアナイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 160,
+    "name": "Diona",
+    "stone": "透輝石",
+    "body": "生日 5月23日\n\n她判斷快，解釋卻少了幾句。「這邊是還沒核對的。」大家邊問邊整理，到最後，桌子中央多出一小塊寫著「核對中」的地方。",
+    "stoneJa": "ダイオプサイド",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 161,
+    "name": "Jedi",
+    "stone": "硬玉（翡翠的主要礦物）",
+    "body": "生日 5月24日\n\n她是好面子的學姊，偏偏最後一圈老是左右相反。請學妹再示範一次後，兩人並肩坐好。「這裡，我們再一起請老師教一次吧。」",
+    "stoneJa": "ジェダイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 162,
+    "name": "Nefura",
+    "stone": "軟玉",
+    "body": "生日 5月25日\n\n她平常默默做事，隊伍一堵住就站到桌前。等正前方的椅子空出來，回頭一看，她早已回到後面重新數盒子了。",
+    "stoneJa": "ネフライト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 163,
+    "name": "Karuna",
+    "stone": "方解石",
+    "body": "生日 6月18日\n\n她愛教人，一開口就容易說太久。對方在紙上畫個圈，把石頭挪離線一點，圓圈也變成兩個。這次她托著腮，笑著聽對方把下半段說完。",
+    "stoneJa": "カルサイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 164,
+    "name": "Arana",
+    "stone": "霰石",
+    "body": "生日 12月11日\n\n她忙著替大家張羅，自己卻少了一套工具。有人拿出一枝鉛筆，有人借出暫時用不到的尺。紙上寫完歸還名單，底下終於開始畫自己的畫。",
+    "stoneJa": "アラゴナイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 165,
+    "name": "Serene",
+    "stone": "透石膏",
+    "body": "生日 6月20日\n\n夜裡愛讀書的她習慣把窗邊讓出去。這次兩本書一起留在燈下。讀著讀著，原本隔開的兩個書角輕輕碰在一起。",
+    "stoneJa": "セレナイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 166,
+    "name": "Anju",
+    "stone": "天使石",
+    "body": "生日 3月16日\n\n放學後，最後一個來談心的人都走了，她的雙手還擱在桌上。剛才的煩惱在心裡一遍遍重播。門又開了，對方坐到她面前，把她安慰人的話說給她聽。嘆了口氣，她終於也能說說自己的心事。",
+    "stoneJa": "エンジェライト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 167,
+    "name": "Seresu",
+    "stone": "天青石",
+    "body": "生日 3月18日\n\n本來只想把三顆星連起來，愛聊星星的她卻一路講到天邊泛白。手一放下，才發現有一顆星快看不見了。下一段故事，就留到今晚吧。",
+    "stoneJa": "セレスタイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 168,
+    "name": "Hokuto",
+    "stone": "Hokutolite",
+    "body": "生日 2月15日\n\n照顧大家的湯屋管理員挺直腰桿送客，排好杯子倒茶。怎麼多了一杯？有人雙手捧著茶遞過來。原來算人數時，她又漏了自己。",
+    "stoneJa": "北投石",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 169,
+    "name": "Fosuti",
+    "stone": "磷葉石",
+    "body": "生日 5月26日\n\n工作桌底下翻出小盒子，她看得目不轉睛。大家特地留位子請她坐著看，她反倒提不起勁。讓她幫忙數紙、把紙角對齊，跟大家蹲成一圈，那才有意思。",
+    "stoneJa": "フォスフォフィライト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 170,
+    "name": "Benia",
+    "stone": "藍錐礦",
+    "body": "生日 9月15日\n\n一扇窗、一張工作桌，就是她夢想中的小工坊。害羞地把圖翻面，背後竟寫滿了為展示台練習的簽名。她把圖翻回來，在門口也簽了名。這次寫得大了一點。",
+    "stoneJa": "ベニトアイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 171,
+    "name": "Obina",
+    "stone": "黑曜石",
+    "body": "生日 12月8日\n\n她領路時轉彎轉得太乾脆，跟著走的人連路標都忘了看。回程正站在門口發愁，她又來到身旁，讓你挑方向。只說一句「對了」，就一路陪你走到底。",
+    "stoneJa": "オブシディアン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 172,
+    "name": "Sunora",
+    "stone": "雪花黑曜石",
+    "body": "生日 6月21日\n\n窗外才飄起雪，她已經衝到門口。朋友捨不得離開暖呼呼的社辦，她就在窗下堆起小雪丘。一雙手套一人一隻，剛好戴在互打暗號的那隻手上。",
+    "stoneJa": "スノーフレークオブシディアン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 173,
+    "name": "Goruna",
+    "stone": "金曜石",
+    "body": "生日 11月7日\n\n今天換朋友示範金光怎麼看。她坐在第一排，雙手擱在膝上，忍不住跟著比角度。「再往右一點」還沒出口，金光就亮了。最先拍手的也是她。",
+    "stoneJa": "ゴールデンオブシディアン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 174,
+    "name": "Reira",
+    "stone": "彩虹黑曜石",
+    "body": "生日 10月16日\n\n桌上兩張解說牌，有一張用小字寫著「換個角度，說不定會看到她笑」。她還是初見時那張酷酷的臉。門外一有腳步聲，她立刻把第二張夾進筆記本。",
+    "stoneJa": "レインボーオブシディアン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 175,
+    "name": "Moruda",
+    "stone": "捷克隕石（天然撞擊玻璃）",
+    "body": "生日 5月27日\n\n橡皮擦繞了地球好幾圈，航線都飛出筆記本了。翻頁才看到，還有工具要還！沿著走廊小跑到透出亮光的工坊，她在航線終點寫下「我回來了」。",
+    "stoneJa": "モルダバイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 176,
+    "name": "Ribia",
+    "stone": "利比亞沙漠玻璃",
+    "body": "生日 8月20日\n\n走了老半天，水壺怎麼還跟出門時一樣重？下次規劃路線，她先圈出能坐下喝水的地方，再依照隊伍裡走得最慢的人來估算時間。回家時背包輕多了。",
+    "stoneJa": "リビアングラス",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 177,
+    "name": "Tekuna",
+    "stone": "玻隕石",
+    "body": "生日 12月10日\n\n觀察紀錄第一行還是石頭表面的痕跡，讀到最後竟成了太空旅人的腳印。她重新拿起放大鏡，左頁記看見的，右頁寫想像的。右頁又冒出好多想查的問題。",
+    "stoneJa": "テクタイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 178,
+    "name": "Houka",
+    "stone": "鷹眼石",
+    "body": "生日 9月16日\n\n遠處那隻貓朝哪邊，她看得一清二楚，卻沒注意到今天朋友沒跟來窗邊。這回她往近處看。貓尾巴每甩一下，朋友的嘴角就往上揚一點。",
+    "stoneJa": "ホークスアイ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 179,
+    "name": "Pita",
+    "stone": "彼得石",
+    "body": "生日 11月10日\n\n她正想衝向第一個轉角，朋友拿筆在地圖上圈了一塊。圈裡隨你走！只約好起點、會合處和回程時間。最後把彎彎曲曲的路線畫上去的，正是平常最怕排計畫的她。",
+    "stoneJa": "ピーターサイト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 180,
+    "name": "Rava",
+    "stone": "熔岩石",
+    "body": "生日 12月12日\n\n大湯杓豪邁地轉了一圈，今天卻要試著用小火慢煮。好想掀鍋蓋，好想再攪一下！她忙著排碗、擺筷子。從頭到尾都開大火的，只有她的嗓門。",
+    "stoneJa": "ラバストーン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  }
+]

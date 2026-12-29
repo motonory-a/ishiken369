@@ -20,9 +20,34 @@ const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
 /* ---------- データを読む ---------- */
 const box = { window: {} };
 vm.createContext(box);
-for (const f of ["data/chars.js", "data/images.js", "data/stone_photos.js"]) vm.runInContext(read(f), box, { filename: f });
+for (const f of ["data/chars.js", "data/images.js", "data/stone_photos.js", "data/videos.js"]) vm.runInContext(read(f), box, { filename: f });
 const C = box.window.CHARS, IMG = box.window.IMAGES, STONEPH = box.window.STONEPH || {};
+// First 30 approved profiles, pinned so adding a new video never removes a page.
+const pilot = new Set([1,3,4,6,7,10,12,13,14,15,16,19,20,21,23,27,29,31,38,39,43,45,46,47,52,53,54,56,57,63]);
 const BY = new Map(C.map(c => [c.n, c]));
+const readings = require("../data/readings.json");
+const readingByNumber = new Map();
+for (const item of readings) {
+  const matches = C.filter(c => c.stone === item.stone && item.body.join("").includes(c.name));
+  if (matches.length !== 1 || readingByNumber.has(matches[0].n) || !item.sources.length)
+    throw Error("担当・出典を確認: "+item.stone);
+  readingByNumber.set(matches[0].n,item);
+}
+function reading(c) {
+  const r = readingByNumber.get(c.n);
+  if (!r) return "";
+  const peers = r.exercise ? [...readingByNumber].filter(([n,x])=>n!==c.n && x.exercise===r.exercise) : [];
+  if (r.exercise && peers.length!==2) throw Error("比較課題 "+r.exercise);
+  return `<section class="card pad" id="reading">
+<h2>${esc(c.stone)}｜${esc(r.title)}</h2>
+${r.body.map(p=>`<p>${esc(p)}</p>`).join("\n")}
+<p>色や形だけでは種類・産地・加工の有無は確定できません。手入れは加工や金具に合わせ、お店の説明を優先してください。</p>
+<p>資料　${r.sources.map(([label,url])=>{
+  if(new URL(url).protocol!=="https:") throw Error(url);
+  return `<a href="${esc(url)}">${esc(label)}</a>`;
+}).join(" ／ ")}</p>
+${peers.length ? `<nav>同じ観察を別の石で試す　${peers.map(([n,x])=>`<a href="../${pad3(n)}/#reading">${esc(x.stone)}</a>`).join(" ／ ")}</nav>` : ""}<a href="#main">担当の${esc(c.name)}を見る ↑</a></section>`;
+}
 
 const appJs = read("app.js");
 function pick(re, what) { const m = appJs.match(re); if (!m) throw new Error("app.js から読めません: " + what); return m[1]; }
@@ -135,6 +160,16 @@ function crumbs(list) {
 function shell({ p, title, desc, image, imageAlt, graph, body, crumb }) {
   const depth = p.split("/").filter(Boolean).length;
   const R = "../".repeat(depth);
+  const no=Number(p.split("/")[1]);
+  const focus=require("./search226.cjs")(p,BY.get(no),readingByNumber.get(no));
+  let content=body(R);
+  if(focus){
+    title=focus.subject+"｜"+title;
+    const prefix=focus.subject+"。"+focus.summary;
+    desc=prefix+desc.split("。").filter(Boolean).reduce((out,line)=>prefix.length+out.length+line.length<130?out+line+"。":out,"");
+    graph=graph.map(x=>x.description?{...x,description:desc}:x);
+    content=content.replace("</h1>",()=>`<small style="display:block;font-size:.72em">${esc(focus.subject)}</small></h1><p class="zk-focus">${esc(focus.summary)}</p>`);
+  }
   const img = image || "img/icon/icon-512.png";
   const size = image ? [480, 480] : [512, 512];
   return `<!DOCTYPE html>
@@ -180,7 +215,7 @@ ${ld({ "@context": "https://schema.org", "@graph": [WEBSITE, ...graph, crumbs(cr
 </nav>
 <main id="main">
 <nav class="zk-crumb" aria-label="現在の場所"><ol>${crumb.map(([name, cp], i) => i === crumb.length - 1 ? `<li aria-current="page">${esc(name)}</li>` : `<li><a href="${R}${cp}">${esc(name)}</a></li>`).join("")}</ol></nav>
-${body(R)}
+${content}
 </main>
 <footer class="ft">
   <p>${esc(SITE_NAME)}</p>
@@ -196,7 +231,10 @@ ${body(R)}
   <a href="${R}#/oshi"><i class="ic ic-heart"></i>推しベスト5</a>
   <a href="${R}zukan/birthday/"><i class="ic ic-cal"></i>誕生月</a>
 </nav>
-<script defer src="${R}zukan/zukan.js"></script>
+<script defer src="${R}zukan/zukan.js"></script>${pilot.has(no) && box.window.MEMBER_VIDEOS[no] ? `
+<script defer src="${R}data/videos.js"></script>
+<script defer src="${R}member-video.js"></script>
+<script defer src="${R}zukan/watch.js" data-member="${no}"></script>` : ""}
 </body>
 </html>
 `;
@@ -263,7 +301,7 @@ ${intro(c).map(t => `<p>${esc(t)}</p>`).join("\n")}
   ${ph ? `<p class="ph-credit">写真：${esc(ph.by)}（<a href="${esc(ph.url)}" target="_blank" rel="noopener">${esc(ph.lic)}</a>・ウィキメディア・コモンズ）。写真は同じ種類の石の一例です。</p>` : ""}
   ${/加工石と人工素材/.test(c.group) ? `<div class="note-art">この子の担当は「加工石と人工素材」の仲間です。人の手で加工した石や、人の手でつくった素材が入っています。</div>` : ""}
 </div>
-${talkBlock(c)}
+${talkBlock(c)}${reading(c)}
 <h2 class="sec-t">似た石の子</h2>
 <ul class="zk-list">${sim.map(o => row(o.c, R, o.why)).join("")}</ul>
 <p class="zk-more"><a class="btn" href="${R}#/girl/${c.n}">絵をもっと見る・推しに登録 ›</a></p>
@@ -362,7 +400,7 @@ ${noColor.length ? `<h2 class="sec-t">色分けがまだの子</h2><p class="mut
     }));
   }
   for (const c of C) out.push(memberPage(c));
-  return out;
+  return require("./intl.cjs").translate(out,C,SITE);
 }
 
 /* ---------- 書き出し ---------- */
@@ -375,7 +413,7 @@ function build() {
   // sitemap: zukan/ 以外の行は今のまま残す。zukan/ は中身が変わったページだけ日付を新しくする
   const oldMap = fs.existsSync(path.join(ROOT, "sitemap.xml")) ? read("sitemap.xml") : "";
   const oldRows = [...oldMap.matchAll(/^\s*<url>.*<\/url>\s*$/gm)].map(m => m[0].trim());
-  const keep = oldRows.filter(r => !r.includes(`<loc>${SITE}zukan/`));
+  const keep = oldRows.filter(r => !["","en/","zh-hant/"].some(l=>r.includes(`<loc>${SITE}${l}zukan/`)));
   const oldDate = new Map(oldRows.map(r => [(/<loc>([^<]+)<\/loc>/.exec(r) || [])[1], (/<lastmod>([^<]+)<\/lastmod>/.exec(r) || [])[1]]));
   let changed = 0; const diff = [];
   const rows = [];
@@ -391,13 +429,14 @@ function build() {
   const stale = [];
   const walk = d => { for (const e of fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }) : []) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (e.name === "index.html") { const rel = path.relative(ROOT, d).split(path.sep).join("/") + "/"; if (!seen.has(rel)) stale.push(rel); } } };
   walk(path.join(ROOT, "zukan"));
+  for(const lang of ["en","zh-hant"]) walk(path.join(ROOT,lang,"zukan"));
   if (!CHECK) for (const s of stale) fs.rmSync(path.join(ROOT, s, "index.html"));
   const map = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...keep, ...rows].map(r => "  " + r).join("\n")}\n</urlset>\n`;
   const mapSame = map === oldMap;
   if (!mapSame && !CHECK) fs.writeFileSync(path.join(ROOT, "sitemap.xml"), map);
   const ms = Number(process.hrtime.bigint() - t0) / 1e6;
   const bytes = out.reduce((n, [, h]) => n + Buffer.byteLength(h), 0);
-  console.log(`${CHECK ? "点検" : "作成"}: ${out.length}ページ（部員${C.length}・一覧${out.length - C.length}） / 合計${(bytes / 1024 / 1024).toFixed(2)}MB / 変わった${changed}・消す${stale.length} / sitemap ${keep.length + rows.length}行${mapSame ? "" : "（更新）"} / ${ms.toFixed(0)}ms`);
+  console.log(`${CHECK ? "点検" : "作成"}: ${out.length}ページ（日本語部員${C.length}・日本語一覧30・外国語${out.length - C.length - 30}） / 合計${(bytes / 1024 / 1024).toFixed(2)}MB / 変わった${changed}・消す${stale.length} / sitemap ${keep.length + rows.length}行${mapSame ? "" : "（更新）"} / ${ms.toFixed(0)}ms`);
   if (CHECK && (changed || stale.length || !mapSame)) { console.log("古いまま: " + [...diff, ...stale].slice(0, 10).join(" ") + (mapSame ? "" : " sitemap.xml") + "\n→ node tools/build_zukan.cjs を実行してください"); process.exit(1); }
 }
 if (require.main === module) build();

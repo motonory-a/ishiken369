@@ -2,7 +2,9 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const S=require('./season');
-const table=require('./seasons.json').concat(require('../_checks/next-season.json'));
+const table=require('./seasons.json').slice();
+const legacy=require('../_checks/next-season.json');
+table.push({...legacy,games:{kororin:legacy.games.kororin}});
 const time=day=>Date.parse(day+'T12:00:00+09:00');
 function storage(mode){
   const data=new Map();
