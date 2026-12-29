@@ -17,7 +17,7 @@
       const next = [];
       for (const from of groups[groups.length - 1]) {
         for (const c of cells) {
-          if (seen.has(c) || c.kind !== 'gem' || c.color !== from.color) continue;
+          if (seen.has(c) || c.kind !== 'gem' || c.color !== from.color && !c.wild && !from.wild) continue;
           if (Math.abs(from.x-c.x) + Math.abs(from.y-c.y) !== 1) continue;
           seen.add(c);
           next.push(c);
@@ -30,7 +30,7 @@
 
   // A wave of light also splits any cracked rock beside it, one beat later.
   function spread(cells, groups) {
-    const rocks = cells.filter(c => c.kind === 'crack');
+    const rocks = cells.filter(c => c.kind === 'crack' || c.kind === 'cage');
     if (!rocks.length || !groups.length) return groups;
     const out = groups.map(g => g.slice()), seen = new Set();
     for (let k=0; k<out.length; k++) {
@@ -73,6 +73,8 @@
       this.max = this.m.lamp + Math.min(Math.max(0,level),this.m.upgradeCap)*this.m.extraPerLevel;
       this.lamp = this.max*(this.m.startLamp ?? 100)/100;
       this.triples = this.large = this.cracks = 0;
+      this.sets = this.rainbows = this.darks = this.longs = 0;
+      this.tray = [];
       this.best = this.saved = this.time = this.round = 0;
       if (row.event?.rule.course) {
         this.course=row.terrain.slice();
@@ -91,6 +93,8 @@
       this.lane = 1;
       this.phase = 'fall';
       this.elapsed = this.chain = this.beats = 0;
+      this.freed = 0;
+      this.filled = false;
       this.cells = [];
       this.effects = [];
       this.round++;
@@ -113,8 +117,13 @@
           // Side lanes point the shape at the middle. The middle lane picks a side.
           const shape = shapes[Math.floor(this.rand()*shapes.length)];
           const side = i === 0 ? 1 : i === 2 ? -1 : this.rand()<.5 ? 1 : -1;
-          for (const [dx,y] of shape.gems) this.cells.push({kind:'gem',color,x:x+side*dx,y});
-          this.cells.push({kind:'crack',x:x+side*shape.rock[0],y:shape.rock[1]});
+          // 3つ目の印: 'r' 虹(どの色ともつながる)、'k' 黒水晶(灯りを吸う)、数字はとなりの道の色。
+          const n = this.m.colors.length;
+          for (const [dx,y,tag] of shape.gems) this.cells.push(
+            tag === 'r' ? {kind:'gem',color:21,wild:true,x:x+side*dx,y} :
+            tag === 'k' ? {kind:'gem',color:19,dark:true,x:x+side*dx,y} :
+            {kind:'gem',color:tag ? this.m.colors[((i+this.round+side*tag)%n+n)%n] : color,x:x+side*dx,y});
+          if (shape.rock) this.cells.push({kind:shape.cage?'cage':'crack',x:x+side*shape.rock[0],y:shape.rock[1]});
         } else if (kind === 'long' || kind === 'vein' || kind === 'single' || kind === 'pair') {
           const patterns = this.m.veins;
           const pattern = kind === 'long' ? this.m.long : kind === 'single' ? [[0,0]] : kind === 'pair' ? [[0,0],[0,1]] : patterns[Math.floor(this.rand()*patterns.length)];
@@ -124,7 +133,10 @@
       // Colours differ per lane, so waiting for every lane changes no gem wave.
       this.targets = kinds.map((kind,i) => {
         const groups = spread(this.cells,waves(this.cells,lanes[i]));
-        return {kind,groups,rocks:groups.flat().filter(c => c.kind === 'crack').length};
+        const all = groups.flat(), count = f => all.filter(f).length;
+        return {kind,groups,rocks:count(c => c.kind === 'crack'),cages:count(c => c.kind === 'cage'),
+          wilds:count(c => c.wild),darks:count(c => c.dark),
+          color:groups.length && !groups[0][0].wild && !groups[0][0].dark ? groups[0][0].color : null};
       });
     }
     get percent() {
@@ -132,6 +144,8 @@
       return this.row.goal.lampPercent ? Math.floor(value+1e-9) : Math.ceil(value);
     }
     get target() { return this.targets[this.lane]; }
+    // 灯りが線より下の間は、左右の道が暗くて見えない(選ぶ事はできる)。
+    get blind() { return !!this.m.dimBelow && this.percent < this.m.dimBelow; }
     get stars() {
       if (!this.clear) return 0;
       return 1 + Number(this.row.goal.type==='chain' ? this.triples>=this.row.reward.triples : this.best >= this.row.reward.chain) +
@@ -144,7 +158,10 @@
       this.phase = 'done';
       const goal=this.row.goal;
       const met=goal.type==='triples' ? this.triples>=goal.count :
-        goal.type==='chain' ? this.best>=goal.count :
+        goal.type==='chain' ? (goal.times ? this.longs>=goal.times && (!goal.lampPercent || this.percent>=goal.lampPercent) : this.best>=goal.count) :
+        goal.type==='colors' ? this.sets>=goal.count :
+        goal.type==='rainbow' ? this.rainbows>=goal.count :
+        goal.type==='dark' ? this.darks>=goal.count :
         goal.type==='large' ? this.large>=goal.count && this.percent>=goal.lampPercent :
         goal.type==='lamp' ? this.percent>=goal.lampPercent :
         goal.type==='crack' ? this.cracks>=goal.count :
@@ -178,21 +195,93 @@
       while (this.beats < this.target.groups.length && this.elapsed >= this.beats*m.beat) {
         const group = this.target.groups[this.beats++];
         this.effects.push({group, at:this.elapsed});
-        const rocks = group.filter(c => c.kind === 'crack').length;
+        const count = f => group.filter(f).length;
+        const rocks = count(c => c.kind === 'crack'), cages = count(c => c.kind === 'cage'), darks = count(c => c.dark);
         this.cracks += rocks;
-        this.lamp = Math.min(this.max,this.lamp+(group.length-rocks)*m.crystal+rocks*(m.crackLamp||0));
+        this.saved += cages;
+        this.freed += cages;
+        this.darks += darks;
+        this.rainbows += count(c => c.wild);
+        this.lamp = Math.max(0,Math.min(this.max,this.lamp+(group.length-rocks-cages-darks)*m.crystal+
+          rocks*(m.crackLamp||0)-darks*(m.darkCost||0)));
         this.chain = this.beats;
         if (this.beats === 3) this.triples++;
+        const goal = this.row.goal;
+        if (goal.type === 'chain' && goal.times && this.beats === goal.count) this.longs++;
+        // 3連鎖に届いた時、その色がまだ箱に無ければ入る。3色そろうと1セット。
+        if (goal.type === 'colors' && this.beats === 3 && this.target.color !== null && !this.tray.includes(this.target.color)) {
+          this.tray.push(this.target.color);
+          this.filled = true;
+          if (this.tray.length === m.colors.length) {
+            this.sets++;
+            this.tray = [];
+            this.lamp = Math.min(this.max,this.lamp+(m.setLamp||0));
+          }
+        }
         this.best = Math.max(this.best,this.chain);
       }
-      if (this.elapsed >= Math.max(m.settle,this.target.groups.length*m.beat)) this.after();
+      if (this.elapsed >= Math.max(m.settle,this.target.groups.length*m.beat)) {
+        // ひび岩の中の仲間に光が届いたら、救出の場面をはさむ。
+        if (this.freed && this.phase === 'break' && this.lamp) {
+          this.phase = 'rescue';
+          this.elapsed = this.freed = 0;
+        } else this.after();
+      }
     }
     after() {
       if (this.round >= this.row.terrain.length || !this.lamp) this.finish();
       else this.next();
     }
   }
-  const api = {active, waves, spread, Run, lanes, seasonStage};
+  // クリアと星の控え。保存できない端末ではこの画面の間だけ覚える。読むたびに端末の中身と合わせ、
+  // 面ごとに星の多いほうを残す(別のタブや古い版が書いた分を消さない・足し算もしない)。
+  function progress(store, key = 'season.v1.hakkutsu.stages') {
+    const db = () => typeof store === 'function' ? store() : store;
+    const memory = {};
+    let locked = false;
+    const better = (a,b) => !a || b.stars > a.stars || b.stars === a.stars && b.rev > a.rev ? b : a;
+    function clean(s) {
+      const out = {};
+      if (s && typeof s === 'object') for (const [id,r] of Object.entries(s)) {
+        if (Number.isInteger(r?.stars) && r.stars >= 1 && r.stars <= 3)
+          out[id] = {rev:Number.isInteger(r.rev) ? r.rev : 1, stars:r.stars};
+      }
+      return out;
+    }
+    // {s, ok}: ok=false は端末が読めない時。
+    function stored() {
+      let raw;
+      try { raw = db().getItem(key); } catch { return {s:{}, ok:false}; }
+      if (raw == null) return {s:{}, ok:true};
+      try {
+        const data = JSON.parse(raw);
+        if (!Number.isInteger(data?.v) || data.v < 1) throw Error('形がちがう');
+        // 先の版が書いた控えは読むだけ。こちらの形で上書きしない。
+        locked = data.v > 1;
+        return {s:clean(data.s), ok:true};
+      } catch {
+        // こわれた控えは別の鍵へ1回だけ写してから、新しく書けるようにする。
+        try { if (db().getItem(key+'.bad') == null) db().setItem(key+'.bad',raw); } catch {}
+        return {s:{}, ok:true};
+      }
+    }
+    function merged(s) {
+      const out = {...s};
+      for (const [id,r] of Object.entries(memory)) out[id] = better(out[id],r);
+      return out;
+    }
+    const all = () => merged(stored().s);
+    function save(id, rev, stars) {
+      if (!Number.isInteger(stars) || stars < 1 || stars > 3) return 'ignored';
+      memory[id] = better(memory[id],{rev:Number.isInteger(rev) ? rev : 1, stars});
+      const now = stored();
+      if (!now.ok || locked) return 'session';
+      try { db().setItem(key,JSON.stringify({v:1, s:merged(now.s)})); return 'saved'; }
+      catch { return 'session'; }
+    }
+    return {all, save};
+  }
+  const api = {active, waves, spread, Run, lanes, seasonStage, progress};
   if (typeof module !== 'undefined') module.exports = api;
   else root.Excavation = api;
 })(globalThis);

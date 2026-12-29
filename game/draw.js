@@ -95,7 +95,12 @@ const Draw = (() => {
     if (bg.length && was === S * dpr) PAL.forEach((p, L) => back(L)); else build(); // 高さだけ変わったとき(アドレス欄の出入り)は背景だけ作る
   }
   pic.parts.onload = () => { if (W) gems(); }; for (let L = 0; L < 7; L++) pic['b' + L].onload = () => { if (W) back(L); };
-  pic.parts.src = 'img/parts.webp'; pic.p2.src = 'img/parts2.webp'; for (let i = 0; i < 7; i++) pic['b' + i].src = `img/lay${i}.webp`;
+  pic.parts.src = 'img/parts.webp'; pic.p2.src = 'img/parts2.webp'; // Preload only the current and next visible strata, including demo runs.
+  function warm(L) {
+    const tile = pic['b' + L];
+    if (tile && !tile.src) tile.src = `img/lay${L}.webp`;
+  }
+  warm(0);
   new ResizeObserver(resize).observe(cv);
 
   /* ---- 火花など ---- */
@@ -199,7 +204,7 @@ const Draw = (() => {
     cx.save(); cx.translate(ox, oy);
     const solid = q => q && q.t && q.t !== 'O' && q.t !== 'N' && q.t !== 'B' && q.t !== 'P', gl = [];
     for (let r = r0; r <= r1; r++) {
-      const L = layerAt(r), y = r * S, row = g.rows[r]; const sc = scene[L], sk = SW / W, sy = (y - .5 + oy) * sk;
+      const L = layerAt(r), y = r * S, row = g.rows[r]; warm(L); warm(L + 1); const sc = scene[L], sk = SW / W, sy = (y - .5 + oy) * sk;
       if (!sc || sy < 0 || sy + (S + 1) * sk > sc.height) cx.drawImage(bg[L], 0, (r % 7) * S * dpr, W * dpr, S * dpr, -1, y - .5, W + 2, S + 1); if (sc) { const a = Math.max(0, sy), z = Math.min(sc.height, sy + (S + 1) * sk); if (z > a) cx.drawImage(sc, 0, a, SW, z - a, -1, a / sk - oy, W + 2, (z - a) / sk); }
       for (let c = 0; c < COLS; c++) {
         const q = row[c], x = c * S; if (q.w && !q.t) { cx.fillStyle = '#7fdcff'; cx.globalAlpha = .26; cx.fillRect(x, y - .5, S, S + 1); cx.fillStyle = '#ffffff'; cx.globalAlpha = .5; for (let i = 0; i < 4; i++) { const u = (tm * 2.6 + i * .37 + c * .2) % 1; cx.fillRect(x + S * (.12 + i * .23), y + S * u * .7, S * .05, S * .32); } cx.globalAlpha = 1; } if (!q.t) continue;
