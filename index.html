@@ -76,12 +76,41 @@
   <a href="#/" class="logo" aria-label="いしけん！ホームへ">
     <img class="logo-img" src="img/logo.webp" alt="いしけん！〜天然石研究部〜" width="1200" height="400">
   </a>
-  <button class="menu-btn" id="menuBtn" aria-label="メニュー" aria-expanded="false"><span></span><span></span><span></span></button>
+  <button class="menu-btn" id="menuBtn" aria-controls="drawer" aria-label="メニュー" aria-expanded="false"><span></span><span></span><span></span></button>
 </header>
 <nav class="drawer" id="drawer" hidden>
   <a href="#/">ホーム</a><a href="#/girls">女の子から探す</a><a href="#/stones">石から探す</a><a href="#/quiz">質問から探す</a><a href="#/oshi">推しベスト5</a><a href="#/calendar">誕生日カレンダー</a><a href="#/manga">4コマ漫画</a><a href="#/about">いしけん！について</a>
 </nav>
 <main id="app" tabindex="-1"></main>
+<script>
+// 一覧データを待たずに操作を受け、初回描画で app.js（旧キャッシュを含む）に引き継ぐ。
+(() => {
+  const button = document.getElementById("menuBtn");
+  const panel = document.getElementById("drawer");
+  let open = false;
+  function show(next) {
+    open = next;
+    panel.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+  }
+  const toggle = () => show(!open);
+  const escape = e => { if (e.key === "Escape" && open) { show(false); button.focus(); } };
+  const close = () => show(false);
+  button.addEventListener("click", toggle);
+  panel.addEventListener("click", close);
+  document.addEventListener("keydown", escape);
+  window.addEventListener("hashchange", close);
+  const ready = new MutationObserver(() => {
+    ready.disconnect();
+    button.removeEventListener("click", toggle);
+    panel.removeEventListener("click", close);
+    document.removeEventListener("keydown", escape);
+    window.removeEventListener("hashchange", close);
+    show(open); // 旧版の初回描画が勝手に閉じた場合も、利用者の選択を保つ。
+  });
+  ready.observe(document.getElementById("app"), {childList:true});
+})();
+</script>
 <section id="faq" aria-labelledby="faq-heading">
 <h2 id="faq-heading">よくある質問</h2>
 <details><summary>初めて見るときはどこから探せますか？</summary><p>「女の子から探す」で369人の部員の一覧を見られます。好きな天然石がある方は「石から探す」を開いてください。</p></details>

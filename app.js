@@ -859,7 +859,6 @@ function route(){
   document.querySelectorAll(".tabs a").forEach(x=>x.classList.toggle("on", x.dataset.tab===tab));
   const c = p==="girl" && BY.get(+a);
   document.title = p==="manga" ? "4コマ漫画｜いしけん！〜天然石研究部〜" : c ? `${c.name}（${c.stone}）｜いしけん！〜天然石研究部〜` : homeTitle;
-  closeMenu();
   if(location.hash==="#faq") document.getElementById("faq").scrollIntoView();
   else if(!route.keep) window.scrollTo(0,0);
   route.keep = false;
@@ -1080,7 +1079,11 @@ document.addEventListener("change", e=>{ if(e.target.id==="sort"){ LS.sort = e.t
 const menuBtn = document.getElementById("menuBtn"), drawer = document.getElementById("drawer");
 function closeMenu(){ drawer.hidden = true; menuBtn.setAttribute("aria-expanded","false"); }
 menuBtn.addEventListener("click", ()=>{ drawer.hidden = !drawer.hidden; menuBtn.setAttribute("aria-expanded", String(!drawer.hidden)); });
-document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeMenu(); });
+drawer.addEventListener("click", e=>{ if(e.target.closest("a")) closeMenu(); });
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape" && !drawer.hidden){ closeMenu(); menuBtn.focus({preventScroll:true}); }
+});
+window.addEventListener("hashchange", closeMenu);
 window.addEventListener("hashchange", route);
 route();
 })();
