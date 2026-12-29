@@ -1,0 +1,24 @@
+OK cached date rolls over JST 360
+OK art 360
+OK next lane 360
+OK first taps blocked 360
+OK play again 360
+OK rescue and award 360
+OK 369m 360
+OK no page errors 360
+OK cached date rolls over JST 393
+OK art 393
+OK next lane 393
+OK first taps blocked 393
+OK play again 393
+OK rescue and award 393
+OK 369m 393
+OK no page errors 393
+OK cached date rolls over JST 320
+OK art 320
+OK next lane 320
+OK first taps blocked 320
+OK play again 320
+OK rescue and award 320
+OK 369m 320
+OK no page errors 320

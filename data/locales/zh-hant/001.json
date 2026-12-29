@@ -1,0 +1,302 @@
+[
+  {
+    "n": 1,
+    "name": "Sui",
+    "stone": "白水晶",
+    "body": "生日 4月2日\n\n「剛才的水晶呢？」總把別人擺在前面的她拉緊量繩。其實是自己悄悄把水晶收在櫃檯底下。「我只是……還想多看一下。」這回她把試作品放在自己看得最清楚的地方。",
+    "stoneJa": "水晶",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 2,
+    "name": "Ameria",
+    "stone": "紫水晶",
+    "body": "生日 2月1日\n\n沉著的副社長不太會說心裡話。社員練習打結時才發現，旁邊另有個小結擋著珠子。「是讓我打錯幾次都沒關係嗎？」她又排了一次早就整齊的工具，輕輕點頭。",
+    "stoneJa": "アメジスト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 3,
+    "name": "Roze",
+    "stone": "粉晶",
+    "body": "生日 7月2日\n\n最會替人包禮物的她，偏偏不會開口請人幫忙。等社辦只剩兩個人，她遞出盒子。「也幫我包一份好嗎？」明明知道裡面是什麼，兩手還是早早就伸出去了。",
+    "stoneJa": "ローズクォーツ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 4,
+    "name": "Torana",
+    "stone": "虎眼石",
+    "body": "生日 2月3日\n\n好勝的行動派最怕被看見失手。本來想等大家走了再偷偷修，最後卻堅持親手把那盒虎眼石搬起來試試。這次搬起來，終於不響了。",
+    "stoneJa": "タイガーアイ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 5,
+    "name": "Rutica",
+    "stone": "金紅石髮晶",
+    "body": "生日 8月3日\n\n台前一個漂亮轉身，背後得重來幾次？她試著彎腰、縮小步伐，回頭再笑一次。等到真的笑開，連原本在練習鞠躬都忘了。",
+    "stoneJa": "ルチルクォーツ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 6,
+    "name": "Ruri",
+    "stone": "青金石",
+    "body": "生日 9月2日\n\n聊到喜歡的事她就停不下來。看到對方鉛筆不動了，才趕緊問「我講太快了嗎？」最後兩人決定一起替星座取名，兩個人一起取的名字，誰也捨不得拆開。",
+    "stoneJa": "ラピスラズリ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 7,
+    "name": "Moka",
+    "stone": "茶晶",
+    "body": "生日 11月4日\n\n一路上她都在聽。直到並肩走出社辦，身旁傳來一句「那妳呢？」她慢慢說起今天不太順利的事。這次換別人用她熟悉的語氣輕輕應聲。",
+    "stoneJa": "スモーキークォーツ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 8,
+    "name": "Shitora",
+    "stone": "黃水晶",
+    "body": "生日 8月2日\n\n精打細算的她把行程排得滿滿，唯獨空下一格。「妳說想慢慢挑嘛。」三顆深淺不同的黃水晶排開。那格最先填上的，竟是挑完的時間。",
+    "stoneJa": "シトリン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 9,
+    "name": "Yuhi",
+    "stone": "紫黃晶",
+    "body": "生日 8月4日\n\n她既信直覺又想講道理，把石頭轉半圈又轉回去。位置都定好了，還是忍不住再走回走廊，看一眼邊緣映出的那抹顏色。",
+    "stoneJa": "アメトリン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 10,
+    "name": "Kuroe",
+    "stone": "墨晶",
+    "body": "生日 1月4日\n\n她話少又正經，乍看有點嚴肅。窗外小鳥歪著頭，回過神來，連旁邊的社員都歪成同一角度。她又拿白手套遮住了笑。",
+    "stoneJa": "モリオン",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 11,
+    "name": "Miruka",
+    "stone": "乳石英",
+    "body": "生日 4月3日\n\n平時慢悠悠的她，這次堅持先替桌下那顆乳石英找到原來的盒子。她對照配置圖，逐一核對小碟子的位置。等乳白色辮子從桌下探出，大家的手也跟著慢下來了。",
+    "stoneJa": "ミルキークォーツ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 12,
+    "name": "Ravi",
+    "stone": "薰衣草紫水晶",
+    "body": "生日 9月3日\n\n她喜歡音樂，一上台卻會緊張。把細緞帶解開，放在淡紫色水晶旁，輕輕的歌聲終於傳來。直到唱完，誰也沒把椅子轉過去。",
+    "stoneJa": "ラベンダーアメジスト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 13,
+    "name": "Piame",
+    "stone": "Pink Amethyst",
+    "body": "生日 7月4日\n\n連逛攤位都會先恭敬行禮的她，最招架不住流行小物。「我也要一個！」回程時才想起，剛才竟然忘了鞠躬。",
+    "stoneJa": "ピンクアメジスト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 14,
+    "name": "Fana",
+    "stone": "幽靈水晶",
+    "body": "生日 2月5日\n\n她捨不得舊紙上那座山，又怕新紙一蓋就看不見。最後把舊紙墊進要帶走的盒子。往後每次掀蓋，第一眼就能看見那座山。",
+    "stoneJa": "ファントムクォーツ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 15,
+    "name": "Gadi",
+    "stone": "庭園水晶",
+    "body": "生日 5月2日\n\n她澆完水忙著遞茶、調整幼苗，自己的杯子還空著。原來一坐上那張椅子，庭園水晶裡的綠剛好接上窗外的葉尖。「這裡看得到嗎？」",
+    "stoneJa": "ガーデンクォーツ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 16,
+    "name": "Berika",
+    "stone": "草莓晶",
+    "body": "生日 7月6日\n\n點子一個接一個，偏偏實際走起來不太順。她用草莓晶珠在紙上重走一遍。夥伴剛挪好桌子，她已經跑回入口，準備重試第一步。",
+    "stoneJa": "ストロベリークォーツ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 17,
+    "name": "Hamari",
+    "stone": "赤鐵礦共生水晶",
+    "body": "生日 1月7日\n\n她做調查凡事要證據。同樣的紅點換個方向再看，數量沒變。畫進紀錄時，她在圖旁鄭重補上最先發現紅點的那個人的名字。",
+    "stoneJa": "ヘマタイトインクォーツ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 18,
+    "name": "Haruka",
+    "stone": "赫基蒙水晶",
+    "body": "生日 4月5日\n\n愛旅行的她畫回程地圖，彎多到紙都不夠。「所以目的地呢？」她在出發的工坊補上一個圈，把雙尖水晶放上去。「出門時還不知道呢。」",
+    "stoneJa": "ハーキマー水晶",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 19,
+    "name": "Irisu",
+    "stone": "彩虹水晶",
+    "body": "生日 4月8日\n\n她忙著拍照留念，卻被問「當時是什麼表情？」她放下相機，閉起一隻眼。想留下的那一幕就在眼前，桌上只剩背帶還在晃。",
+    "stoneJa": "アイリスクォーツ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 20,
+    "name": "Akari",
+    "stone": "紅石英",
+    "body": "生日 7月3日\n\n嗓門最大的啦啦隊員要怎麼安靜加油？她想出豎起拇指的辦法。下次一要開始，對方就先朝那根拇指會出現的地方看。",
+    "stoneJa": "レッドクォーツ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 21,
+    "name": "Shiruvi",
+    "stone": "銀髮晶",
+    "body": "生日 8月5日\n\n她縫補時連一點點拉扯都放不過。請對方再伸手一次，直到看見拿得到盒子時的笑容，才放心剪斷線。鬆緊剛剛好。",
+    "stoneJa": "シルバールチルクォーツ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 22,
+    "name": "Kurena",
+    "stone": "紅髮晶",
+    "body": "生日 7月5日\n\n熱愛跳舞的她最不會休息。停下來才聽見身旁的呼吸全亂了。這次堅持等到每個人都抬起頭再站起來的，也是她。",
+    "stoneJa": "レッドルチルクォーツ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 23,
+    "name": "Taina",
+    "stone": "鈦晶",
+    "body": "生日 8月6日\n\n大家都靠她統籌，她也什麼都往自己身上攬。「最後的排列可以拜託你嗎？」這次，她用雙手把那張紙好好交了出去。",
+    "stoneJa": "タイチンルチルクォーツ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 24,
+    "name": "Purati",
+    "stone": "Platinum Rutilated Quartz",
+    "body": "生日 8月7日\n\n手藝細緻又怕生的她，看著桌上並排的兩塊小墊子，找不到合適的話。剛才椅子往外挪了多少，這會兒就悄悄挪回來多少。",
+    "stoneJa": "プラチナルチルクォーツ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 25,
+    "name": "Noira",
+    "stone": "黑碧璽共生水晶",
+    "body": "生日 1月10日\n\n說話直爽的編輯讀到一句話：「黑色的紋路，就像鉛筆停下時留下的線」。她寫下「想保留」，想了想，又在底下多寫一行，說明自己喜歡的理由。",
+    "stoneJa": "ブラックトルマリンインクォーツ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 26,
+    "name": "Verune",
+    "stone": "綠碧璽共生水晶",
+    "body": "生日 5月3日\n\n她習慣離人群遠一點，默默看著葉片間的空隙。等大家都看見那道影子，鳥兒振翅飛離樹枝。窗邊響起輕輕的掌聲。",
+    "stoneJa": "グリーントルマリンインクォーツ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 27,
+    "name": "Dyumi",
+    "stone": "藍線石共生水晶",
+    "body": "生日 9月5日\n\n她精於細工，作品完成卻遲遲不敢拿出來。翻到背面、側面都找不到可修的地方。最意外的是，竟有人注意到背後最費工的細節。",
+    "stoneJa": "デュモルチェライトインクォーツ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 28,
+    "name": "Akuti",
+    "stone": "陽起石共生水晶",
+    "body": "生日 5月4日\n\n最會排路線的她反而怕臨時變動。這次拿鉛筆把新轉角畫進去，摺好地圖讓新線朝外。「下次也照計畫繞遠路！」",
+    "stoneJa": "アクチノライトインクォーツ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 29,
+    "name": "Ameruchi",
+    "stone": "Rutile in Amethyst",
+    "body": "生日 9月6日\n\n優雅又好勝的她怎麼試都做不出那個角度。終於俯下身，說出平常最難開口的稱讚。「今天這個最美。美到讓我不甘心呢。」",
+    "stoneJa": "ルチルインアメジスト",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  },
+  {
+    "n": 30,
+    "name": "Paika",
+    "stone": "黃鐵礦共生水晶",
+    "body": "生日 8月9日\n\n她太愛加機關，結果大家忙著玩，漏看了石頭。空抽屜裡一張手繪的石頭圖卻留住了人。她拆下機關，剪了一疊白紙放在抽屜旁。",
+    "stoneJa": "パイライトインクォーツ",
+    "source": "ZUKAN-TW-TEXT-273",
+    "reviewed": true,
+    "check": "TW-TEXT-CHECK-286"
+  }
+]

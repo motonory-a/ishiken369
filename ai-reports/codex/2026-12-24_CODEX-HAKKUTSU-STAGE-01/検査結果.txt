@@ -1,0 +1,24 @@
+old 0 straight 11 3.7 98.81 36.33 204.82
+old 0 aim 235 78.3 134.05 81.17 361.25
+play 0 straight 0 0.0 2.00 31.53 0.00
+play 0 aim 300 100.0 4.00 35.53 2.99
+old 8 straight 298 99.3 161.71 40.29 368.91
+old 8 aim 300 100.0 151.68 52.52 369.00
+play 8 straight 0 0.0 2.00 32.83 0.00
+play 8 aim 300 100.0 4.00 35.53 2.99
+beginner, first success at 1/2/3/miss [ 263, 37, 0, 0 ]
+
+JST 25T23:59:59 hidden
+JST 26T00:00:00 visible / started
+JST 27T23:59:59 visible / started
+JST 28T00:00:00 hidden
+
+offline win 35630 ms, external requests 0
+
+original
+original ?stage=0
+original ?stage=2
+393 { x: 0, y: 88, width: 393, height: 170 }
+passed 393 []
+360 { x: 0, y: 88, width: 360, height: 170 }
+passed 360 []

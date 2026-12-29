@@ -1,5 +1,21 @@
 (()=>{
 "use strict";
+// ストアを開けない時も、今読んでいるページと診断結果を保つ。
+document.addEventListener("click", e => {
+  const a = e.target.closest?.("[data-talkbtn],[data-applink],[data-playlink]");
+  if (!a || navigator.onLine !== false) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const box = a.parentElement;
+  if (box.querySelector("[data-talk-offline]")) return;
+  const note = document.createElement("p");
+  note.dataset.talkOffline = "";
+  note.setAttribute("role","status");
+  box.append(note);
+  note.textContent = "電波が届いていません。通信が戻ってから、もう一度お試しください。";
+  window.addEventListener("online", () => note.remove(), {once:true});
+}, true);
+
 const C = window.CHARS || [];
 const IMG = window.IMAGES || {};
 const BY = new Map(C.map(c=>[c.n,c]));
@@ -61,7 +77,7 @@ function pic(c, cls="", full=false){
   const src = full ? mainSrc(c) : bustSrc(c);
   const style = `--c1:${colorOf(c)}55;--c2:${colorOf(c)}cc`;
   const ph = `<div class="ph"${src?' hidden':''}><i></i><b>${esc(c.name.slice(0,1))}</b></div>`;
-  const im = src ? `<img src="${esc(src)}" alt="${esc(c.name)}（${esc(c.stone)}）" loading="lazy" decoding="async" onerror="this.remove();this.nextElementSibling.hidden=false">` : "";
+  const im = src ? `<img src="${esc(src)}" alt="${esc(c.name)}（${esc(c.stone)}）" loading="lazy" decoding="async" onerror="this.nextElementSibling.hidden=false;this.remove()">` : "";
   return `<div class="pic ${cls}" style="${style}">${im}${ph}</div>`;
 }
 function heart(c){ const on = store.get().includes(c.n); return `<button class="heart${on?' on':''}" data-oshi="${c.n}" aria-label="${esc(c.name)}を推しに登録" aria-pressed="${on}"><i></i></button>`; }
@@ -131,10 +147,64 @@ function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navig
 function isAndroid(){ return /android/i.test(navigator.userAgent); }
 const PLAY_URL = "https://play.google.com/store/apps/details?id=jp.co.ryuride.ishikentalk";
 const APPSTORE_URL = "https://apps.apple.com/jp/app/id6848507377";
-function talkCard(){ // アプリの案内。iPhoneはApp Store、AndroidはGoogle Play、パソコンは両方
+function talkLinks(){ // アプリの案内。iPhoneはApp Store、AndroidはGoogle Play、パソコンは両方
   const ap = `<a class="btn pri" href="${APPSTORE_URL}" target="_blank" rel="noopener" data-applink="1">App Storeで見る</a>`, gp = `<a class="btn pri" href="${PLAY_URL}" target="_blank" rel="noopener" data-playlink="1">Google Playで見る</a>`;
-  return `<section class="card pad install-card"><h2 class="sec-t" style="margin-top:0">いしけん！トークで推しと話そう</h2>
-    <p class="muted" style="margin:0 0 8px">推しの子とチャットでおしゃべりできるアプリです。あなたの名前で呼んでくれて、キャラの声も聞けます。無料ではじめられます。</p><div class="row-btns">${isIOS() ? ap : isAndroid() ? gp : ap + gp}</div></section>`;
+  return isIOS() ? ap : isAndroid() ? gp : ap + gp;
+}
+// 見本とホームで、ストアへ進む前の案内をそろえる。
+function talkConditions(){
+  return `<div data-talk-conditions>
+    <p>アプリは13歳以上が対象です。18歳未満の方は、利用前と購入前に保護者の同意が必要です。</p>
+    <p>会話と声の利用には、AIへの送信に同意が必要です。無料では推し1人と文字で話せます。1日の回数には上限があります。</p>
+    <p>アプリ内購入は任意です。月額の部員パスと特別部員は自動更新です。会員は文字や声の回数を追加購入できます。</p>
+  </div>`;
+}
+// 同じ利用条件とストアをホームと図鑑で共有。見本の選択内容は引き継がない。
+function voiceHistory(){
+  return `<p>キャラクターの声は会員特典です。無料でもログインボーナスの分は聞けます。</p>
+      <p>アプリの会話履歴は端末に残ります。話したことの要約は「思い出メモ」としてサーバーに最大90日保存されます。図鑑の会話見本のやりとりは保存しません。</p>`;
+}
+function profileTalk(){
+  return `<div data-talk-guide>
+    <strong>いしけん！トーク（13歳以上）</strong><br>無料で推し1人と文字で話せます。
+    <details><summary>くわしく</summary>
+      ${talkConditions()}
+      <b>声と履歴について</b>
+      ${voiceHistory()}
+    </details>
+    <div class="row-btns">${talkLinks()}</div>
+  </div>`;
+}
+function talkGuide(title="いしけん！トークで推しと話そう"){
+  return `<div data-talk-guide>
+    <h2 class="sec-t" style="margin-top:0">${title}</h2>
+    ${talkConditions()}
+    <details><summary>声と履歴について</summary>
+      ${voiceHistory()}
+    </details>
+    <div class="row-btns">${talkLinks()}</div>
+  </div>`;
+}
+// 診断結果からアプリへ進むボタン。1つだけ出す。
+// iPhoneはApp Store、AndroidはGoogle Play、それ以外は図鑑のページ（両方のストアと利用条件がある）へ。
+// トーク1.2の年齢確認に合わせて表示。入口を止めるときは false。
+const QUIZ_TALK_ON = true;
+function quizTalk(c){
+  if(!QUIZ_TALK_ON) return "";
+  const store = isIOS() ? "app_store" : isAndroid() ? "google_play" : "zukan_page";
+  const href = store==="app_store" ? APPSTORE_URL : store==="google_play" ? PLAY_URL : `zukan/${pad3(c.n)}/#talk`;
+  return `<section class="card pad install-card qr-talk" data-talk-guide aria-label="${esc(c.name)}とアプリで話す">
+    <strong>いしけん！トーク（13歳以上）</strong><br>アプリで${esc(c.name)}を推しに選ぶと、文字で話せます。無料で話せるのは推し1人です。
+    <details><summary>くわしく</summary>
+      ${talkConditions()}
+      <b>声と履歴について</b>
+      ${voiceHistory()}
+    </details>
+    <div class="row-btns"><a class="btn pri wide" href="${href}"${store==="zukan_page"?"":' target="_blank" rel="noopener"'} data-talkbtn="${store}">この子と話す ›</a></div>
+  </section>`;
+}
+function talkCard(){
+  return `<section class="card pad install-card">${talkGuide()}</section>`;
 }
 function installCard(){
   if(isAndroid()) return talkCard();
@@ -148,7 +218,30 @@ function installCard(){
 }
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if(typeof rerender==="function" && (location.hash===""||location.hash==="#/")) rerender(); });
 window.addEventListener("appinstalled", () => { installEvt = null; try{ gtag("event","app_installed"); }catch(e){} toast("ホーム画面に追加しました"); });
-document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-playlink]")){ try{ gtag("event","play_store_click"); }catch(err){} } if(e.target.closest && e.target.closest("[data-applink]")){ try{ gtag("event","app_store_click"); }catch(err){} } });
+document.addEventListener("click", e => {
+  const link=e.target.closest?.("[data-playlink],[data-applink]");
+  if(!link)return;
+  const source=link.closest("[data-sample]")?"sample":link.closest("[data-member-talk]")?"profile":"home";
+  try{
+    gtag("event",link.hasAttribute("data-playlink")?"play_store_click":"app_store_click",{
+      talk_entry:source, page_location:"https://motonory-a.github.io/ishiken369/",
+      page_title:"いしけん！", page_referrer:""
+    });
+  }catch(err){}
+});
+// 「この子と話す」が押された回数。送るのは決まった言葉だけ（診断の答え・誕生日・部員の番号は送らない）。
+document.addEventListener("click", e => {
+  const b=e.target.closest?.("[data-talkbtn]");
+  if(!b)return;
+  const store=["app_store","google_play","zukan_page"].find(x=>x===b.dataset.talkbtn);
+  if(!store)return;
+  try{
+    gtag("event","talk_button_click",{
+      talk_entry:"quiz_result", talk_store:store, page_location:"https://motonory-a.github.io/ishiken369/",
+      page_title:"いしけん！", page_referrer:""
+    });
+  }catch(err){}
+});
 if("serviceWorker" in navigator){ window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(()=>{}); }); }
 try{ if(isStandalone()) gtag("event","open_from_homescreen"); }catch(e){}
 
@@ -161,9 +254,43 @@ function shareCard(){
 }
 
 /* ---------- 画面 ---------- */
-function vHome(){
-  const t = byDate(todayKey());
+function birthdayCard(day=todayKey()){
+  const t = byDate(day);
   const c = t[0] || BY.get(1);
+  return `
+  <section class="card today" data-day="${day}" aria-label="今日の誕生日の子">
+    <div class="today-in">
+      <a href="#/girl/${c.n}">${pic(c)}</a>
+      <div class="today-tx">
+        <span class="today-tag">${t.length? "今日の誕生日の子":"今日の部員"}</span>
+        <h2>${esc(c.name)}</h2>
+        <div class="stone">${esc(c.stone)}</div>
+        <div class="bubble">${esc(greeting(c))}</div>
+        ${t.length>1? `<p class="muted">今日はほかに ${t.slice(1).map(x=>`<a href="#/girl/${x.n}">${esc(x.name)}</a>`).join("・")} も誕生日</p>`:""}
+      </div>
+    </div>
+  </section>
+`;
+}
+
+// 端末の次の午前0時。休止中にタイマーが止まった場合は復帰時にも照合する。
+let birthdayTimer;
+function refreshBirthday(){
+  clearTimeout(birthdayTimer);
+  const now = new Date(), day = todayKey(now);
+  const card = document.querySelector("section.today");
+  if(card && card.dataset.day !== day) card.outerHTML = birthdayCard(day);
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1);
+  birthdayTimer = setTimeout(refreshBirthday, tomorrow-now+50);
+}
+window.addEventListener("pageshow", refreshBirthday);
+window.addEventListener("focus", refreshBirthday);
+document.addEventListener("visibilitychange", () => {
+  if(!document.hidden) refreshBirthday();
+});
+refreshBirthday();
+
+function vHome(){
   const best = store.get();
   let row = "";
   for(let i=0;i<5;i++){
@@ -183,18 +310,7 @@ function vHome(){
   <p class="h-hint">✦ 流れていく部員の中から、気になる子をタップ ✦</p>
   ${IMG.group? `<p class="h-sub"><b data-count="369">369</b>人の部員が、あなたの推しを待っています</p>`:""}
   <div class="h-cta"><a class="btn pri" href="#/quiz">8問で推し診断 ›</a><a class="btn" href="#/girls">369人を見る</a></div>
-  <section class="card today" aria-label="今日の誕生日の子">
-    <div class="today-in">
-      <a href="#/girl/${c.n}">${pic(c)}</a>
-      <div class="today-tx">
-        <span class="today-tag">${t.length? "今日の誕生日の子":"今日の部員"}</span>
-        <h2>${esc(c.name)}</h2>
-        <div class="stone">${esc(c.stone)}</div>
-        <div class="bubble">${esc(greeting(c))}</div>
-        ${t.length>1? `<p class="muted">今日はほかに ${t.slice(1).map(x=>`<a href="#/girl/${x.n}">${esc(x.name)}</a>`).join("・")} も誕生日</p>`:""}
-      </div>
-    </div>
-  </section>
+  ${birthdayCard()}
   <div class="entries">
     <a class="entry e-girls" href="#/girls"><span class="eic"><i class="ic ic-girls"></i></span><span>女の子から探す<small>369人の中からビビッとくる子を</small></span></a>
     <a class="entry e-stones" href="#/stones"><span class="eic"><i class="ic ic-gem"></i></span><span>石から探す<small>好きな色・願い事から</small></span></a>
@@ -242,6 +358,80 @@ function renderList(){
 }
 function dateNum(c){ const m=(c.date||"").match(/(\d+)月(\d+)日/); return m? +m[1]*100+ +m[2] : 9999; }
 
+// 図鑑だけの一往復。選んだ内容はこのカードだけに表示する。
+const samples = new Map([
+  [1, [
+    ["透明な石、何色と合わせる？", "わたし、今日は青！　でも白い糸を通したらどう見えるかも気になるな。"],
+    ["いま何してるの？", "窓ぎわで水晶をくるくる回してたの。机に落ちる光まで動くんだよ。"]
+  ]],
+  [2, [
+    ["紫に合う色は？", "……銀色かな。紫の隣に、ひとつだけ置いてみたい。"],
+    ["いま何してるの？", "部活のしおりを作ってるの。……押し花を入れる場所、ここでいいと思う？"]
+  ]],
+  [3, [
+    ["ピンクの石で何を作る？", "おそろいのしおり！　ねえ、ひもを結ぶとこだけ、ちょっと手伝ってくれる？"],
+    ["いま何してるの？", "みんなの分のお茶をいれてたの。あっ、自分のカップ忘れちゃった！"]
+  ]],
+  [4, [
+    ["金色の線、動いた？", "見えた？　石を傾けるとスッと走るんだ。よし、次は反対から！"],
+    ["いま何してるの？", "石を立てるのに挑戦中！　もう八回倒れたけど、次こそいける！"]
+  ]],
+  [5, [
+    ["金色の針をきれいに撮るには？", "光を横から当ててみて。ふふ、この一枚のために窓辺で三十枚も撮ったの。"],
+    ["いま何してるの？", "展示のリボンを結んでるの。左右ぴったりでしょ？　……五回目でやっとね。"]
+  ]],
+  [6, [
+    ["青い石の金色の点は何？", "黄鉄鉱という鉱物よ。この三つをつないで、二人だけの星座に名前をつけない？"],
+    ["いま何してるの？", "ルーペで石の模様を描き写してるの。ほら、この白いところ、雲みたいでしょう？"]
+  ]]
+]);
+function sampleCard(c){
+  if(!samples.has(c.n)) return `<section class="card pad install-card" data-member-talk>
+    ${profileTalk()}
+  </section>`;
+  return `<section class="card pad install-card" data-member-talk data-sample="${c.n}" aria-label="${esc(c.name)}との会話の見本">
+    <button class="btn wide" data-trial="open" aria-controls="trial" aria-expanded="false">会話の見本を試す</button>
+    <div id="trial" hidden>
+      <p>会話の見本です。選んだ言葉に、用意した返事が出ます。アプリではAIが返事を作ります。</p>
+      <div data-turn></div>
+      <button class="btn wide" data-trial="close">図鑑へ戻る</button>
+    </div>
+  </section>`;
+}
+function showSample(button){
+  const card=button.closest("[data-sample]");
+  const c=BY.get(+card.dataset.sample), lines=samples.get(c.n);
+  const open=card.querySelector('[data-trial="open"]'), panel=card.querySelector("#trial");
+  const turn=card.querySelector("[data-turn]");
+  const action=button.dataset.trial;
+  const close=action==="close" || (button===open && !panel.hidden);
+  open.setAttribute("aria-expanded", String(!close));
+  panel.hidden=close;
+  if(close){
+    turn.replaceChildren();
+    open.focus();
+    open.scrollIntoView({block:"center"});
+    return;
+  }
+  const pair=lines[Number(action)];
+  turn.innerHTML=pair ? `
+    <p>あなた「${esc(pair[0])}」</p>
+    <div class="card res" tabindex="-1">${pic(c)}
+      <div class="res-tx"><b>${esc(c.name)}</b><div class="bubble">${esc(pair[1])}</div></div>
+    </div>
+    ${profileTalk()}
+    <button class="btn wide" data-trial="again">もうひとつ試す</button>` : `
+    <h2 class="sec-t" tabindex="-1">${esc(c.name)}に何を聞く？</h2>
+    <div class="opts">${lines.map(([q],i)=>`<button class="opt" data-trial="${i}">${esc(q)}</button>`).join("")}</div>`;
+  turn.querySelector("[tabindex]").focus({preventScroll:true});
+  // 固定欄の高さは文字サイズで変わる。質問と答えの先頭を欄の下にそろえる。
+  requestAnimationFrame(()=>{
+    if(!panel.isConnected || panel.hidden) return;
+    const top=document.querySelector(".hd").getBoundingClientRect().bottom;
+    scrollBy({top:(pair ? turn : panel).getBoundingClientRect().top-top-10,behavior:"instant"});
+  });
+}
+
 function vGirl(n){
   const c = BY.get(n); if(!c) return vNotFound();
   const v = IMG[c.n]; const scenes = (v && typeof v==="object" && v.scenes) || [];
@@ -264,6 +454,7 @@ function vGirl(n){
     </div>
   </section>
   ${scenes.length? `<h2 class="sec-t">${esc(c.name)}のいろんな顔</h2><div class="scenes">${scenes.map(s=>`<a class="scene" href="${esc(s)}" data-scenezoom="1"><img src="${esc(s)}" alt="${esc(c.name)}のイラスト" loading="lazy"></a>`).join("")}</div>`:""}
+  ${sampleCard(c)}
   <h2 class="sec-t">プロフィール</h2>
   <div class="card pad"><dl class="prof">${prof.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}
     ${c.pers? `<dt>性格</dt><dd>${esc(c.pers)}</dd>`:""}${c.trig? `<dt>成長のきっかけ</dt><dd>${esc(c.trig)}</dd>`:""}</dl></div>
@@ -331,6 +522,7 @@ function vStone(name){
     ${w.length? `<p class="muted">願い事：${w.join("・")}</p>`:""}
     ${isArtificial(c)? `<div class="note-art">人の手でつくられた素材です（天然石ではありません）。</div>`:""}
   </section>
+  <div class="stock-link" data-stock-stone="${esc(s.name)}"></div>
   <h2 class="sec-t">この石の担当の子</h2>
   <div class="grid2">${s.list.map(gcard).join("")}</div>
   <section class="card shop" style="margin-top:16px">${bracelet([colorOf(c),"#ffffff"])}
@@ -455,6 +647,7 @@ function vQuizResult(){
     ${w? `<p class="muted qr-wish">${esc(c.stone)}は「${esc(w)}」の言い伝えがある石です。</p>`:""}
     <div class="row-btns qr-btns"><button class="btn pink" data-oshi-big="${c.n}" aria-pressed="${on}">${on? "♥ 推し登録ずみ":"♡ 推しに登録"}</button><a class="btn" href="#/girl/${c.n}">${esc(c.name)}のページへ ›</a></div>
   </section>
+  ${quizTalk(c)}
 
   ${bday? `<section class="card qr-bday" style="--tc:${colorOf(bday)}"><a class="qr-mpic" href="#/girl/${bday.n}">${pic(bday)}</a><div><span class="qr-kicker">${+QS.bm}月${+QS.bd}日生まれのあなたの</span><b>誕生日石の子</b><div class="qr-bname">${esc(bday.name)}<small>${esc(bday.stone)}</small></div><a class="btn sm" href="#/girl/${bday.n}">会いにいく ›</a></div></section>`:""}
   <section class="card qr-share">
@@ -587,6 +780,55 @@ function vMangaOne(no){
 function vNotFound(){ return `<p class="center" style="margin-top:40px">ページが見つかりませんでした。</p><p class="center"><a class="btn" href="#/">ホームへ</a></p>`; }
 
 /* ---------- ルーター ---------- */
+const homeTitle = document.title;
+let rowObservers = [];
+function watchThumbnails(){
+  rowObservers.forEach(observer=>observer.disconnect());
+  rowObservers = [];
+  function bind(img,done){
+    const button=img.closest('.mq-c');
+    img.onload=()=>{
+      button.disabled=false;
+      done();
+    };
+    img.onerror=()=>{
+      button.textContent=button.getAttribute('aria-label');
+      done();
+    };
+  }
+  const pending=new Set();
+  let busy=0, closed=false;
+  const pump=()=>{
+    while(!closed && busy<2 && pending.size){
+      const img=pending.values().next().value;
+      pending.delete(img);
+      observer.unobserve(img);
+      busy++;
+      bind(img,()=>{busy--;pump()});
+      img.decoding="async";
+      img.fetchPriority="low";
+      img.src=img.dataset.thumb;
+    }
+  };
+  const pictures=app.querySelectorAll(".mq-row img[data-thumb]");
+  if(!pictures.length)return;
+  if(!window.IntersectionObserver){
+    pictures.forEach(img=>{bind(img,()=>{});img.loading="lazy";img.src=img.dataset.thumb});
+    return;
+  }
+  // Observe the viewport as well as the clipped marquee, in either direction.
+  const observer=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      if(isIntersecting) pending.add(target);
+      else pending.delete(target);
+    }
+    pump();
+  });
+  const timer=setTimeout(()=>pictures.forEach(img=>observer.observe(img)),1200);
+  rowObservers.push({disconnect(){
+    closed=true;clearTimeout(timer);observer.disconnect();pending.clear();
+  }});
+}
 function route(){
   const h = decodeURIComponent(location.hash.replace(/^#/,"")) || "/";
   const [, p, a] = h.split("/");
@@ -606,15 +848,19 @@ function route(){
     default: html = vNotFound();
   }
   app.innerHTML = html;
+  window.mountStoneShop?.();
+  if(p==="girl" && BY.has(+a)) window.mountMemberVideos?.(app,BY.get(+a));
+  watchThumbnails();
   document.body.classList.toggle("at-home", !p); topLogoCheck();
   if(!p){ const el=document.querySelector('[data-count]'); if(el){ const to=+el.dataset.count, t0=performance.now(); const step=t=>{ const k=Math.min(1,(t-t0)/1400); el.textContent=Math.round(to*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(step); }; requestAnimationFrame(step); } }
   if(p==="girls") renderList();
   if(p==="stones") renderStones();
   document.querySelectorAll(".tabs a").forEach(x=>x.classList.toggle("on", x.dataset.tab===tab));
   const c = p==="girl" && BY.get(+a);
-  document.title = p==="manga" ? "4コマ漫画｜いしけん！〜天然石研究部〜" : c ? `${c.name}（${c.stone}）｜いしけん！〜天然石研究部〜` : "いしけん！〜天然石研究部〜｜369人の中から推しの石を見つけよう";
+  document.title = p==="manga" ? "4コマ漫画｜いしけん！〜天然石研究部〜" : c ? `${c.name}（${c.stone}）｜いしけん！〜天然石研究部〜` : homeTitle;
   closeMenu();
-  if(!route.keep) window.scrollTo(0,0);
+  if(location.hash==="#faq") document.getElementById("faq").scrollIntoView();
+  else if(!route.keep) window.scrollTo(0,0);
   route.keep = false;
 }
 function rerender(){ const y = scrollY; route.keep = true; route(); scrollTo(0,y); }
@@ -634,12 +880,12 @@ function marqRows(){
   const ROWS = 7, PER = 16; let k = 0, html = "";
   for(let r=0;r<ROWS;r++){
     const row = ns.slice(k, k+PER); k += PER;
-    const cells = row.map(n=>{ const c = BY.get(n); return `<button class="mq-c" data-mq="${n}" aria-label="${esc(c.name)}"><img src="img/thumb/${n}.webp" alt="" loading="eager" decoding="async"></button>`; }).join("");
+    const cells = row.map(n=>{ const c = BY.get(n); return `<button disabled class="mq-c" data-mq="${n}" aria-label="${esc(c.name)}"><img data-thumb="img/thumb/${n}.webp" alt="" decoding="async"></button>`; }).join("");
     html += `<div class="mq-row${r%2?" rev":""}" style="--dur:${70+((r*17)%30)}s"><div class="mq-track">${cells}${cells}</div></div>`;
   }
   return `<div class="marq" aria-label="いしけん！の部員たち">${html}</div>`;
 }
-document.addEventListener("click", e=>{ const b = e.target.closest(".mq-c"); if(!b) return; e.stopPropagation(); openFace(+b.dataset.mq, b); }, true);
+document.addEventListener("click", e=>{ const b = e.target.closest(".mq-c"); if(!b||b.disabled) return; e.stopPropagation(); openFace(+b.dataset.mq, b); }, true);
 
 function openFace(n, fromEl){
   closeFace(true);
@@ -794,6 +1040,7 @@ async function share(text){
 document.addEventListener("click", e=>{
   const t = e.target.closest("button"); if(!t) return;
   const d = t.dataset;
+  if(d.trial!==undefined){ showSample(t); return; }
   if(d.oshi){ e.preventDefault(); const on = toggleOshi(+d.oshi); t.classList.toggle("on", store.get().includes(+d.oshi)); t.setAttribute("aria-pressed", String(store.get().includes(+d.oshi))); return; }
   if(d.oshiBig){ toggleOshi(+d.oshiBig); rerender(); return; }
   if(d.f!==undefined){ LS[d.f] = d.v; LS.shown = 40; rerender(); return; }
