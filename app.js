@@ -117,15 +117,17 @@ function bracelet(cols){
 function ohayoTime(){ try{ return localStorage.getItem("ishiken_ohayo") || "07:30"; }catch(e){ return "07:30"; } }
 function makeIcs(hhmm){
   const [h,m] = hhmm.split(":").map(Number);
-  const d = new Date(); d.setDate(d.getDate()+1);
-  const ymd = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
-  const hm = `${String(h).padStart(2,"0")}${String(m).padStart(2,"0")}00`;
-  const end = new Date(2000,0,1,h,m+5); const he = `${String(end.getHours()).padStart(2,"0")}${String(end.getMinutes()).padStart(2,"0")}00`;
+  // Asia/Tokyo の壁時計で翌日を選ぶ。端末のタイムゾーンや夏時間に依存させない。
+  const start = new Date(Date.now() + 9 * 60 * 60 * 1000);
+  start.setUTCDate(start.getUTCDate() + 1);
+  start.setUTCHours(h, m, 0, 0);
+  const end = new Date(start.getTime() + 5 * 60 * 1000);
+  const localStamp = date => date.toISOString().slice(0, 19).replace(/[-:]/g, "");
   const url = location.origin + location.pathname + "#/today";
   const stamp = new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
   return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ishiken369//ohayo//JA","CALSCALE:GREGORIAN","BEGIN:VTIMEZONE","TZID:Asia/Tokyo","BEGIN:STANDARD","DTSTART:19700101T000000","TZOFFSETFROM:+0900","TZOFFSETTO:+0900","TZNAME:JST","END:STANDARD","END:VTIMEZONE","BEGIN:VEVENT",
     `UID:ishiken-ohayo-${Date.now()}@motonory-a.github.io`,`DTSTAMP:${stamp}`,
-    `DTSTART;TZID=Asia/Tokyo:${ymd}T${hm}`,`DTEND;TZID=Asia/Tokyo:${ymd}T${he}`,"RRULE:FREQ=DAILY",
+    `DTSTART;TZID=Asia/Tokyo:${localStamp(start)}`,`DTEND;TZID=Asia/Tokyo:${localStamp(end)}`,"RRULE:FREQ=DAILY",
     "SUMMARY:いしけん！今日の誕生日の子から「おはよう」",
     `DESCRIPTION:今日の誕生日の子に会いに行こう\\n${url}`,`URL:${url}`,
     "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:いしけん！おはよう","TRIGGER:PT0M","END:VALARM",
@@ -137,7 +139,7 @@ function addOhayo(){
   const blob = new Blob([makeIcs(v)], {type:"text/calendar;charset=utf-8"});
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ishiken-ohayo.ics";
   document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-  toast(`毎朝${v}の予定を作りました。カレンダーに追加してください`);
+  toast(`日本時間の明日から、毎日${v}の予定を作りました。カレンダーに追加してください`);
 }
 
 /* ---------- ホーム画面に追加(アプリのように使う) ---------- */
@@ -320,7 +322,7 @@ function vHome(){
   <div class="card best-row">${row}</div>
   <section class="card pad ohayo">
     <h2 class="sec-t" style="margin-top:0">好きな時間に「おはよう」を受け取る</h2>
-    <p class="muted" style="margin:0 0 8px">スマホのカレンダーに毎朝の予定を入れます。時間になると通知が出て、押すとその日の誕生日の子に会えます。</p>
+    <p class="muted" style="margin:0 0 8px">日本時間の明日から、毎日この時刻に5分間の予定を入れます。通知を押すと、その日の誕生日の子に会えます。</p>
     <div class="ohayo-row"><label>毎朝 <input type="time" id="ohayoTime" value="${esc(ohayoTime())}" step="300"></label><button class="btn pri" id="ohayoAdd">カレンダーに入れる</button></div>
   </section>
   ${installCard()}
