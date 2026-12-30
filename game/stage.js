@@ -106,6 +106,44 @@
   // Use the site's existing worker, which falls back to caches.match(request).
   // Its image cache alone is insufficient for an offline restart.
   let offlineLabel='通信なしで開く準備', preparing=false;
+  // A game cache alone cannot make an offline return to the calendar safe.
+  // Check the same two entry URLs and script that the active worker will serve.
+  async function homeSaved() {
+    const app = 'app.js?v=20261230-996b';
+    const root = new URL('../',location.href);
+    const get = path => caches.match(new URL(path,root).href);
+    const [home,index,js] = await Promise.all(['','index.html',app].map(get));
+    if (!home?.ok || !index?.ok || !js?.ok ||
+        !/javascript/i.test(js.headers.get('content-type')||'')) return false;
+    const ref = 'src="'+app+'"';
+    return (await home.text()).includes(ref) && (await index.text()).includes(ref);
+  }
+  async function ensureHome() {
+    const sw = navigator.serviceWorker;
+    if (sw.controller && await homeSaved()) return;
+    const reg = await sw.register('../sw.js');
+    // ready can point to the previous worker. Ask it to update even when a
+    // controller already exists, then wait for install + activate + claim.
+    if (reg.active && !reg.installing && !reg.waiting) await reg.update();
+    const worker = reg.installing || reg.waiting || reg.active;
+    if (!worker) throw Error('no worker');
+    await new Promise((resolve,reject)=>{
+      function check(){
+        if (worker.state!=='activated' && worker.state!=='redundant') return;
+        clearTimeout(timer);
+        worker.removeEventListener('statechange',check);
+        if (worker.state==='activated') resolve();
+        else reject(Error('update failed'));
+      }
+      const timer=setTimeout(()=>{
+        worker.removeEventListener('statechange',check);
+        reject(Error('update pending'));
+      },20000);
+      worker.addEventListener('statechange',check);
+      check();
+    });
+    if (sw.controller!==worker || !await homeSaved()) throw Error('home not saved');
+  }
   async function prepareOffline() {
     if (preparing || window.stageOffline || !navigator.serviceWorker || !window.caches) return;
     preparing=true;
@@ -115,10 +153,8 @@
     };
     label('端末に保存中…');
     try {
-      if (!navigator.serviceWorker.controller) {
-        await navigator.serviceWorker.register('../sw.js');
-        await navigator.serviceWorker.ready;
-      }
+      if (!navigator.onLine) throw Error('offline');
+      await ensureHome();
       const files=new Set([location.pathname+'?stage=1',...window.stageScripts,
         'stage.css','stages.json','seasons.json',
         ...Object.keys(faces).map(name=>'img/stage-face/'+name+'.webp'),
@@ -130,6 +166,7 @@
       // One atomic batch. Do not overwrite a known working copy with a fallback HTML page.
       if (!navigator.onLine) throw Error('offline');
       await cache.addAll([...files].map(src=>new Request(src,{cache:'no-cache'})));
+      if (!await homeSaved()) throw Error('home changed during save');
       label('端末に保存済み ・ 更新する');
     } catch { label('通信を確認して保存を再試行'); }
     finally { preparing=false; }
