@@ -3,6 +3,7 @@ python stage345-browser.py [画像の置き場]
 見る事: 字が切れない / 押す所が44px以上 / 音なしでは鳴らさない・振動を足していない / 記録がそのまま残る / 最初の10秒。
 """
 import json,shutil,sys
+from rescue_test import run_stage_one
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
@@ -95,6 +96,9 @@ with sync_playwright() as pw:
         look('一覧');shot('menu')
         for stage in [3,4,5,1,2]:
             p.goto('https://local.test/game/?stage=1')
+            if stage==1:
+                run_stage_one(p, saved, look, shot)
+                continue
             p.tap(f'[data-start="{stage}"]')
             p.wait_for_selector('#pit')
             p.evaluate("async()=>{await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));await document.fonts.ready}")

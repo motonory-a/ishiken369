@@ -192,7 +192,41 @@
       else this.next();
     }
   }
-  const api = {active, waves, spread, Run, lanes, seasonStage};
+  // 地下300mの空洞を短い面のゴールにする。盤、移動、破壊、技は369m版のまま。
+  const rescueDepth = 300;
+  function rescueGame(Core, friend) {
+    return class Rescue extends Core.Game {
+      gen(to) {
+        const before = this.rows.length;
+        if (before >= to) return;
+        this.nextN = Infinity;
+        super.gen(to);
+        for (let r=before; r<this.rows.length; ++r) {
+          const row=this.rows[r];
+          if (r===rescueDepth+1) {
+            for (let c=0;c<row.length;c++) row[c]={t:'K'};
+          } else if (r===rescueDepth) {
+            for (let c=0;c<row.length;c++) row[c]={t:0};
+            row[1+Math.floor(this.rand()*5)]={t:'N',n:friend,hp:1};
+            this.used.add(friend);
+          } else if (Core.SPECIAL[r]) {
+            const c=row.findIndex(q=>q.t==='N');
+            if (c>=0) row[c]={t:0};
+          }
+        }
+      }
+      steer() {
+        // 直進先に偶然原石があっても、放置では救出しない。灯りは通常通り減る。
+        if (this.p.r >= rescueDepth-1 && !this.aimed) return null;
+        return super.steer();
+      }
+      breakCell(r,c) {
+        super.breakCell(r,c);
+        if (this.got.length) { this.clear=true; this.depth=rescueDepth; }
+      }
+    };
+  }
+  const api = {rescueGame, rescueDepth, active, waves, spread, Run, lanes, seasonStage};
   if (typeof module !== 'undefined') module.exports = api;
   else root.Excavation = api;
 })(globalThis);
