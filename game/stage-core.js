@@ -207,8 +207,10 @@
             for (let c=0;c<row.length;c++) row[c]={t:'K'};
           } else if (r===rescueDepth) {
             for (let c=0;c<row.length;c++) row[c]={t:0};
-            row[1+Math.floor(this.rand()*5)]={t:'N',n:friend,hp:1};
-            this.used.add(friend);
+            if (friend != null) {
+              row[1+Math.floor(this.rand()*5)]={t:'N',n:friend,hp:1};
+              this.used.add(friend);
+            }
           } else if (Core.SPECIAL[r]) {
             const c=row.findIndex(q=>q.t==='N');
             if (c>=0) row[c]={t:0};
@@ -226,7 +228,64 @@
       }
     };
   }
-  const api = {rescueGame, rescueDepth, active, waves, spread, Run, lanes, seasonStage};
+
+  // 2〜5面。落下・連鎖・油・宝箱は Core.Game に任せ、到達時にだけ目標を判定。
+  function digGame(Core, goal) {
+    return class Dig extends rescueGame(Core, null) {
+      triples = 0;
+      cracks = 0;
+      large = 0;
+      gen(to) {
+        if (goal.type !== 'large') return super.gen(to);
+        // 369m版が作った3×3の位置を最初の行で覚える。9粒すべてで1個。
+        // Coreのコンストラクタからも呼ばれるので、ここで初期化する。
+        this.blocks ??= new Map();
+        while (this.rows.length < to) {
+          const r = this.rows.length;
+          super.gen(r + 1);
+          if (this.big?.n === 2) {
+            const block = {left:9, c:this.big.c, col:this.big.col};
+            for (let i=0;i<3;i++) this.blocks.set(r+i,block);
+          }
+          const block = this.blocks.get(r);
+          if (!block) continue;
+          // 油が重なる行だけ油を隣へ移し、結晶も油も欠けさせない。
+          const row = this.rows[r], x = row.findIndex(q=>q.t==='O');
+          if (x>=block.c && x<block.c+3) {
+            row[block.c ? block.c-1 : 3] = row[x];
+            row[x] = {t:'G',c:block.col,hp:1,v:(r+x-block.c)&3};
+          }
+        }
+      }
+      gem(r,c,col) {
+        super.gem(r,c,col);
+        if (this.combo===3) this.triples++;
+        if (this.combo%3===0 && goal.type==='crack') {
+          // 4面だけ、3連鎖ごとの光が上下左右の硬い岩に届く。直掘りや爆発は数えない。
+          for (const [y,x] of [[r-1,c],[r+1,c],[r,c-1],[r,c+1]]) {
+            if (this.rows[y]?.[x]?.t!=='S') continue;
+            this.breakCell(y,x);
+            this.cracks++;
+            this.emit('crack',{r:y,c:x,t:'S'});
+          }
+        }
+        const block=this.blocks?.get(r);
+        if (block && c>=block.c && c<block.c+3 && --block.left===0) this.large++;
+      }
+      update(dt,dir) {
+        super.update(dt,dir);
+        if (this.over || this.depth<rescueDepth) return;
+        const lit=100*this.lamp >= (goal.lampPercent || 0)*this.lampMax;
+        this.clear=goal.type==='chain' ? this.best>=goal.count :
+          goal.type==='lamp' ? lit :
+          goal.type==='crack' ? this.cracks>=goal.count :
+          goal.type==='large' && this.large>=goal.count && lit;
+        this.over=true;
+        this.emit('over',{clear:this.clear});
+      }
+    };
+  }
+  const api = {digGame, rescueGame, rescueDepth, active, waves, spread, Run, lanes, seasonStage};
   if (typeof module !== 'undefined') module.exports = api;
   else root.Excavation = api;
 })(globalThis);

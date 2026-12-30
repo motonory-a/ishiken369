@@ -3,7 +3,7 @@ python stage345-browser.py [画像の置き場]
 見る事: 字が切れない / 押す所が44px以上 / 音なしでは鳴らさない・振動を足していない / 記録がそのまま残る / 最初の10秒。
 """
 import json,shutil,sys
-from rescue_test import run_stage_one
+from rescue_test import run_stage_one, stage_sample
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
@@ -80,6 +80,7 @@ with sync_playwright() as pw:
         p=browser.new_page(viewport=dict(width=w,height=h),has_touch=True,is_mobile=True,service_workers='block')
         p.set_default_timeout(5000)
         p.route('**/*',offline)
+        stage_sample(p)
         errors=[]
         p.on('pageerror',lambda e:errors.append(str(e)))
         p.add_init_script(init)
@@ -95,7 +96,7 @@ with sync_playwright() as pw:
         check(f'{w} 獲得済みの結晶が棚に出る','1個' in p.inner_text('.season-book summary') and p.evaluate("document.querySelector('.season-book').textContent.includes('初日の出の結晶')"))
         look('一覧');shot('menu')
         for stage in [3,4,5,1,2]:
-            p.goto('https://local.test/game/?stage=1')
+            p.goto('https://local.test/game/?stage=1' if stage==1 else 'https://local.test/game/standalone.html')
             if stage==1:
                 run_stage_one(p, saved, look, shot)
                 continue
@@ -163,7 +164,7 @@ with sync_playwright() as pw:
             now={k:p.evaluate("k=>localStorage.getItem(k)",k) for k in saved}
             check(f'{w} {stage}面 記録がそのまま',now==saved,now)
         # 成功 →「次の面へ」で次の番号の面が始まる
-        p.goto('https://local.test/game/?stage=1');p.tap('[data-start="3"]');p.wait_for_selector('#pit')
+        p.goto('https://local.test/game/standalone.html');p.tap('[data-start="3"]');p.wait_for_selector('#pit')
         p.evaluate(finish,plans[3]);p.wait_for_timeout(730);p.tap('#next');p.wait_for_selector('#pit')
         check(f'{w} 3面の成功から4面へ進む',p.inner_text('.hud .eyebrow').startswith('4') and p.inner_text('#progress').startswith('1 /'))
         keys=p.evaluate("Object.keys(localStorage).sort()")

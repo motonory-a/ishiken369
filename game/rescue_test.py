@@ -66,3 +66,16 @@ def run_stage_one(p,saved,look,shot):
     assert p.inner_text('#sound')=='音なし' and p.evaluate('!Snd.on && !buzz')
     assert {k:p.evaluate("k=>localStorage.getItem(k)",k) for k in saved}==saved
     print('1面 失敗・再挑戦・音・成功・記録 OK',seconds,flush=True)
+
+
+# The standalone seasonal sample still uses the three-lane renderer.
+# Load its scripts without ui.js. The online stages run in dig-stages-browser.py.
+def stage_sample(page):
+    def serve(route):
+        route.fulfill(content_type='text/html',body="""<!doctype html><html lang="ja">
+          <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <link rel="stylesheet" href="stage.css"><body>
+          <script src="chars.js"></script><script src="sound.js"></script>
+          <script src="stage-core.js"></script><script src="season.js"></script>
+          <script src="stage.js"></script></body></html>""")
+    page.route('https://local.test/game/standalone.html',serve)

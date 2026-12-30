@@ -84,7 +84,9 @@ with sync_playwright() as pw:
             assert not errors,errors
             if seed==30 and result[0]:
                 p.tap('#next')
-                p.wait_for_selector('#lane1')
+                p.wait_for_selector('#cv')
+                p.evaluate('__t.step(1/60)')
+                assert '最長' in p.inner_text('#lay') and not p.locator('#lane1').count()
             else:p.tap('#backMenu')
         assert not p.evaluate("dataLayer.some(x=>x[0]==='event'&&x[1].startsWith('game_'))")
         wins=sum(x[0] for x in trials)

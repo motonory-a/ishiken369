@@ -143,7 +143,35 @@
     return '';
   }
   // 単独の季節見本には369m版の画面が含まれない。季節の面は土台が1でも現行のまま。
-  const rescueRow = row => !row.event && row.id===1 && !!window.stageDig && !!Excavation.rescueGame;
+  const digRow = row => !row.event && row.id>=1 && row.id<=5 && !!window.stageDig &&
+    (row.id===1 ? !!Excavation.rescueGame : !!Excavation.digGame);
+  const digHints = {
+    rescue:'光る原石の列へ！', chain:'同じ色をまとめて掘ろう。',
+    lamp:'油を取り、岩をよけよう。', crack:'3連鎖ごとの光で隣の硬い岩を割ろう。',
+    large:'紫の大空洞で3×3の結晶をねらおう。'
+  };
+  function digGuide(row) {
+    return '行きたい列をさわって掘ろう。油で灯りを回復。<br>地下'+Excavation.rescueDepth+'m'+
+      (row.id===1?'で':'まで。')+digHints[row.goal.type];
+  }
+  function progress(goal,g) {
+    const pct=Math.floor(100*g.lamp/g.lampMax);
+    const left=' ・ あと'+Math.max(0,Excavation.rescueDepth-g.p.r)+'m';
+    switch (goal.type) {
+      case 'chain': return '最長'+g.best+'連鎖／目標'+goal.count+left;
+      case 'lamp': return '灯り'+pct+'%／目標'+goal.lampPercent+'%'+left;
+      case 'crack': return 'ひび岩 '+Math.min(g.cracks,goal.count)+'／'+goal.count+left;
+      case 'large': return '大結晶 '+Math.min(g.large,goal.count)+'／'+goal.count+' ・ 灯り'+pct+'%／'+goal.lampPercent+'%';
+    }
+  }
+  function digMiss(g) {
+    const goal=g.row.goal;
+    if (g.lamp<=0) return '地下'+g.depth+'mで灯り切れ。油の列をねらってね';
+    if (goal.type==='chain') return '最長'+g.best+'連鎖。あと'+(goal.count-g.best)+'連鎖。'+digHints.chain;
+    if (goal.type==='crack') return 'ひび岩があと'+(goal.count-g.cracks)+'個。'+digHints.crack;
+    if (goal.type==='large' && g.large<goal.count) return '大結晶があと'+(goal.count-g.large)+'個。'+digHints.large;
+    return '灯りがあと'+(goal.lampPercent-Math.floor(100*g.lamp/g.max))+'%。'+digHints.lamp;
+  }
   function menu() {
     game = null;
     paused = false;
@@ -158,7 +186,7 @@
         <div class="eyebrow">${r.event ? esc(r.start.slice(5).replace('-','/')+' 〜 '+r.end.slice(5).replace('-','/')+'　日本時間'+(r.event.temporaryArt?' ・ 仮の絵':'')) : 'STAGE '+r.id}</div><h2>${esc(r.name)}</h2>
         <div class="poster"><div class="portrait" style="${portrait(r)}"></div><div class="pod"></div></div>
         <strong>${esc(r.goal.text)}</strong>
-        <p>${rescueRow(r)?'行きたい列をさわって掘ろう。油で灯りを回復。<br>地下'+Excavation.rescueDepth+'mで光る原石へ！':`毎段、中央からスタート。道をタップして選ぼう。<br>${guide(r)||'油で灯りを回復。最後は仲間のところへ！'}`}</p>
+        <p>${digRow(r)?digGuide(r):`毎段、中央からスタート。道をタップして選ぼう。<br>${guide(r)||'油で灯りを回復。最後は仲間のところへ！'}`}</p>
         ${r.event?`<div class="season-note">${badge(r.event.item)}<br>無料 ・ ${Season.describe(r.event)}</div>`:''}
         <button data-start="${r.id}" class="primary">掘りにいく</button></section>` :
         `<div class="later"><span>${r.id}　${esc(r.name)}</span><b>準備中</b><small>${esc(r.goal.text)}</small></div>`).join('') || '開催中のステージはありません'}
@@ -186,18 +214,25 @@
 
   function start(row) {
     if (!available().includes(row)) return menu();
-    if (rescueRow(row)) {
+    if (digRow(row)) {
       game = null;
       mine.remove();
-      const Game = Excavation.rescueGame(Core, row.mechanics.friend);
-      window.stageDig({Game, sound, depth:Excavation.rescueDepth, drain:.82}, (run, snd) => {
+      const rescue = row.id===1;
+      const Game = rescue ? Excavation.rescueGame(Core, row.mechanics.friend) : Excavation.digGame(Core,row.goal);
+      const mission = {Game, sound, depth:Excavation.rescueDepth, drain:rescue ? .82 : .78};
+      if (!rescue) {
+        mission.title = row.goal.type==='large' ? '大結晶2つと灯り30%' : row.goal.text;
+        mission.progress = g=>progress(row.goal,g);
+      }
+      window.stageDig(mission, (run, snd) => {
         sound = snd;
         document.body.append(mine);
         if (!run) return menu();
         // 旧面の星と結果ボタンを共用。通常版の図鑑・報酬や季節の結晶には触れない。
         game = new Run(row,level);
         Object.assign(game,{phase:'done',clear:run.clear,best:run.best,lamp:run.lamp,
-          max:run.lampMax,saved:run.got.length,depth:run.depth});
+          max:run.lampMax,saved:run.got.length,depth:run.depth,
+          triples:run.triples||0,cracks:run.cracks||0,large:run.large||0});
         mine.style.setProperty('--bg-img',scene(row));
         mine.innerHTML = '<div class="face-slot"><div id="face" role="img"></div></div><div class="overlay" id="overlay"></div>';
         settle();
@@ -361,7 +396,7 @@
     const got=goal.type==='chain'?'最長'+game.best+'連鎖(目標'+goal.count+')。':
       goal.type==='large'?'大結晶'+game.large+'/'+goal.count+'個。':
       goal.type==='crack'?'ひび岩'+Math.min(game.cracks,goal.count)+'/'+goal.count+'個。':'';
-    const why=rescueRow(game.row)?'地下'+game.depth+'mで灯り切れ。油の列をねらってね':game.lamp<=0?'全'+total+'段の'+game.round+'段目で灯り切れ。'+got+'硬い岩をよけて油を取ろう':goal.type==='large' ? (game.large<goal.count ?
+    const why=digRow(game.row)?digMiss(game):game.lamp<=0?'全'+total+'段の'+game.round+'段目で灯り切れ。'+got+'硬い岩をよけて油を取ろう':goal.type==='large' ? (game.large<goal.count ?
       '大結晶があと'+(goal.count-game.large)+'個。大きな紫の結晶をねらおう' :
       '灯りがあと'+(goal.lampPercent-game.percent)+'%。大結晶の後は油の道へ') :
       goal.type==='triples'?'3連鎖以上があと'+(goal.count-game.triples)+'回。長い鉱脈を探そう':
@@ -370,15 +405,15 @@
       goal.type==='crack'?'ひび岩があと'+(goal.count-game.cracks)+'個。連鎖がとどく道を選ぼう':
       '最後は仲間のいる道を選ぼう';
     // 成功した時だけ、次の番号の面へ進める。最後の面・季節の面・失敗の時は「もう一度」が主。
-    // 通常の救出面だけ、残灯の端数を切り捨てる。星は従来どおり実数で判定する。
-    const shownLamp = rescueRow(game.row) ? Math.floor(100 * game.lamp / game.max) : game.percent;
+    // 通常の掘る面だけ、残灯の端数を切り捨てる。星は従来どおり実数で判定する。
+    const shownLamp = digRow(game.row) ? Math.floor(100 * game.lamp / game.max) : game.percent;
     const order=available().filter(r=>!r.event && r.status==='playable');
     const next=game.clear && !game.row.event ? order[order.indexOf(game.row)+1] : null;
     layer.innerHTML=`<div class="panel">
       <div class="eyebrow">${game.row.event?"季節":"STAGE "+game.row.id}　${esc(game.row.name)}</div>
       <h2 class="hero-title">${game.clear?(guide(game.row)?'発掘成功！':'救出成功！'):'あと少し！'}</h2>
       <div class="stars" aria-label="星${game.stars}つ">${'★'.repeat(game.stars)}${'☆'.repeat(3-game.stars)}</div>
-      <p>${game.clear?(goal.type==='large'?'大結晶 '+game.large+'個　':goal.type==='crack'?'ひび岩 '+game.cracks+'個　':'')+'最長 '+game.best+'連鎖　ランプ '+shownLamp+'%':why}</p>
+      <p>${game.clear?(goal.type==='large'?'大結晶 '+game.large+'個　':goal.type==='crack'?'ひび岩 '+game.cracks+'個　':digRow(game.row)&&goal.type==='chain'?'3連鎖以上 '+game.triples+'回　':'')+'最長 '+game.best+'連鎖　ランプ '+shownLamp+'%':why}</p>
       ${prize(game.row.event)}
       ${next?'<button class="primary" id="next">次の面へ　'+esc(next.id+' '+next.name)+'</button>':''}
       <button${next?'':' class="primary"'} id="retry">${available().includes(game.row)?'もう一度':'ステージ一覧へ'}</button>
