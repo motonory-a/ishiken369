@@ -301,12 +301,12 @@ function vHome(){
              : `<a class="empty" href="#/girls"><span class="rank">${i+1}位</span><div class="pic"><div class="ph"><b>＋</b></div></div>さがす</a>`;
   }
   return `
-  <h1 class="top-logo"><img src="img/logo.webp" alt="いしけん！〜天然石研究部〜" width="1200" height="400"></h1>
+  <h1 class="top-logo"><img src="img/logo.webp" srcset="img/logo-792.webp 792w, img/logo.webp 1200w" sizes="(max-width:396px) 100vw, 600px" alt="いしけん！〜天然石研究部〜" width="1200" height="400"></h1>
   <section class="hero369" aria-label="369人の部員">
     <div class="sparkles" aria-hidden="true">${"<i></i>".repeat(14)}</div>
     ${marqRows()}
     <div class="h-center${IMG.group?" has-group":""}">
-      ${IMG.group? `<a href="${IMG.group}" data-groupzoom="1"><img class="group" src="${IMG.group}" alt="いしけん！主要メンバーの集合絵"></a>`:`<div class="h-copy"><span class="h-count" data-count="369">0</span><span class="h-unit">人の部員が</span><span class="h-line">あなたの推しを<br>待っています</span></div>`}
+      ${IMG.group? `<a href="${IMG.group}" data-groupzoom="1"><img class="group" src="${IMG.group}" srcset="img/group-600.webp 600w, ${IMG.group} 1000w" sizes="(max-width:450px) 66vw, 500px" alt="いしけん！主要メンバーの集合絵"></a>`:`<div class="h-copy"><span class="h-count" data-count="369">0</span><span class="h-unit">人の部員が</span><span class="h-line">あなたの推しを<br>待っています</span></div>`}
     </div>
   </section>
   <p class="h-hint">✦ 流れていく部員の中から、気になる子をタップ ✦</p>
