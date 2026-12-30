@@ -22,7 +22,7 @@
     try {
       window.gtag('event', 'site_button', {
         send_to: 'G-CX2WH9VGQ5', site_id: site, button_id: match[1], site_lang: lang,
-        page_location: 'https://motonory-a.github.io'+page, page_title: site, page_referrer: ''
+        page_location: 'https://nigihayahi03.com'+page, page_title: site, page_referrer: ''
       });
     } catch { /* Analytics must never interrupt the action. */ }
   }, true);

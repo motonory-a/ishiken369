@@ -23,7 +23,7 @@ const LINE_ADD = "https://lin.ee/zapyKLV";
 const LINE_ID = "@425vvwoh";
 const lineOrder = (stones, who) => `https://line.me/R/oaMessage/${encodeURIComponent(LINE_ID)}/?${encodeURIComponent(`【いしけん！ブレスレットの相談】\n${who? who+"\n":""}使いたい石：${stones.join("・")}\nこの石でブレスレットを作りたいです。`)}`;
 const lineHello = () => `https://line.me/R/oaMessage/${encodeURIComponent(LINE_ID)}/?${encodeURIComponent("いしけん")}`;
-const SITE = "https://motonory-a.github.io/ishiken369/";
+const SITE = "https://nigihayahi03.com/ishiken369/";
 const lineBtns = (stones, who, label="LINEでブレスレットを相談・注文") => `<a class="btn line" href="${lineOrder(stones, who)}" target="_blank" rel="noopener">${label} ›</a>`;
 const INSTA = "https://www.instagram.com/ishiken369/";
 const INSTA_ON = false; // Instagram の運用が始まったら true に
@@ -226,7 +226,7 @@ document.addEventListener("click", e => {
   const source=link.closest("[data-sample]")?"sample":link.closest("[data-member-talk]")?"profile":"home";
   try{
     gtag("event",link.hasAttribute("data-playlink")?"play_store_click":"app_store_click",{
-      talk_entry:source, page_location:"https://motonory-a.github.io/ishiken369/",
+      talk_entry:source, page_location:"https://nigihayahi03.com/ishiken369/",
       page_title:"いしけん！", page_referrer:""
     });
   }catch(err){}
@@ -239,7 +239,7 @@ document.addEventListener("click", e => {
   if(!store)return;
   try{
     gtag("event","talk_button_click",{
-      talk_entry:"quiz_result", talk_store:store, page_location:"https://motonory-a.github.io/ishiken369/",
+      talk_entry:"quiz_result", talk_store:store, page_location:"https://nigihayahi03.com/ishiken369/",
       page_title:"いしけん！", page_referrer:""
     });
   }catch(err){}
@@ -704,7 +704,7 @@ async function makeCard(){
     g.save(); g.beginPath(); g.arc(x,y,R,0,Math.PI*2); g.fillStyle=colorOf(f); g.fill(); g.clip(); if(im) cover(g,im,x-R,y-R,2*R,2*R,.15); g.restore();
     g.lineWidth=6; g.strokeStyle="#fff"; g.beginPath(); g.arc(x,y,R,0,Math.PI*2); g.stroke();
     g.fillStyle="#4a3a78"; g.font=`700 30px ${head}`; g.fillText(f.name,x,y+R+40); }
-  g.fillStyle="#8a7fb0"; g.font=`500 28px ${head}`; g.fillText("motonory-a.github.io/ishiken369",W/2,H-30);
+  g.fillStyle="#8a7fb0"; g.font=`500 28px ${head}`; g.fillText("nigihayahi03.com/ishiken369",W/2,H-30);
   return cv;
 }
 /* 推しベスト5 */

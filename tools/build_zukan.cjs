@@ -11,7 +11,7 @@
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const ROOT = path.resolve(__dirname, "..");
-const SITE = "https://motonory-a.github.io/ishiken369/"; // 引っ越すときはここ1か所
+const SITE = "https://nigihayahi03.com/ishiken369/"; // 引っ越すときはここ1か所
 const SITE_NAME = "いしけん！〜天然石研究部〜";
 const GA_ID = "G-CX2WH9VGQ5";
 const CHECK = process.argv.includes("--check");
@@ -80,7 +80,15 @@ const SKIP = /体を温める|波動/;
 /* 部内メモのうち、作業の申し送り（確認・想定など）は出さない。石そのものの説明だけ残す */
 const MEMO_DROP = /^ショール等$|確認|想定|検討|商品化|区別|表示|決めつけない/;
 
+// 既存の図鑑で個別に校正された石の説明。共通の原稿データは変更しない。
+const publishedNotes = {
+  8: "シトリンは黄色からオレンジ色の石英。自然にこの色になったものは少なく、市場に出回るものの多くは、アメジストを加熱して色を変えたものだよ。",
+  12: "お店で「ラベンダー」と呼ばれるのは、紫の淡いアメジスト。",
+  14: "山のような線を探してみよう。水晶が今より小さかったころの輪郭が、内側に残ることがあるよ。",
+  15: "流通名（お店などで使われる呼び名）。庭のような景色を作る水晶の中の粒は、石によって違います。",
+};
 function stoneNote(c) {
+  if (publishedNotes[c.n]) return publishedNotes[c.n];
   // 201番以降: hook の1文目が石の説明。200番まで: memo のうち石の説明の部分だけ。
   if (c.n > 200) {
     const s = sentences(c.hook);
@@ -246,13 +254,21 @@ const itemList = list => list.length > 60 ? undefined : ({ "@type": "ItemList", 
 
 /* ---------- 1人のページ ---------- */
 function talkBlock(c) {
+  const voice = c.n === 369 ? VOICE_HISTORY.replace(
+    "キャラクターの声は会員特典です。無料でもログインボーナスの分は聞けます。",
+    "声は月額パスの特典です。無料でも、おまけの声が残っていて利用できるときは聞けます。"
+  ) : VOICE_HISTORY;
+  const conditions = c.n === 367 ? TALK_CONDITIONS.replace(
+    "会話と声の利用には、AIへの送信に同意が必要です。無料では推し1人と文字で話せます。1日の回数には上限があります。",
+    "会話と声の利用には、AIへの送信に同意が必要です。無料で話せる回数には、1日ごとの上限があります。"
+  ) : TALK_CONDITIONS;
   return `<h2 class="sec-t" id="talk">この子と話す</h2>
 <section class="card pad install-card zk-talk" data-talk-guide>
   <p class="zk-talk-lead"><strong>いしけん！トーク（13歳以上）</strong><br>アプリで${esc(c.name)}を推しに選ぶと、文字で話せます。無料で話せるのは推し1人です。</p>
   <details><summary>くわしく（利用の条件）</summary>
-    ${TALK_CONDITIONS}
+    ${conditions}
     <b>声と履歴について</b>
-    ${VOICE_HISTORY}
+    ${voice}
   </details>
   <div class="row-btns">
     <a class="btn pri" href="${APPSTORE_URL}" target="_blank" rel="noopener" data-talkbtn="app_store">この子と話す（App Store）</a>
@@ -331,7 +347,7 @@ function pages() {
     p: "zukan/", title: "図鑑｜369人の部員と担当の石｜いしけん！〜天然石研究部〜",
     desc: "天然石をモチーフにした369人の部員を、番号順に1人1ページで紹介する図鑑です。石の名前・石の色・誕生月からも探せます。",
     h1: "いしけん！図鑑", crumb: [["ホーム", ""], ["図鑑", "zukan/"]],
-    lead: R => `<p>私立結晶ヶ丘学園の天然石研究部には、天然石をモチーフにした369人の部員がいます。この図鑑では、1人ずつのページで、担当の石・紹介・似た石の子を読めます。</p>
+    lead: R => `<p>私立結晶ヶ丘学園の天然石研究部には、天然石をモチーフにした369人の部員がいます。部員の紹介と担当の石が読めます。似た石を担当する部員も探せます。</p>
 <div class="row-btns zk-entry"><a class="btn" href="${R}zukan/stones/">石の名前で探す</a><a class="btn" href="${R}zukan/color/">色で探す</a><a class="btn" href="${R}zukan/birthday/">誕生月で探す</a></div>`,
     sections: [{ title: "番号順の一覧（369人）", list: C }]
   }));

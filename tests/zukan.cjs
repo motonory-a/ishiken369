@@ -203,7 +203,7 @@ const noNav = page => page.evaluate(() => document.addEventListener("click", e =
         await noNav(page);
         await pressCentered(page,btn);
         const ev = (await events(page)).filter(e => e[0] === "talk_button_click");
-        assert.deepEqual(ev, [["talk_button_click", { talk_entry: "quiz_result", talk_store: store, page_location: "https://motonory-a.github.io/ishiken369/", page_title: "いしけん！", page_referrer: "" }]]);
+        assert.deepEqual(ev, [["talk_button_click", { talk_entry: "quiz_result", talk_store: store, page_location: "https://nigihayahi03.com/ishiken369/", page_title: "いしけん！", page_referrer: "" }]]);
         // ほかの計測にも、誕生日・性別・部員の番号は入らない
         const all = JSON.stringify(await page.evaluate(() => Array.from(window.dataLayer).map(a => Array.from(a))));
         assert(!/"2月14日"|bm|bd|sex|qbm|girl\//.test(all), all);
