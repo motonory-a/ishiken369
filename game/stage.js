@@ -370,13 +370,15 @@
       goal.type==='crack'?'ひび岩があと'+(goal.count-game.cracks)+'個。連鎖がとどく道を選ぼう':
       '最後は仲間のいる道を選ぼう';
     // 成功した時だけ、次の番号の面へ進める。最後の面・季節の面・失敗の時は「もう一度」が主。
+    // 通常の救出面だけ、残灯の端数を切り捨てる。星は従来どおり実数で判定する。
+    const shownLamp = rescueRow(game.row) ? Math.floor(100 * game.lamp / game.max) : game.percent;
     const order=available().filter(r=>!r.event && r.status==='playable');
     const next=game.clear && !game.row.event ? order[order.indexOf(game.row)+1] : null;
     layer.innerHTML=`<div class="panel">
       <div class="eyebrow">${game.row.event?"季節":"STAGE "+game.row.id}　${esc(game.row.name)}</div>
       <h2 class="hero-title">${game.clear?(guide(game.row)?'発掘成功！':'救出成功！'):'あと少し！'}</h2>
       <div class="stars" aria-label="星${game.stars}つ">${'★'.repeat(game.stars)}${'☆'.repeat(3-game.stars)}</div>
-      <p>${game.clear?(goal.type==='large'?'大結晶 '+game.large+'個　':goal.type==='crack'?'ひび岩 '+game.cracks+'個　':'')+'最長 '+game.best+'連鎖　ランプ '+game.percent+'%':why}</p>
+      <p>${game.clear?(goal.type==='large'?'大結晶 '+game.large+'個　':goal.type==='crack'?'ひび岩 '+game.cracks+'個　':'')+'最長 '+game.best+'連鎖　ランプ '+shownLamp+'%':why}</p>
       ${prize(game.row.event)}
       ${next?'<button class="primary" id="next">次の面へ　'+esc(next.id+' '+next.name)+'</button>':''}
       <button${next?'':' class="primary"'} id="retry">${available().includes(game.row)?'もう一度':'ステージ一覧へ'}</button>
