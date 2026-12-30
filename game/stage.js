@@ -109,7 +109,7 @@
   // A game cache alone cannot make an offline return to the calendar safe.
   // Check the same two entry URLs and script that the active worker will serve.
   async function homeSaved() {
-    const app = 'app.js?v=20261230-996b';
+    const app = 'app.js?v=20261230-1031';
     const root = new URL('../',location.href);
     const get = path => caches.match(new URL(path,root).href);
     const [home,index,js] = await Promise.all(['','index.html',app].map(get));

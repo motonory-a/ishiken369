@@ -21,7 +21,7 @@ if (new URLSearchParams(location.search).get('stage') === '1') {
   css.rel = 'stylesheet';
   css.href = 'stage.css';
   document.head.append(css);
-  for (const src of ['stage-core.js?v=14', 'season.js', 'stage.js?v=14']) {
+  for (const src of ['stage-core.js?v=14', 'season.js', 'stage.js?v=15']) {
     const script = document.createElement('script');
     script.async = false;
     script.src = src;

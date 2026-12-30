@@ -83,7 +83,8 @@ for (const [p, html] of members) {
   // 「この子と話す」は今サイトで使っている2つのリンクだけ
   const talk = [...main.matchAll(/<a class="btn pri" href="([^"]+)"[^>]*data-talkbtn="([a-z_]+)">([^<]+)<\/a>/g)].map(m => m.slice(1));
   assert.deepEqual(talk, [[z.APPSTORE_URL, "app_store", "この子と話す（App Store）"], [z.PLAY_URL, "google_play", "この子と話す（Google Play）"]], p);
-  assert.match(t, /13歳以上.*18歳未満.*保護者の同意.*AI.*同意.*無料.*推し1人.*アプリ内購入/, p);
+  // 367は冒頭で人数、詳細で1日ごとの上限を案内する。両方を全ページで確認。
+  assert.match(t, /13歳以上.*無料で話せるのは推し1人です。.*18歳未満.*保護者の同意.*AIへの送信に同意.*無料.*1日.*上限.*アプリ内購入/, p);
 }
 // 3. 一覧: 色14・月12の合計が合う
 const count = re => pages.filter(([p]) => re.test(p)).reduce((n, [, h]) => n + (h.split("<main")[1].match(/class="zk-row"/g) || []).length, 0);

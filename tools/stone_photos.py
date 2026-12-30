@@ -3,7 +3,7 @@
 import json, os, re, time, io, urllib.parse, urllib.request
 from PIL import Image
 
-UA = {"User-Agent": "ishiken369-stone-photos/1.0 (https://motonory-a.github.io/ishiken369/; akimoto@ryuride.co.jp)"}
+UA = {"User-Agent": "ishiken369-stone-photos/1.0 (https://nigihayahi03.com/ishiken369/; akimoto@ryuride.co.jp)"}
 OK_LIC = re.compile(r"^(cc0|public domain|pd|cc[ -]by(-sa)?[ -]?\d(\.\d)?.*|cc[ -]by(-sa)?)$", re.I)
 
 def get(url):

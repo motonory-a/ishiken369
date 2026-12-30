@@ -3,6 +3,10 @@
 const {chromium}=require('playwright'), http=require('node:http'), fs=require('node:fs');
 const assert=require('node:assert/strict'), {execFileSync}=require('node:child_process');
 const path=require('node:path');
+const appVersion = fs.readFileSync('index.html','utf8').match(/src="(app\.js\?v=[^"]+)"/)[1];
+for (const file of ['sw.js','game/stage.js']) {
+  assert(fs.readFileSync(file,'utf8').includes(appVersion),file+' must use '+appVersion);
+}
 const deployed=['f3e0b3d','3f90076',null], snapshots=new Map();
 let phase,home,hits=[], offline=false;
 const mount='/ishiken369/';
@@ -81,7 +85,7 @@ const server=http.createServer((req,res)=>{
       if(mode==='updated' && phase===2){
         await page.waitForFunction(async()=>{
           const cache=await caches.match(location.href);
-          return cache && (await cache.text()).includes('app.js?v=20261230-996b');
+          return cache && (await cache.text()).includes('app.js?v=20261230-1031');
         });
       }
       const [start,end]=await calendar(page);
