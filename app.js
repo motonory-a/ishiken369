@@ -277,11 +277,28 @@ function birthdayCard(day=todayKey()){
 
 // 端末の次の午前0時。休止中にタイマーが止まった場合は復帰時にも照合する。
 let birthdayTimer;
+const CAL = {manual:false};
+function calendarDay(now){
+  if(!CAL.manual){ CAL.m=now.getMonth()+1; CAL.d=now.getDate(); }
+}
 function refreshBirthday(){
   clearTimeout(birthdayTimer);
   const now = new Date(), day = todayKey(now);
   const card = document.querySelector("section.today");
   if(card && card.dataset.day !== day) card.outerHTML = birthdayCard(day);
+  const days = document.querySelector(".days[data-local-day]");
+  if(days && days.dataset.localDay!==day){
+    if(CAL.manual){
+      days.dataset.localDay=day;
+      days.querySelectorAll("[data-cd]").forEach(b=>
+        b.classList.toggle("today", CAL.m===now.getMonth()+1 && +b.dataset.cd===now.getDate()));
+    }else{
+      const focus=document.activeElement;
+      const keep=focus.matches("[data-cd],[data-cm]") && (focus.dataset.cd?"cd":"cm");
+      rerender();
+      if(keep) document.querySelector('[data-'+keep+'="'+focus.dataset[keep]+'"]')?.focus({preventScroll:true});
+    }
+  }
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1);
   birthdayTimer = setTimeout(refreshBirthday, tomorrow-now+50);
 }
@@ -301,12 +318,12 @@ function vHome(){
              : `<a class="empty" href="#/girls"><span class="rank">${i+1}位</span><div class="pic"><div class="ph"><b>＋</b></div></div>さがす</a>`;
   }
   return `
-  <h1 class="top-logo"><img src="img/logo.webp" alt="いしけん！〜天然石研究部〜" width="1200" height="400"></h1>
+  <h1 class="top-logo"><img src="img/logo.webp" srcset="img/logo-792.webp 792w, img/logo.webp 1200w" sizes="(max-width:396px) 100vw, 600px" alt="いしけん！〜天然石研究部〜" width="1200" height="400"></h1>
   <section class="hero369" aria-label="369人の部員">
     <div class="sparkles" aria-hidden="true">${"<i></i>".repeat(14)}</div>
     ${marqRows()}
     <div class="h-center${IMG.group?" has-group":""}">
-      ${IMG.group? `<a href="${IMG.group}" data-groupzoom="1"><img class="group" src="${IMG.group}" alt="いしけん！主要メンバーの集合絵"></a>`:`<div class="h-copy"><span class="h-count" data-count="369">0</span><span class="h-unit">人の部員が</span><span class="h-line">あなたの推しを<br>待っています</span></div>`}
+      ${IMG.group? `<a href="${IMG.group}" data-groupzoom="1"><img class="group" src="${IMG.group}" srcset="img/group-600.webp 600w, ${IMG.group} 1000w" sizes="(max-width:450px) 66vw, 500px" alt="いしけん！主要メンバーの集合絵"></a>`:`<div class="h-copy"><span class="h-count" data-count="369">0</span><span class="h-unit">人の部員が</span><span class="h-line">あなたの推しを<br>待っています</span></div>`}
     </div>
   </section>
   <p class="h-hint">✦ 流れていく部員の中から、気になる子をタップ ✦</p>
@@ -737,14 +754,14 @@ function vOshi(){
 }
 
 /* 誕生日カレンダー */
-let CAL = {m:new Date().getMonth()+1, d:new Date().getDate()};
 function vCalendar(){
+  const t = new Date(); calendarDay(t);
   const days = new Date(2024, CAL.m, 0).getDate(); // うるう年で2/29まで
-  const t = new Date(); const pick = byDate(`${CAL.m}月${CAL.d}日`);
+  const pick = byDate(`${CAL.m}月${CAL.d}日`);
   return `
   <h1 class="ribbon">誕生日カレンダー</h1>
   <div class="months">${Array.from({length:12},(_,i)=>`<button class="chip${CAL.m===i+1?" on":""}" data-cm="${i+1}">${i+1}月</button>`).join("")}</div>
-  <div class="card pad"><div class="days">${Array.from({length:days},(_,i)=>{const d=i+1;const isT=t.getMonth()+1===CAL.m&&t.getDate()===d;return `<button class="day${isT?" today":""}${CAL.d===d?" on":""}" data-cd="${d}">${d}</button>`;}).join("")}</div></div>
+  <div class="card pad"><div class="days" data-local-day="${todayKey(t)}">${Array.from({length:days},(_,i)=>{const d=i+1;const isT=t.getMonth()+1===CAL.m&&t.getDate()===d;return `<button class="day${isT?" today":""}${CAL.d===d?" on":""}" data-cd="${d}">${d}</button>`;}).join("")}</div></div>
   <h2 class="sec-t">${CAL.m}月${CAL.d}日 生まれ</h2>
   ${pick.length? `<div class="grid2">${pick.map(gcard).join("")}</div>`:`<p class="muted center">この日の子はまだいません。</p>`}`;
 }
@@ -1069,8 +1086,8 @@ document.addEventListener("click", e=>{
   if(t.id==="installBtn" && installEvt){ installEvt.prompt(); installEvt.userChoice.finally(()=>{ installEvt=null; rerender(); }); return; }
   if(t.id==="oshare"){ const v = store.get(); share(`わたしのいしけん推しベスト5：${v.map((n,i)=>`${i+1}位 ${BY.get(n).name}`).join("／")}`); return; }
   if(d.share){ const c = BY.get(+d.share); share(`いしけん！の${c.name}（${c.stone}）`); return; }
-  if(d.cm){ CAL.m = +d.cm; CAL.d = Math.min(CAL.d, new Date(2024,CAL.m,0).getDate()); rerender(); return; }
-  if(d.cd){ CAL.d = +d.cd; rerender(); return; }
+  if(d.cm){ CAL.manual=true; CAL.m = +d.cm; CAL.d = Math.min(CAL.d, new Date(2024,CAL.m,0).getDate()); rerender(); return; }
+  if(d.cd){ CAL.manual=true; CAL.d = +d.cd; rerender(); return; }
   if(d.full){ const c = BY.get(+d.full); const box = t.parentElement; const isFull = box.classList.toggle("is-full"); box.querySelector(".pic").outerHTML = pic(c, "", isFull); t.textContent = isFull? "顔を見る" : "全身を見る"; return; }
 });
 document.addEventListener("input", e=>{
