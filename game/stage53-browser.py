@@ -1,5 +1,6 @@
 """Run from any directory with Playwright and Chromium. No remote requests."""
 import shutil
+from rescue_test import stage_sample
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
@@ -19,13 +20,14 @@ with sync_playwright() as pw:
         p=browser.new_page(viewport=dict(width=w,height=h),has_touch=True,is_mobile=True,service_workers='block')
         p.set_default_timeout(5000)
         p.route('**/*',offline)
+        stage_sample(p)
         errors=[]
         p.on('pageerror',lambda e:errors.append(str(e)))
         p.add_init_script("""const raf=window.requestAnimationFrame.bind(window);
           window.requestAnimationFrame=fn=>{if(fn.name==='frame'){window.gameFrame=fn;return 1}return raf(fn)};
           localStorage.setItem('ishiken-chika-1','{"best":177}');""")
         for stage in [2,5]:
-            p.goto('https://local.test/game/?stage=1')
+            p.goto('https://local.test/game/standalone.html')
             p.tap('[data-start="'+str(stage)+'"]')
             assert p.evaluate("""()=>{const o=document.querySelector('.objective');
               return o.scrollWidth<=o.clientWidth && o.getBoundingClientRect().bottom<=document.querySelector('#pit').getBoundingClientRect().top+1}""")

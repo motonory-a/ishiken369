@@ -120,7 +120,7 @@ function start() {
   g = new Dig({ seed, chars: G, found: new Set(Object.keys(S.found).map(Number)), up: S.up, color: m.color, star: S.star || 0, gift: gifts().concat(S.oto.map(n => OTOMO[skillOf(by(n).color)])), coinMul: coinMul(), love: love(m.n) }); g.skin = S.skin || 0; Draw.mates(S.oto.map(n => [n, by(n).color])); st0 = { box: 0, fever: 0 }; setMode(); revQ = []; revT = overT = 0; $('got').className = ''; Snd.vload(vno(m.n) + '_5');
   ga('game_start', { run: S.runs + 1 }); state = 'play'; held = once = null; acts = 0; slow = 0; preload = 0; lastL = -1; Draw.reset(-1); Draw.face(m.n); show(null);
   $('skill').querySelector('i').style.cssText = faceCss(m.n); $('skn').textContent = ''; $('tip').hidden = true; tut = S.tips.tut ? -1 : 0; tx = mv = 0; $('skip').hidden = tut < 0; if (!tut) lesson();
-  Snd.play('layer'); beat(); Snd.voice(vno(m.n) + '_5'); mission ? banner('仲間を1人助けよう', '地下' + mission.depth + 'm') : S.streak ? banner('つづけてボーナス', STREAK[S.streak - 1] + 'でスタート') : banner(LAYERS[0].name, '地下1階');
+  Snd.play('layer'); beat(); Snd.voice(vno(m.n) + '_5'); mission ? banner(mission.title || '仲間を1人助けよう', '地下' + mission.depth + 'm') : S.streak ? banner('つづけてボーナス', STREAK[S.streak - 1] + 'でスタート') : banner(LAYERS[0].name, '地下1階');
 }
 // 練習:できたら次へ進む。練習中はランプが減らない
 let tut = -1, tx = 0, mv = 0;
@@ -221,9 +221,10 @@ function events() {
 let hudK = '';
 function hud() {
   const d = Math.max(0, g.p.r), pc = g.lamp / g.lampMax; $('lampv').style.transform = `scaleX(${pc})`; $('hud').classList.toggle('low', pc < .25);
-  const L = layerAt(d), k = [d, g.combo, Math.round(g.gauge), L].join(); if (k === hudK) return; hudK = k;
+  const progress = mission?.progress?.(g);
+  const L = layerAt(d), k = [d, g.combo, Math.round(g.gauge), L].join() + (progress || ''); if (k === hudK) return; hudK = k;
   if (g.rows[d + 7] && g.rows[d + 7][0].t === 'P') tipOnce('box', '宝箱は、どれか1つだけ！ほしい列をさわってね');
-  $('dep').firstChild.data = d; $('lay').textContent = mission ? (d >= mission.depth - 5 ? '光る原石の列へ！' : '仲間まで あと' + (mission.depth - d) + 'm ・ 油で回復') : L < 6 ? `${LAYERS[L].name}　次の地層まで${LAYERS[L].to - d}m` : `虹の間　あと${Math.max(0, GOAL - d)}m`;
+  $('dep').firstChild.data = d; $('lay').textContent = progress || (mission ? (d >= mission.depth - 5 ? '光る原石の列へ！' : '仲間まで あと' + (mission.depth - d) + 'm ・ 油で回復') : L < 6 ? `${LAYERS[L].name}　次の地層まで${LAYERS[L].to - d}m` : `虹の間　あと${Math.max(0, GOAL - d)}m`);
   $('combo').style.opacity = g.combo > 2 ? 1 : 0; if (g.combo > 2) $('combo').firstElementChild.textContent = g.combo;
   const b = $('skill'); b.style.setProperty('--g', g.gauge); b.classList.toggle('on', g.gauge >= 100); $('skn').textContent = g.gauge >= 100 ? SKILLS[g.skill].name : ''; $('ruler').firstElementChild.style.top = d / (mission ? mission.depth : GOAL) * 100 + '%';
 }
