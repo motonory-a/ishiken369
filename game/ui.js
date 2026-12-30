@@ -21,10 +21,11 @@ if (new URLSearchParams(location.search).get('stage') === '1') {
   css.rel = 'stylesheet';
   css.href = 'stage.css';
   document.head.append(css);
-  for (const src of ['stage-core.js', 'season.js', 'stage.js']) {
+  for (const src of ['stage-core.js?v=14', 'season.js', 'stage.js?v=14']) {
     const script = document.createElement('script');
     script.async = false;
     script.src = src;
+    window.stageScripts.push(script.src);
     script.onerror = () => { document.body.textContent = '読み込めません。もう一度開いてください。'; };
     document.body.append(script);
   }
