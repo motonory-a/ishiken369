@@ -122,7 +122,8 @@
       const files=new Set([location.pathname+'?stage=1',...window.stageScripts,
         'stage-core.js','season.js','stage.js','stage.css','stages.json','seasons.json',
         ...Object.keys(faces).map(name=>'img/stage-face/'+name+'.webp'),
-        'img/parts.webp','img/parts2.webp','img/b0.webp',...seasonal.map(r=>r.background),
+        'img/parts.webp','img/parts2.webp','img/b0.webp','img/f0.webp',
+        ...Array.from({length:7},(_,i)=>'img/lay'+i+'.webp'),...seasonal.map(r=>r.background),
         ...seasonal.map(r=>r.event.gemArt).filter(Boolean),
         ...rows.filter(r=>r.status==='playable').map(r=>r.background)]);
       const cache=await caches.open('hakkutsu-stage-v1');
@@ -141,6 +142,8 @@
     if(row.goal.type==='crack') return '連鎖の光がとどくと、ひび岩が割れて灯りも回復。';
     return '';
   }
+  // 単独の季節見本には369m版の画面が含まれない。季節の面は土台が1でも現行のまま。
+  const rescueRow = row => !row.event && row.id===1 && !!window.stageDig && !!Excavation.rescueGame;
   function menu() {
     game = null;
     paused = false;
@@ -155,7 +158,7 @@
         <div class="eyebrow">${r.event ? esc(r.start.slice(5).replace('-','/')+' 〜 '+r.end.slice(5).replace('-','/')+'　日本時間'+(r.event.temporaryArt?' ・ 仮の絵':'')) : 'STAGE '+r.id}</div><h2>${esc(r.name)}</h2>
         <div class="poster"><div class="portrait" style="${portrait(r)}"></div><div class="pod"></div></div>
         <strong>${esc(r.goal.text)}</strong>
-        <p>毎段、中央からスタート。道をタップして選ぼう。<br>${guide(r)||'油で灯りを回復。最後は仲間のところへ！'}</p>
+        <p>${rescueRow(r)?'行きたい列をさわって掘ろう。油で灯りを回復。<br>地下'+Excavation.rescueDepth+'mで光る原石へ！':`毎段、中央からスタート。道をタップして選ぼう。<br>${guide(r)||'油で灯りを回復。最後は仲間のところへ！'}`}</p>
         ${r.event?`<div class="season-note">${badge(r.event.item)}<br>無料 ・ ${Season.describe(r.event)}</div>`:''}
         <button data-start="${r.id}" class="primary">掘りにいく</button></section>` :
         `<div class="later"><span>${r.id}　${esc(r.name)}</span><b>準備中</b><small>${esc(r.goal.text)}</small></div>`).join('') || '開催中のステージはありません'}
@@ -183,6 +186,24 @@
 
   function start(row) {
     if (!available().includes(row)) return menu();
+    if (rescueRow(row)) {
+      game = null;
+      mine.remove();
+      const Game = Excavation.rescueGame(Core, row.mechanics.friend);
+      window.stageDig({Game, sound, depth:Excavation.rescueDepth, drain:.82}, (run, snd) => {
+        sound = snd;
+        document.body.append(mine);
+        if (!run) return menu();
+        // 旧面の星と結果ボタンを共用。通常版の図鑑・報酬や季節の結晶には触れない。
+        game = new Run(row,level);
+        Object.assign(game,{phase:'done',clear:run.clear,best:run.best,lamp:run.lamp,
+          max:run.lampMax,saved:run.got.length,depth:run.depth});
+        mine.style.setProperty('--bg-img',scene(row));
+        mine.innerHTML = '<div class="face-slot"><div id="face" role="img"></div></div><div class="overlay" id="overlay"></div>';
+        settle();
+      });
+      return;
+    }
     game = new Run(row,level);
     paused = false;
     last = performance.now();
@@ -340,7 +361,7 @@
     const got=goal.type==='chain'?'最長'+game.best+'連鎖(目標'+goal.count+')。':
       goal.type==='large'?'大結晶'+game.large+'/'+goal.count+'個。':
       goal.type==='crack'?'ひび岩'+Math.min(game.cracks,goal.count)+'/'+goal.count+'個。':'';
-    const why=game.lamp<=0?'全'+total+'段の'+game.round+'段目で灯り切れ。'+got+'硬い岩をよけて油を取ろう':goal.type==='large' ? (game.large<goal.count ?
+    const why=rescueRow(game.row)?'地下'+game.depth+'mで灯り切れ。油の列をねらってね':game.lamp<=0?'全'+total+'段の'+game.round+'段目で灯り切れ。'+got+'硬い岩をよけて油を取ろう':goal.type==='large' ? (game.large<goal.count ?
       '大結晶があと'+(goal.count-game.large)+'個。大きな紫の結晶をねらおう' :
       '灯りがあと'+(goal.lampPercent-game.percent)+'%。大結晶の後は油の道へ') :
       goal.type==='triples'?'3連鎖以上があと'+(goal.count-game.triples)+'回。長い鉱脈を探そう':
@@ -469,7 +490,7 @@
     let ids=available().map(r=>r.id).join(',');
     setInterval(()=>{
       const current=available().map(r=>r.id).join(',');
-      if (!game && ids!==current) menu();
+      if (mine.isConnected && !game && ids!==current) menu();
       ids=current;
     },1000);
     requestAnimationFrame(frame);

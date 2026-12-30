@@ -1,5 +1,6 @@
 """Playwright + Chromium. Local copies only, no analytics or store access."""
 import shutil
+from rescue_test import play
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
@@ -65,8 +66,11 @@ with sync_playwright() as pw:
         p.evaluate('shift+=7*86400000')
         p.wait_for_selector(season,state='detached')
         # A new run on an ordinary row retains the same collection.
+        p.evaluate("window.__hold=true; window.realNow=Date.now; Date.now=()=>4")
         p.tap('[data-start="1"]')
-        p.evaluate('''()=>{let now=performance.now();for(let i=0;i<1400&&!document.querySelector('#retry');i++)step(now+=43)}''')
+        p.evaluate("Date.now=realNow")
+        p.evaluate(play, False)
+        assert '灯り切れ' in p.inner_text('#overlay')
         p.tap('#backMenu')
         assert p.locator(season).count()==0
         verify_art('.season-book')
