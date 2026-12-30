@@ -1,11 +1,11 @@
 /* いしけん！ ホーム画面アプリ用。ページや文字は新しいものを優先し、画像は一度見たものを保存してすばやく出す */
 const VER = "ishiken-v5";
-const SHELL = ["./", "index.html", "style.css", "app.js", "data/chars.js", "data/manga.js", "data/mosaic.js", "data/images.js", "img/icon/icon-192.png", "img/logo.webp"];
+const SHELL = ["./", "index.html", "style.css", "app.js?v=20261230", "data/chars.js", "data/manga.js", "data/mosaic.js", "data/images.js", "img/icon/icon-192.png", "img/logo.webp"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VER).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("ishiken-") && k !== VER).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("ishiken-") && k !== VER && k !== VER + "-img").map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
   const req = e.request;
@@ -24,5 +24,13 @@ self.addEventListener("fetch", e => {
       return hit || fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }); })));
     return;
   }
-  e.respondWith(fetch(req).then(res => { if (res.ok) caches.open(VER).then(c => c.put(req, res.clone())); return res; }).catch(() => caches.match(req).then(hit => hit || caches.match("index.html"))));
+  // Clone before the browser can consume the body. Keep the worker alive for
+  // cache.put, but do not delay a network response or fail it on quota errors.
+  const network = fetch(req);
+  e.waitUntil(network.then(res => {
+    if (!res.ok) return;
+    const copy = res.clone();
+    return caches.open(VER).then(c => c.put(req, copy));
+  }).catch(() => {}));
+  e.respondWith(network.catch(() => caches.match(req).then(hit => hit || caches.match("index.html"))));
 });

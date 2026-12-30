@@ -120,7 +120,7 @@
         await navigator.serviceWorker.ready;
       }
       const files=new Set([location.pathname+'?stage=1',...window.stageScripts,
-        'stage-core.js','season.js','stage.js','stage.css','stages.json','seasons.json',
+        'stage.css','stages.json','seasons.json',
         ...Object.keys(faces).map(name=>'img/stage-face/'+name+'.webp'),
         'img/parts.webp','img/parts2.webp','img/b0.webp','img/f0.webp',
         ...Array.from({length:7},(_,i)=>'img/lay'+i+'.webp'),...seasonal.map(r=>r.background),
