@@ -12,6 +12,53 @@
   const panel = $('overlay'), field = $('field'), cv = $('cv'), skill = $('skill');
   const scores = new Map(), keepsakes = new Set();
   let state, index, row, name, g, pointer, last, slow, elapsed;
+  const library=preview.library;
+  const original=Object.fromEntries(Object.entries(Core.BONUS).map(([k,v])=>[k,v.name]));
+  const key='kira.preview.1212.v1';
+  let seasons=false, durable=true;
+  function language(lang) {
+    Object.assign(w,library[lang]);
+    document.documentElement.lang=lang;
+    document.title=w.title;
+    for (const [k,item] of Object.entries(Core.BONUS)) item.name=lang==='en'?library.bonus[k]:original[k];
+    $('bpau').textContent=w.pause;
+    cv.setAttribute('aria-label',w.intro);
+    $('fuel').setAttribute('aria-label',w.oil);
+  }
+  function read() {
+    const s=JSON.parse(localStorage.getItem(key)||'null');
+    if(s===null)return;
+    if(s.v!==1||!s.best||!Array.isArray(s.found))throw Error('record');
+    rows.forEach((r,i)=>{
+      const n=s.best[r.id];
+      if(Number.isInteger(n)&&n>0&&n<=3)scores.set(i,Math.max(n,scores.get(i)||0));
+      if(r.season&&s.found.includes(r.id))keepsakes.add(i);
+    });
+  }
+  function write() {
+    if(!library||!durable)return;
+    try {
+      read();
+      localStorage.setItem(key,JSON.stringify({v:1,
+        best:Object.fromEntries(Array.from(scores,([i,n])=>[rows[i].id,n])),
+        found:Array.from(keepsakes,i=>rows[i].id)}));
+    } catch {durable=false}
+  }
+  if(library)try{read()}catch{durable=false}
+  function controls(){
+    const en=w.lang==='en';
+    const tabs=add('div','','tabs');
+    const tab=(id,title,fn,active)=>{
+      const b=button(id,title,fn,active?'primary':'');
+      tabs.append(b);
+      if(active!=null)b.setAttribute('aria-pressed',String(active));
+    };
+    tab('regular',en?'20 stages':'全20面',()=>{seasons=false;menu()},!seasons);
+    tab('events',en?'Seasons':'季節6面',()=>{seasons=true;menu()},seasons);
+    tab('language',en?'日本語':'English',()=>{language(en?'ja':'en');menu()});
+    if(!durable)add('small',en?'Saving is unavailable. Progress lasts until you close this page.':'保存できません。このページを閉じるまでの記録です。');
+  }
+
   function screen(mode) {
     state = mode;
     pointer = null;
@@ -39,32 +86,43 @@
   }
   function menu() {
     screen('menu');
-    add('div',w.series,'eyebrow');
+    add('div',library&&seasons?(w.lang==='en'?'SEASONAL DIGS':'季節の宝さがし'):w.series,'eyebrow');
     add('h1',w.title);
+    if(library&&state==='menu')controls();
     add('p',w.intro);
     add('small',w.reach);
     rows.forEach((r,i)=>{
+      if(library&&Boolean(r.season)!==seasons)return;
       const [title,goal] = w.names[i];
       const card = button('stage'+i,'',()=>brief(i),'card');
       card.dataset.start = r.id;
-      picture(add('span',String(i+1).padStart(2,'0'),'badge',card),r);
+      picture(add('span',String(library&&r.season?i-19:i+1).padStart(2,'0'),'badge',card),r);
       const copy = add('span',title,'',card);
       add('small',goal,'',copy);
-      if (keepsakes.has(i)) add('small',r.season.gem+'　獲得済み','',copy);
+      if (keepsakes.has(i)) add('small',w.lang==='en'?w.gems[i-20]+' · Found':r.season.gem+'　獲得済み','',copy);
       if (scores.has(i)) add('small',w.stars+' '+scores.get(i)+'/3','',copy);
     });
     add('small',w.note);
   }
   function heading() {
     picture(add('div','','hero'),row);
-    add('div',w.series,'eyebrow');
+    add('div',library&&seasons?(w.lang==='en'?'SEASONAL DIGS':'季節の宝さがし'):w.series,'eyebrow');
     add('h2',name[0]);
   }
   function seasonInfo(result) {
     if (!row.season) return;
-    const {gem,min}=row.season;
-    if (result && result.triples>=min) keepsakes.add(index);
-    const status=result && result.triples>=min ? gem+' を見つけた！' : '3連鎖以上を'+min+'回で「'+gem+'」';
+    const {gem,min,earn}=row.season;
+    const byGoal=earn==='target';
+    const found=result && (byGoal ? result.tally>=row.goal.count : result.triples>=min);
+    if (found) keepsakes.add(index);
+    if(w.lang==='en'&&library){
+      const gift=w.gems[index-20],{chain,lampPercent}=row.reward;
+      add('small',found?'Found: '+gift:(byGoal?'Meet the goal':'Make '+min+' chains of 3 or more')+' to earn the '+gift+'.');
+      add('small','Stars: clear the stage, chain '+chain+' gems, keep '+lampPercent+'% light.');
+      return;
+    }
+    const condition=byGoal ? '目標達成で' : '3連鎖以上を'+min+'回で';
+    const status=found ? gem+' を見つけた！' : condition+'「'+gem+'」';
     add('small',status+(result ? '（試遊）' : ''));
     const {chain,lampPercent}=row.reward;
     add('small','星の条件　クリア ・ '+chain+'連鎖以上 ・ 灯り'+lampPercent+'%以上');
@@ -94,8 +152,11 @@
     g = new Dig({seed:Date.now(),color:'透明',found:new Set([1])});
     g.easy=true; g.drain=rescue ? .82 : .78; g.aim=3;
     slow=elapsed=0;
+    $('banner').style.borderBottom='';
+    if (row.season?.line) $('banner').style.borderBottom='3px solid '+row.season.line;
     $('lay').textContent=name[0];
     Draw.face(1);
+    if (Draw.S) Draw.reset(g.p.y);
     play();
     // The menu has no canvas size until ResizeObserver sees the play field.
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -111,6 +172,7 @@
     if(type==='seven'||type==='skillzones'){
       const zone=Math.min(5,Math.floor(g.depth/50));
       const mask=g.section===zone?g.columns:0;
+      if(n>=count)return name[3]+' '+count+'/'+count+(w.lang==='ja'?' 達成':' Done');
       const text=g.bands&(1<<zone)?(w.lang==='ja'?'達成':'Done'):type==='seven'?
         (w.lang==='ja'?'残り列 ':'Need ')+Array.from('1234567').filter((v,i)=>!(mask&(1<<i))).join(''):(w.lang==='ja'?'技を使おう':'Use skill');
       return name[3]+' '+n+'/'+count+' · '+text;
@@ -149,9 +211,10 @@
     add('p',g.depth+' m · '+w.oil+' '+light()+'% · '+w.best+' '+g.best);
     if (result.clear) add('p',w.stars+' '+result.stars+'/3');
     else add('small',name[2]);
-    const more=result.clear && index+1<rows.length;
+    const more=result.clear && index+1<rows.length && (!library || !!rows[index+1].season===seasons);
     if (more) button('next',w.next,()=>brief(index+1),'primary');
     seasonInfo(result);
+    write();
     button('retry',w.retry,start,more?'':'primary');
     button('backMenu',w.menu,menu);
     for (const btn of panel.querySelectorAll('button')) {

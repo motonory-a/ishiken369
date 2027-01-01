@@ -95,13 +95,18 @@ BONUSES = dict(drill="Turbo drill", lamp="Big lamp", magnet="Magnet", chain="Lon
                bomb="Blast drill", coin="Double shards", spark="Quick charge", radar="Friend finder")
 
 
-def render(copy, rows, deep=False):
+def render(copy, rows, deep=False, library=None):
     def asset(path):
         return "data:image/webp;base64," + b64encode((GAME/path).read_bytes()).decode()
     paths = ["img/parts.webp","img/parts2.webp","img/f0.webp"]+[f"img/lay{i}.webp" for i in range(7)]
     config = dict(words=copy, rows=rows, deep=deep, images={f:asset(f) for f in paths})
     draw = (GAME/"draw.js").read_text()
-    if copy["lang"]=="en":
+    if library:
+        config["library"]=library
+        for old,new in TEXT.items():
+            if repr(old) not in draw:raise ValueError(old)
+            draw=draw.replace(repr(old),"(preview.words.lang==='en'?"+repr(new)+":"+repr(old)+")")
+    elif copy["lang"]=="en":
         config["bonus"] = BONUSES
         for old,new in TEXT.items():
             if repr(old) not in draw:

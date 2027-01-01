@@ -26,3 +26,4 @@ header div,footer div{min-width:0;flex:1}
 #skill{min-width:42%;padding:8px}
 meter{display:block;width:100%;height:.82rem;accent-color:#ffda85}
 @media(max-height:450px){.hero{display:none}#field{font-size:.8rem}header,footer{padding:1px 6px}#lay{display:none}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{padding:8px;flex:1 0 auto}
