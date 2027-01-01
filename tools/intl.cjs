@@ -28,7 +28,10 @@ function translate(ja,C,site,source=read){
   const m=p.match(/birthday\/(\d+)/),color=p.match(/color\/([^/]+)/);
   const title=r?(L.memberTitle||'')+r.name+' · '+r.stone+' #'+id:L.title(p,m,color);
   assert(title&&!titles.has(title)&&!/[ぁ-ヿ]/.test(title),title);titles.add(title);
-  const linked=[...new Set([...h.matchAll(/href="[^"]*zukan\/(\d{3})\/"/g)].map(v=>+v[1]))];
+  // Japanese reading guides can link outside this birthday or colour group.
+  // Only the original member list determines membership and order abroad.
+  const directory=h.replace(/<details [^>]*id="guide-\d+"[^>]*>[\s\S]*?<\/details>/g,'');
+  const linked=[...new Set([...directory.matchAll(/href="[^"]*zukan\/(\d{3})\/"/g)].map(v=>+v[1]))];
   const ids=linked.filter(i=>records.has(i));
   if(!id&&(m||color)&&!ids.length)continue;
   pages.set(p,{r,title,ids,image:h.match(/<meta property="og:image" content="([^"]+)"/)[1]});

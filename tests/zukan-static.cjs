@@ -75,7 +75,15 @@ for (const [p, html] of members) {
     assert.deepEqual(paragraphs.slice(0,-2),r.body.map(text),p);
     assert(!/要確認|検討中|掲載外|部内メモ/.test(text(article)),p);
   }
-  assert(!leaked.test(text(main.replace(article,"")).replace(/利用前と購入前に保護者の同意が必要です|AIへの送信に同意が必要です/g, "")), `${p}: 部内メモが出ている ${(t.match(leaked) || [])[0]}`);
+  const scene=main.match(/<details class="card pad" id="club-story">[\s\S]*?<\/details>/)?.[0] || "";
+  const addition=main.match(/<section class="card pad" id="stone-observation">[\s\S]*?<\/section>/)?.[0] || "";
+  const story=require("../data/reading1190/stories.json")[c.n-1];
+  const note=require("../data/reading1190/notes.json").find(x=>x.n===c.n);
+  assert.equal(text(scene),"部室のひとこま"+text(story.ja),p);
+  assert.equal(Boolean(note),Boolean(addition),p);
+  if(note)for(const part of note.body)assert(text(addition).includes(text(part)),p);
+  assert(!/要確認|検討中|掲載外|部内メモ/.test(text(scene+addition)),p);
+  assert(!leaked.test(text(main.replace(article,"").replace(scene,"").replace(addition,"")).replace(/利用前と購入前に保護者の同意が必要です|AIへの送信に同意が必要です/g, "")), `${p}: 部内メモが出ている ${(t.match(leaked) || [])[0]}`);
   // 似た石の子は自分以外の3人
   const sim = main.split("似た石の子</h2>")[1].split("</ul>")[0];
   const ids = [...sim.matchAll(/href="\.\.\/\.\.\/zukan\/(\d{3})\/"/g)].map(m => +m[1]);
