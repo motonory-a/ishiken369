@@ -13,6 +13,7 @@
   const scores = new Map(), keepsakes = new Set();
   let state, index, row, name, g, pointer, last, slow, elapsed;
   const library=preview.library;
+  const regularCount=rows.filter(r=>!r.season).length;
   const original=Object.fromEntries(Object.entries(Core.BONUS).map(([k,v])=>[k,v.name]));
   const key='kira.preview.1212.v1';
   let seasons=false, durable=true;
@@ -53,7 +54,7 @@
       tabs.append(b);
       if(active!=null)b.setAttribute('aria-pressed',String(active));
     };
-    tab('regular',en?'20 stages':'全20面',()=>{seasons=false;menu()},!seasons);
+    tab('regular',en?regularCount+' stages':'全'+regularCount+'面',()=>{seasons=false;menu()},!seasons);
     tab('events',en?'Seasons':'季節6面',()=>{seasons=true;menu()},seasons);
     tab('language',en?'日本語':'English',()=>{language(en?'ja':'en');menu()});
     if(!durable)add('small',en?'Saving is unavailable. Progress lasts until you close this page.':'保存できません。このページを閉じるまでの記録です。');
@@ -96,10 +97,10 @@
       const [title,goal] = w.names[i];
       const card = button('stage'+i,'',()=>brief(i),'card');
       card.dataset.start = r.id;
-      picture(add('span',String(library&&r.season?i-19:i+1).padStart(2,'0'),'badge',card),r);
+      picture(add('span',String(library&&r.season?i+1-regularCount:i+1).padStart(2,'0'),'badge',card),r);
       const copy = add('span',title,'',card);
       add('small',goal,'',copy);
-      if (keepsakes.has(i)) add('small',w.lang==='en'?w.gems[i-20]+' · Found':r.season.gem+'　獲得済み','',copy);
+      if (keepsakes.has(i)) add('small',w.lang==='en'?w.gems[i-regularCount]+' · Found':r.season.gem+'　獲得済み','',copy);
       if (scores.has(i)) add('small',w.stars+' '+scores.get(i)+'/3','',copy);
     });
     add('small',w.note);
@@ -116,7 +117,7 @@
     const found=result && (byGoal ? result.tally>=row.goal.count : result.triples>=min);
     if (found) keepsakes.add(index);
     if(w.lang==='en'&&library){
-      const gift=w.gems[index-20],{chain,lampPercent}=row.reward;
+      const gift=w.gems[index-regularCount],{chain,lampPercent}=row.reward;
       add('small',found?'Found: '+gift:(byGoal?'Meet the goal':'Make '+min+' chains of 3 or more')+' to earn the '+gift+'.');
       add('small','Stars: clear the stage, chain '+chain+' gems, keep '+lampPercent+'% light.');
       return;
@@ -168,6 +169,10 @@
   function progress() {
     const {type,count,lampPercent} = row.goal;
     const n = {rescue:g.got.length,chain:g.best,crack:g.cracks,large:g.large}[type] ?? g.tally;
+    if(row.goal.more){
+      const done=w.lang==='en'?'Done':'達成';
+      return name[3]+' '+Math.min(n,count)+'/'+count+' · '+(n>=count?done:E.moreProgress(g,type,w.lang==='en'));
+    }
     if(type==='palette')return name[3]+' '+n+'/'+count+(w.lang==='ja'?' ・ 今回 ':' · Colors ')+g.shades.size+'/3';
     if(type==='seven'||type==='skillzones'){
       const zone=Math.min(5,Math.floor(g.depth/50));

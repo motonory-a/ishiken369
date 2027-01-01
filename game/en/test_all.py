@@ -33,11 +33,11 @@ with sync_playwright() as pw:
      p.evaluate("k=>localStorage.removeItem(k)",key);p.reload()
     p.tap('#language');p.tap('#regular');p.evaluate("canvasText.clear()")
    assert p.evaluate("document.documentElement.lang")==lang
-   for group,ids in [('regular',list(range(1,21))),('events',[s['id'] for s in seasons])]:
+   for group,ids in [('regular',list(range(1,31))),('events',[s['id'] for s in seasons])]:
     p.tap('#'+group)
     assert p.locator('[data-start]').count()==len(ids);check()
     for j,n in enumerate(ids):
-     seed=1 if n in (4,14,19,'hanami-2027') else 2
+     seed=[2,2,2,3,2,2,2,2,2,1][n-21] if isinstance(n,int) and n>20 else (1 if n in (4,14,19,'hanami-2027') else 2)
      p.evaluate("n=>{Date.now=()=>n}",seed)
      p.evaluate("id=>document.querySelector('[data-start=\"'+id+'\"]').click()",n)
      check()
@@ -52,10 +52,10 @@ with sync_playwright() as pw:
      p.evaluate("document.querySelector('#backMenu').click()")
     print(width,lang,group,len(ids),flush=True)
    if lang=='en':assert not p.evaluate(r"()=>[...canvasText].some(t=>/[ぁ-ヿ一-鿿]/.test(t))"),p.evaluate(r"()=>[...canvasText].filter(t=>/[ぁ-ヿ一-鿿]/.test(t))")
-  p.reload();assert p.locator('.card').count()==20
+  p.reload();assert p.locator('.card').count()==30
   assert p.evaluate("a=>Object.keys(a).every(k=>localStorage.getItem(k)===a[k])",sample)
   record=json.loads(p.evaluate("k=>localStorage.getItem(k)",key))
-  assert len(record['best'])==26
+  assert len(record['best'])==36
   p.tap('#events');assert p.locator('.card').count()==6
   assert len(record['found'])>=4,record
   p.evaluate("k=>localStorage.setItem(k,'broken')",key);p.reload()

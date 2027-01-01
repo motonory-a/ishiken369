@@ -25,7 +25,7 @@ PLAY = """({id})=>{
           if(g.aim!==col)throw Error('missed input');
           taps++;
         }
-        if(g.gauge>=100&&(id===9||(id===14&&g.lamp*5<=g.lampMax*4)||(id===19&&!(g.bands&(1<<Math.floor(g.depth/50))))))document.querySelector('#skill').click();
+        if(g.gauge>=100&&(id===9||(id===25&&g.pair)||(id===30&&!(g.bands&(1<<Math.floor(g.depth/50))))||(id===14&&g.lamp*5<=g.lampMax*4)||(id===19&&!(g.bands&(1<<Math.floor(g.depth/50))))))document.querySelector('#skill').click();
       }
       t.step(1/60);
       if(frame%300===0&&t.state==='play')errors.push(...audit('#lay,#banner,#bsnd,#bpau,#cv,#skill'));
@@ -75,12 +75,12 @@ def run():
               localStorage.setItem('season.v1.hakkutsu.item.newyear-2027-gem','{"id":"newyear-2027-gem"}');
             """)
             p.goto('https://local.test/game/?stage=1')
-            p.wait_for_selector('[data-start="20"]')
+            p.wait_for_selector('[data-start="30"]')
             saved=p.evaluate("Object.entries(localStorage).filter(([k])=>k.startsWith('ishiken-')||k.includes('.item.'))")
             issues=p.evaluate("audit('.tile button,.tile strong,.tile h2,.tile p')")
             assert not issues,issues
-            for i in range(1,21):
-                row=next(r for r in runs if r[0]==i and r[2]) if runs else [i,1 if i in (4,14,19) else 2]
+            for i in range(1,31):
+                row=next(r for r in runs if r[0]==i and r[2]) if runs else [i,[2,2,2,3,2,2,2,2,2,1][i-21] if i>20 else (1 if i in (4,14,19) else 2)]
                 p.evaluate('s=>{Date.now=()=>s}',row[1])
                 print(w,i,row[1],flush=True)
                 if i==1:
@@ -96,7 +96,7 @@ def run():
                 assert ok and not issues and depth==300,(w,i,row,seconds,depth,total,issues)
                 if runs:
                     assert total==row[5] and 0<seconds-row[3]<2.5,(w,i,row,seconds,total)
-                assert p.locator('#next').count()==int(i<20)
+                assert p.locator('#next').count()==int(i<30)
                 assert p.evaluate("s=>s.every(([k,v])=>localStorage.getItem(k)===v)",saved)
                 assert not errors,errors
             p.tap('#retry')
@@ -105,7 +105,7 @@ def run():
             p.tap('#bend')
             p.wait_for_selector('[data-start="1"]')
             assert not p.evaluate("dataLayer.some(x=>x[0]==='event'&&x[1].startsWith('game_'))")
-            print(w,'1-20 clear, retry, storage and layout OK',flush=True)
+            print(w,'1-30 clear, retry, storage and layout OK',flush=True)
             p.close()
         b.close()
 if __name__=='__main__':

@@ -24,9 +24,9 @@ with sync_playwright() as pw:
   p.route('**/*',local);p.add_init_script('window.__hold=true')
   p.goto('https://local.test/game/?stage=1')
   p.evaluate('data=>Object.entries(data).forEach(([k,v])=>localStorage.setItem(k,v))',old)
-  p.reload();p.wait_for_selector('[data-start="20"]')
+  p.reload();p.wait_for_selector('[data-start="30"]')
   assert '2個' in p.inner_text('.season-book summary')
-  for n in (1,10,11,20):
+  for n in (1,10,11,20,21,30):
    p.tap('[data-start="'+str(n)+'"]')
    p.wait_for_function('window.__t?.state==="play" && Draw.S>0')
    p.evaluate('__t.g.lamp=0;for(let i=0;i<90&&__t.state==="play";i++)__t.step(1/60)')
@@ -43,9 +43,9 @@ with sync_playwright() as pw:
    else:
     data=json.loads(current[k])
     for name,value in json.loads(v).items():assert data[name]==value,(name,data[name],value)
-  p.tap('#bStages');p.wait_for_selector('[data-start="20"]')
+  p.tap('#bStages');p.wait_for_selector('[data-start="30"]')
   assert p.evaluate('a=>Object.keys(a).every(k=>localStorage.getItem(k)===a[k])',{k:current[k] for k in old})
   assert not errs,errs
-  print(w,'stage 1/10/11/20 + classic: legacy fields + items preserved; normalized bytes identical after returning',flush=True)
+  print(w,'stage 1/10/11/20/21/30 + classic: legacy fields + items preserved; normalized bytes identical after returning',flush=True)
   p.close()
  b.close()
