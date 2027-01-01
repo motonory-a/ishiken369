@@ -6,6 +6,13 @@ for(const lang of ['en','zh-hant']){
  assert.throws(()=>make([...rows,rows[0]]));assert.throws(()=>make([{...rows[0],reviewed:false}]));
  const full=make([...rows,{stoneJa:rows[0].stoneJa,stone:'Mineral',body:'Reading text',reviewed:true}]),out=full.slice(399);
  assert.equal(out.length,399);
+ // Comparing two stones in a Japanese article must never add members to a foreign list.
+ const injected=ja.map(([p,h])=>[p,p==='zukan/birthday/01/'?
+   h.replace(/<body[^>]*>/, '$&<details id="guide-999"><a href="zukan/369/">test</a><a href="zukan/001/">test</a></details>'):h]);
+ const target=lang+'/zukan/birthday/01/';
+ assert.notEqual(injected.find(([p])=>p==='zukan/birthday/01/')[1],ja.find(([p])=>p==='zukan/birthday/01/')[1]);
+ const pageFor=pages=>translate(pages,z.C,z.SITE,l=>l===lang?rows:[]).find(([p])=>p===target)[1];
+ assert.equal(pageFor(injected),pageFor(ja));
  const targets=new Set(full.map(([p])=>z.SITE+p));
  for(const [p,h] of out){
  assert(h.includes('G-CX2WH9VGQ5')&&h.includes('hreflang="ja"')&&h.includes('og:image'));
