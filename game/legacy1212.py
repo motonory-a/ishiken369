@@ -19,7 +19,11 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=shutil.which('chromium'),args=['--disable-dev-shm-usage'])
  for w,h in [(320,568),(393,739),(768,1024)]:
   p=b.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,service_workers='block')
-  p.set_default_timeout(45000)
+  # ui.start takes Date.now() % 2147483647. This board (1328587496)
+  # recovers light on its first dig even after setting the lamp to zero.
+  # Freeze wall time only. Buttons still unlock on real timers.
+  p.clock.set_fixed_time('2027-01-01T03:00:00.035Z')
+  p.set_default_timeout(12000)
   errs=[];p.on('pageerror',lambda e:errs.append(str(e)))
   p.route('**/*',local);p.add_init_script('window.__hold=true')
   p.goto('https://local.test/game/?stage=1')
@@ -29,8 +33,30 @@ with sync_playwright() as pw:
   for n in (1,10,11,20):
    p.tap('[data-start="'+str(n)+'"]')
    p.wait_for_function('window.__t?.state==="play" && Draw.S>0')
-   p.evaluate('__t.g.lamp=0;for(let i=0;i<90&&__t.state==="play";i++)__t.step(1/60)')
-   p.tap('#retry');p.tap('#bpau');p.tap('#bend')
+   result=p.evaluate("""() => {
+     const t=window.__t, g=t.g;
+     g.lamp=0;
+     let frames=0, at90=null;
+     // __hold suspends requestAnimationFrame. Waiting for a selector alone
+     // cannot finish play. Include the result delay and bound a real hang.
+     // Keep every simulation tick, sample canvas paints as in deep-browser.py.
+     const frame=Draw.frame;
+     try {
+       Draw.frame=(...args)=>{if(frames%60===0||g.over)frame.apply(Draw,args)};
+       while(t.state==='play' && frames<60*160){
+         t.step(1/60);
+         if(++frames===90) at90={state:t.state,lamp:g.lamp};
+       }
+     } finally { Draw.frame=frame; }
+     return {at90,frames,state:t.state,over:g.over,clear:g.clear,lamp:g.lamp};
+   }""")
+   if n==1:
+    assert result['at90']['state']=='play' and result['at90']['lamp']>0,(w,n,result)
+   assert result['state']=='stageMenu' and result['over'] and not result['clear'] and result['lamp']==0,(w,n,result)
+   print(w,n,result,flush=True)
+   p.tap('#retry')
+   p.wait_for_function('window.__t.state==="play" && !__t.g.over && __t.g.lamp>0')
+   p.tap('#bpau');p.tap('#bend')
    p.wait_for_selector('#classic')
    assert p.evaluate('a=>Object.keys(a).every(k=>localStorage.getItem(k)===a[k])',old)
   p.tap('#classic');p.wait_for_url('https://local.test/game/');p.wait_for_selector('#bStages');p.wait_for_function('!!window.__t?.S')
