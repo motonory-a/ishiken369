@@ -10,7 +10,7 @@
   }
   const $ = id => document.getElementById(id);
   const panel = $('overlay'), field = $('field'), cv = $('cv'), skill = $('skill');
-  const scores = new Map();
+  const scores = new Map(), keepsakes = new Set();
   let state, index, row, name, g, pointer, last, slow, elapsed;
   function screen(mode) {
     state = mode;
@@ -50,6 +50,7 @@
       picture(add('span',String(i+1).padStart(2,'0'),'badge',card),r);
       const copy = add('span',title,'',card);
       add('small',goal,'',copy);
+      if (keepsakes.has(i)) add('small',r.season.gem+'　獲得済み','',copy);
       if (scores.has(i)) add('small',w.stars+' '+scores.get(i)+'/3','',copy);
     });
     add('small',w.note);
@@ -59,6 +60,15 @@
     add('div',w.series,'eyebrow');
     add('h2',name[0]);
   }
+  function seasonInfo(result) {
+    if (!row.season) return;
+    const {gem,min}=row.season;
+    if (result && result.triples>=min) keepsakes.add(index);
+    const status=result && result.triples>=min ? gem+' を見つけた！' : '3連鎖以上を'+min+'回で「'+gem+'」';
+    add('small',status+(result ? '（試遊）' : ''));
+    const {chain,lampPercent}=row.reward;
+    add('small','星の条件　クリア ・ '+chain+'連鎖以上 ・ 灯り'+lampPercent+'%以上');
+  }
   function brief(i) {
     index=i; row=rows[i]; name=w.names[i];
     screen('brief');
@@ -66,6 +76,7 @@
     add('p',name[1],'target');
     add('p',w.intro);
     add('small',w.reach+' '+name[2]);
+    seasonInfo();
     button('start',w.start,start,'primary');
     button('backMenu',w.menu,menu);
   }
@@ -131,6 +142,7 @@
     else add('small',name[2]);
     const more=result.clear && index+1<rows.length;
     if (more) button('next',w.next,()=>brief(index+1),'primary');
+    seasonInfo(result);
     button('retry',w.retry,start,more?'':'primary');
     button('backMenu',w.menu,menu);
     for (const btn of panel.querySelectorAll('button')) {
