@@ -231,7 +231,17 @@
     [7,'こだまの洞窟','triples',9,'3連鎖以上を9回','3連鎖','1本の連鎖で数えるのは1回だけ。',2],
     [8,'結晶の広間','clusters',29,'5粒以上の塊を29組','5粒以上','同じ色が上下左右につながった所を掘ろう。',3],
     [9,'技の鉱脈','skills',7,'必殺技を7回使う','必殺技','技のボタンが光ったら押そう。',4],
-    [10,'六つの光の地底湖','bands',5,'6区間のうち5区間で20連鎖','達成区間','50mごとに20連鎖以上を1回。続いた連鎖も有効。',5]
+    [10,'六つの光の地底湖','bands',5,'6区間のうち5区間で20連鎖','達成区間','50mごとに20連鎖以上を1回。続いた連鎖も有効。',5],
+    [11,"両端の原石","rim",78,"両端で結晶を78個","両端","一番左と一番右の列の結晶。塊で集めても有効。",1],
+    [12,"中央の晶洞","heart",5,"中央で塊を5組","中央の塊","中央の列から、5粒以上の塊を掘り始めよう。",2],
+    [13,"三色の坑道","palette",18,"3色を18組そろえる","3色組","違う色を3色集めると1組。次の組は新しく数えるよ。",3],
+    [14,"灯りの救援","dim",2,"灯り8割以下で技を2回","暗い時の技","灯りが80%以下になってから技を使おう。",4],
+    [15,"油の合図","oilstreak",11,"10連鎖中に油を11個","連鎖中の油","連鎖が10以上の間に油を取ろう。",5],
+    [16,"大粒の谷","wide",16,"8粒以上の塊を16組","8粒の塊","つながった大きな結晶の塊をねらおう。",2],
+    [17,"岩の回廊","stone",38,"硬い岩を38個割る","硬い岩","硬い岩を掘ろう。爆発で割っても有効。",4],
+    [18,"深層のひかり","deepchain",3,"150m以深で15連鎖を3回","深層15連鎖","地下150mから先で連鎖が15に届くたびに1回。",5],
+    [19,"技の道しるべ","skillzones",6,"6区間で技を使う","技の区間","50mごとに1回ずつ。使い終わったら次の区間へ。",3],
+    [20,"七列の地底湖","seven",5,"5区間で全7列の結晶","全列の区間","50mごとに全7列から結晶を集めよう。塊でも有効。",6]
   ].map(([id,name,type,count,text,label,hint,layer])=>({
     id,name,status:'playable',background:'img/lay'+layer+'.webp',
     mechanics:{friend:id},goal:{type,count,text,label,hint},
@@ -251,7 +261,7 @@
     return result;
   }
 
-  // 2〜10面。落下・連鎖・油・宝箱は Core.Game に任せ、到達時にだけ目標を判定。
+  // 2〜20面。落下・連鎖・油・宝箱は Core.Game に任せ、到達時にだけ目標を判定。
   function digGame(Core, goal) {
     return class Dig extends rescueGame(Core, null) {
       triples = 0;
@@ -259,6 +269,14 @@
       large = 0;
       tally = 0;
       bands = 0;
+      shades = new Set();
+      columns = 0;
+      section = -1;
+      countZone() {
+        if (this.depth>=rescueDepth) return;
+        const bit=1<<Math.floor(this.depth/50);
+        if (!(this.bands&bit)) { this.bands|=bit; this.tally++; }
+      }
       emit(k,e) {
         super.emit(k,e);
         // Use actual effects, not taps. A failed skill or a spent oil cell gives no credit.
@@ -268,6 +286,28 @@
           case 'triples': if (k==='gem' && e.combo===3) this.tally++; break;
           case 'clusters': if (k==='cluster' && e.n>=5) this.tally++; break;
           case 'skills': if (k==='skill') this.tally++; break;
+          case 'rim': if(k==='gem'&&(e.c===0||e.c===6))this.tally++; break;
+          case 'heart': if(k==='cluster'&&e.c===3&&e.n>=5)this.tally++; break;
+          case 'palette':
+            if(k==='gem'){
+              this.shades.add(e.col);
+              if(this.shades.size===3){this.tally++;this.shades.clear()}
+            }
+            break;
+          case 'dim': if(k==='skill'&&this.lamp*5<=this.lampMax*4)this.tally++; break;
+          case 'oilstreak': if(k==='oil'&&this.combo>=10)this.tally++; break;
+          case 'wide': if(k==='cluster'&&e.n>=8)this.tally++; break;
+          case 'stone': if(k==='dig'&&e.t==='S')this.tally++; break;
+          case 'deepchain': if(k==='gem'&&this.depth>=150&&e.combo===15)this.tally++; break;
+          case 'skillzones': if(k==='skill')this.countZone(); break;
+          case 'seven':
+            if(k==='gem'&&this.depth<rescueDepth){
+              const zone=Math.floor(this.depth/50);
+              if(this.section!==zone){this.section=zone;this.columns=0}
+              this.columns|=1<<e.c;
+              if(this.columns===127)this.countZone();
+            }
+            break;
           case 'bands':
             if (k==='gem' && e.combo>=20 && this.depth<rescueDepth) {
               const bit=1<<Math.floor(this.depth/50);
