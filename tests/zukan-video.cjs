@@ -6,7 +6,10 @@ const profiles=[];
 for(const c of window.CHARS){
  const id=String(c.n).padStart(3,'0'),file='zukan/'+id+'/index.html';
  const html=fs.readFileSync(file,'utf8');
- if(!html.includes('zukan/watch.js'))continue;
+ const enabled=Object.hasOwn(window.MEMBER_VIDEOS,c.n);
+ assert.equal(html.split('zukan/watch.js').length-1,enabled?1:0,id);
+ if(!enabled)continue;
+ assert(html.includes('<h1>'+c.name+'<'),id);
  assert(html.includes('data-member="'+c.n+'"'));
  assert(html.includes('G-CX2WH9VGQ5'));
  const kinds=window.MEMBER_VIDEOS[c.n];
@@ -17,7 +20,9 @@ for(const c of window.CHARS){
  assert(size()<=3000000,id+' '+size());
  profiles.push({id,name:c.name,kinds,before,all:size()});
 }
-assert.equal(profiles.length,30);
+assert.equal(profiles.length,Object.keys(window.MEMBER_VIDEOS).length);
+assert.deepEqual(profiles.flatMap(({id,kinds})=>[...kinds].map(k=>k+id+'.mp4')).sort(),
+ fs.readdirSync('video').filter(f=>/^[bg]\d{3}\.mp4$/.test(f)).sort());
 console.log(JSON.stringify(profiles));
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM});
