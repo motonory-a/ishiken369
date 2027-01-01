@@ -1,0 +1,86 @@
+[
+  {
+    "id": "matsuri-trial",
+    "name": "夏祭りの打ち上げ花火",
+    "background": "img/lay1.webp",
+    "goal": {
+      "type": "wide",
+      "count": 13
+    },
+    "reward": {
+      "chain": 15,
+      "lampPercent": 45
+    },
+    "season": {
+      "goal": "8粒以上の塊を13組掘る",
+      "short": "花火",
+      "hint": "同じ色が上下左右につながると花火のひと玉。大きな塊を選ぼう。",
+      "gem": "花火の結晶",
+      "line": "#ffae85",
+      "earn": "target"
+    }
+  },
+  {
+    "id": "moon-trial",
+    "name": "お月見のまんまる団子",
+    "background": "img/lay5.webp",
+    "goal": {
+      "type": "heart",
+      "count": 4
+    },
+    "reward": {
+      "chain": 18,
+      "lampPercent": 50
+    },
+    "season": {
+      "goal": "中央から5粒以上の塊を4組掘る",
+      "short": "団子",
+      "hint": "真ん中の列にねらいを合わせて、月見団子を重ねよう。",
+      "gem": "満月の結晶",
+      "line": "#ffe181",
+      "earn": "target"
+    }
+  },
+  {
+    "id": "halloween-trial",
+    "name": "ハロウィンのランタン",
+    "background": "img/lay4.webp",
+    "goal": {
+      "type": "oilstreak",
+      "count": 10
+    },
+    "reward": {
+      "chain": 20,
+      "lampPercent": 55
+    },
+    "season": {
+      "goal": "10連鎖以上の間に油を10個取る",
+      "short": "点灯",
+      "hint": "結晶のあとに油のある列へ。連鎖が続くうちにランタンをともそう。",
+      "gem": "かぼちゃの結晶",
+      "line": "#e2bcff",
+      "earn": "target"
+    }
+  },
+  {
+    "id": "christmas-trial",
+    "name": "クリスマスの七色ツリー",
+    "background": "img/lay6.webp",
+    "goal": {
+      "type": "seven",
+      "count": 5
+    },
+    "reward": {
+      "chain": 22,
+      "lampPercent": 60
+    },
+    "season": {
+      "goal": "5区間で全7列の結晶を集める",
+      "short": "飾り",
+      "hint": "50mで一区切り。残った列の番号を見て、ツリーの明かりをそろえよう。",
+      "gem": "聖夜の結晶",
+      "line": "#9ff0cd",
+      "earn": "target"
+    }
+  }
+]
