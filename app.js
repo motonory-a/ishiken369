@@ -404,14 +404,15 @@ const samples = new Map([
     ["いま何してるの？", "ルーペで石の模様を描き写してるの。ほら、この白いところ、雲みたいでしょう？"]
   ]]
 ]);
+const sampleLabel = '会話の見本を1往復試す';
 function sampleCard(c){
   if(!samples.has(c.n)) return `<section class="card pad install-card" data-member-talk>
     ${profileTalk()}
   </section>`;
   return `<section class="card pad install-card" data-member-talk data-sample="${c.n}" aria-label="${esc(c.name)}との会話の見本">
-    <button class="btn wide" data-trial="open" aria-controls="trial" aria-expanded="false">会話の見本を試す</button>
+    <button class="btn wide" data-trial="open" aria-controls="trial" aria-expanded="false">${sampleLabel}</button>
     <div id="trial" hidden>
-      <p>会話の見本です。選んだ言葉に、用意した返事が出ます。アプリではAIが返事を作ります。</p>
+      <p>選ぶと、用意した返事が1つ出ます。見本の会話は保存しません。アプリではAIが返事を作ります。</p>
       <div data-turn></div>
       <button class="btn wide" data-trial="close">図鑑へ戻る</button>
     </div>
@@ -425,6 +426,7 @@ function showSample(button){
   const action=button.dataset.trial;
   const close=action==="close" || (button===open && !panel.hidden);
   open.setAttribute("aria-expanded", String(!close));
+  open.textContent=close ? sampleLabel : "見本を閉じる";
   panel.hidden=close;
   if(close){
     turn.replaceChildren();
