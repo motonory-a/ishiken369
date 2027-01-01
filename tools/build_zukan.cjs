@@ -317,7 +317,7 @@ ${intro(c).map(t => `<p>${esc(t)}</p>`).join("\n")}
   ${ph ? `<p class="ph-credit">写真：${esc(ph.by)}（<a href="${esc(ph.url)}" target="_blank" rel="noopener">${esc(ph.lic)}</a>・ウィキメディア・コモンズ）。写真は同じ種類の石の一例です。</p>` : ""}
   ${/加工石と人工素材/.test(c.group) ? `<div class="note-art">この子の担当は「加工石と人工素材」の仲間です。人の手で加工した石や、人の手でつくった素材が入っています。</div>` : ""}
 </div>
-${talkBlock(c)}${reading(c)}
+${talkBlock(c)}${reading(c)}${require("./next268.cjs").story(c,esc)}
 <h2 class="sec-t">似た石の子</h2>
 <ul class="zk-list">${sim.map(o => row(o.c, R, o.why)).join("")}</ul>
 <p class="zk-more"><a class="btn" href="${R}#/girl/${c.n}">絵をもっと見る・推しに登録 ›</a></p>
@@ -333,7 +333,7 @@ function listPage({ p, title, desc, h1, lead, sections, crumb, extra = () => "" 
   const graph = [{ "@type": "CollectionPage", "@id": url(p), url: url(p), name: title, description: desc, inLanguage: "ja", isPartOf: { "@id": SITE + "#website" }, mainEntity: itemList(all) }];
   const body = R => `<h1 class="ribbon">${esc(h1)}</h1>
 <div class="card pad zk-intro">${lead(R)}</div>
-${extra(R)}
+${extra(R)}${require("./next268.cjs").group(p,esc)}
 ${sections.map(s => `${s.title ? `<h2 class="sec-t"${s.id ? ` id="${s.id}"` : ""}>${esc(s.title)}</h2>` : ""}${s.note ? `<p class="muted zk-note">${esc(s.note)}</p>` : ""}
 <ul class="zk-list">${s.list.map(c => row(c, R, s.extra ? s.extra(c) : "")).join("")}</ul>`).join("\n")}`;
   return [p, shell({ p, title, desc, graph, body, crumb })];
@@ -364,6 +364,7 @@ function pages() {
     const body = R => `<h1 class="ribbon">石の名前で探す</h1>
 <div class="card pad zk-intro"><p>いしけん！の石は369種類。1つの石を1人の部員が担当しています。石の名前を押すと、その石と担当の子のページが開きます。</p>
 <nav class="zk-jump" aria-label="行へ移動">${stoneSecs.map(s => `<a href="#${s.id}">${esc(s.title.replace("ではじまる石", ""))}</a>`).join("")}</nav></div>
+${require("./next268.cjs").group(p,esc)}
 ${stoneSecs.map(s => `<h2 class="sec-t" id="${s.id}">${esc(s.title)}</h2>${s.note ? `<p class="muted zk-note">${esc(s.note)}</p>` : ""}
 <ul class="zk-names">${s.list.map(c => `<li><a href="${R}${memberPath(c)}"><i style="background:${colorOf(c)}" aria-hidden="true"></i>${stoneFirst(c.stone)}<span>担当：${esc(c.name)}</span></a></li>`).join("")}</ul>`).join("\n")}`;
     return [p, shell({ p, title, desc, graph, body, crumb: [["ホーム", ""], ["図鑑", "zukan/"], ["石の名前で探す", p]] })];
