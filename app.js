@@ -515,7 +515,7 @@ function vStones(){
   <div class="card filters">
     <div class="lbl">色で探す</div>
     <div class="colors">${COLOR_ORDER.map(k=>`<button class="cdot${SS.color===k?' on':''}" data-sc="${k}" title="${k}" aria-label="${k}" style="background:${k==="虹"?"conic-gradient(#f4a5c4,#f1cf55,#79c99a,#86d0e8,#a07ae0,#f4a5c4)":COLOR[k]}"></button>`).join("")}</div>
-    <div class="lbl">願い事で探す（言い伝え）</div>
+    <div class="lbl">願い事で探す（色別テーマ）</div>
     <div class="chips">${Object.keys(WISH).map(w=>`<button class="chip${SS.wish===w?' on':''}" data-sw="${w}">${w}</button>`).join("")}</div>
     <div class="lbl">誕生日の月で探す</div>
     <div class="chips">${Array.from({length:12},(_,i)=>`<button class="chip${SS.month==i+1?' on':''}" data-sm="${i+1}">${i+1}月</button>`).join("")}</div>
@@ -665,7 +665,7 @@ function vQuizResult(){
     <p class="qr-desc">${esc(t[1])}</p>
     ${male? `<p class="qr-desc" style="margin-top:0">そんなあなたと相性がいいのは、${esc(c.name)}。あなたにない魅力を持った子です。</p>`:""}
     ${c.pers? `<p class="qr-pers"><b>${esc(c.name)}はこんな子</b>${esc(c.pers)}</p>`:""}
-    ${w? `<p class="muted qr-wish">${esc(c.stone)}は「${esc(w)}」の言い伝えがある石です。</p>`:""}
+    ${w? `<p class="muted qr-wish">${esc(c.stone)}は「${esc(w)}」のテーマに選んだ石です。</p>`:""}
     <div class="row-btns qr-btns"><button class="btn pink" data-oshi-big="${c.n}" aria-pressed="${on}">${on? "♥ 推し登録ずみ":"♡ 推しに登録"}</button><a class="btn" href="#/girl/${c.n}">${esc(c.name)}のページへ ›</a></div>
   </section>
   ${quizTalk(c)}
