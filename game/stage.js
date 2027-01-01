@@ -172,6 +172,7 @@
     finally { preparing=false; }
   }
   function guide(row) {
+    if(row.goal.hint) return row.goal.hint;
     if(row.goal.type==='triples') return '同じ色が3つ以上つながる道を2回選び、最下層へ。';
     if(row.goal.type==='chain') return '5連鎖の道を選ぼう。油で灯りを補給して最下層へ。';
     if(row.goal.type==='large') return '大結晶の道を選ぼう。油で最後の灯りを確保！';
@@ -180,7 +181,7 @@
     return '';
   }
   // 単独の季節見本には369m版の画面が含まれない。季節の面は土台が1でも現行のまま。
-  const digRow = row => !row.event && row.id>=1 && row.id<=5 && !!window.stageDig &&
+  const digRow = row => !row.event && row.id>=1 && row.id<=10 && !!window.stageDig &&
     (row.id===1 ? !!Excavation.rescueGame : !!Excavation.digGame);
   const digHints = {
     rescue:'光る原石の列へ！', chain:'同じ色をまとめて掘ろう。',
@@ -189,11 +190,19 @@
   };
   function digGuide(row) {
     return '行きたい列をさわって掘ろう。油で灯りを回復。<br>地下'+Excavation.rescueDepth+'m'+
-      (row.id===1?'で':'まで。')+digHints[row.goal.type];
+      (row.id===1?'で':'まで。')+(row.goal.hint || digHints[row.goal.type]);
   }
   function progress(goal,g) {
     const pct=Math.floor(100*g.lamp/g.lampMax);
     const left=' ・ あと'+Math.max(0,Excavation.rescueDepth-g.p.r)+'m';
+    if (goal.label) {
+      const n=Math.min(g.tally,goal.count);
+      if (goal.type==='bands' && n<goal.count) {
+        const zone=Math.min(5,Math.floor(g.depth/50));
+        return '区間 '+n+'／'+goal.count+' ・ '+(g.bands&(1<<zone)?'達成済み':'あと'+((zone+1)*50-g.depth)+'mで20連鎖');
+      }
+      return goal.label+' '+n+'／'+goal.count+left;
+    }
     switch (goal.type) {
       case 'chain': return '最長'+g.best+'連鎖／目標'+goal.count+left;
       case 'lamp': return '灯り'+pct+'%／目標'+goal.lampPercent+'%'+left;
@@ -204,6 +213,7 @@
   function digMiss(g) {
     const goal=g.row.goal;
     if (g.lamp<=0) return '地下'+g.depth+'mで灯り切れ。油の列をねらってね';
+    if (goal.label) return goal.label+' '+g.tally+'／'+goal.count+'。'+goal.hint;
     if (goal.type==='chain') return '最長'+g.best+'連鎖。あと'+(goal.count-g.best)+'連鎖。'+digHints.chain;
     if (goal.type==='crack') return 'ひび岩があと'+(goal.count-g.cracks)+'個。'+digHints.crack;
     if (goal.type==='large' && g.large<goal.count) return '大結晶があと'+(goal.count-g.large)+'個。'+digHints.large;
@@ -266,10 +276,7 @@
         document.body.append(mine);
         if (!run) return menu();
         // 旧面の星と結果ボタンを共用。通常版の図鑑・報酬や季節の結晶には触れない。
-        game = new Run(row,level);
-        Object.assign(game,{phase:'done',clear:run.clear,best:run.best,lamp:run.lamp,
-          max:run.lampMax,saved:run.got.length,depth:run.depth,
-          triples:run.triples||0,cracks:run.cracks||0,large:run.large||0});
+        game = Excavation.digResult(row,run);
         mine.style.setProperty('--bg-img',scene(row));
         mine.innerHTML = '<div class="face-slot"><div id="face" role="img"></div></div><div class="overlay" id="overlay"></div>';
         settle();
@@ -429,7 +436,7 @@
     layer.onclick=null;
     face(game.clear?'joy':'regret');
     const goal=game.row.goal;
-    const total=game.row.terrain.length;
+    const total=game.row.terrain?.length;
     const got=goal.type==='chain'?'最長'+game.best+'連鎖(目標'+goal.count+')。':
       goal.type==='large'?'大結晶'+game.large+'/'+goal.count+'個。':
       goal.type==='crack'?'ひび岩'+Math.min(game.cracks,goal.count)+'/'+goal.count+'個。':'';
@@ -450,7 +457,7 @@
       <div class="eyebrow">${game.row.event?"季節":"STAGE "+game.row.id}　${esc(game.row.name)}</div>
       <h2 class="hero-title">${game.clear?(guide(game.row)?'発掘成功！':'救出成功！'):'あと少し！'}</h2>
       <div class="stars" aria-label="星${game.stars}つ">${'★'.repeat(game.stars)}${'☆'.repeat(3-game.stars)}</div>
-      <p>${game.clear?(goal.type==='large'?'大結晶 '+game.large+'個　':goal.type==='crack'?'ひび岩 '+game.cracks+'個　':digRow(game.row)&&goal.type==='chain'?'3連鎖以上 '+game.triples+'回　':'')+'最長 '+game.best+'連鎖　ランプ '+shownLamp+'%':why}</p>
+      <p>${game.clear?(goal.label?goal.label+' '+game.tally+'／'+goal.count+'　':goal.type==='large'?'大結晶 '+game.large+'個　':goal.type==='crack'?'ひび岩 '+game.cracks+'個　':digRow(game.row)&&goal.type==='chain'?'3連鎖以上 '+game.triples+'回　':'')+'最長 '+game.best+'連鎖　ランプ '+shownLamp+'%':why}</p>
       ${prize(game.row.event)}
       ${next?'<button class="primary" id="next">次の面へ　'+esc(next.id+' '+next.name)+'</button>':''}
       <button${next?'':' class="primary"'} id="retry">${available().includes(game.row)?'もう一度':'ステージ一覧へ'}</button>
@@ -541,6 +548,7 @@
   async function boot(){
     const sync=syncClock();
     rows = window.stageOffline || await readJSON('stages.json');
+    if (!window.stageOffline && window.stageDig) rows=rows.concat(Excavation.deepStages);
     try {
       const table=window.stageOffline ? window.seasonOffline || [] : await readJSON('seasons.json');
       // A previous worker or local fallback may still return a multi-event table.

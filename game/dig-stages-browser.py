@@ -72,7 +72,7 @@ play = """id=>{
   const result=document.querySelector('#overlay').innerText;
   if(g.clear!==result.includes('発掘成功') || (g.clear&&!result.includes('ランプ '+lamp+'%')))
     throw Error('incorrect result '+result);
-  if((g.clear && id<5)!==!!document.querySelector('#next'))throw Error('wrong next');
+  if((g.clear && id<10)!==!!document.querySelector('#next'))throw Error('wrong next');
   if(!g.clear && !result.includes(g.lamp?'あと':'灯り切れ'))throw Error(result);
   return [g.clear?'clear':!g.lamp?'empty':id===5&&g.large<2?'large':'goal',frame/60,g.depth,lamp];
 }"""

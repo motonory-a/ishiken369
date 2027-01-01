@@ -132,11 +132,7 @@
       return this.row.goal.lampPercent ? Math.floor(value+1e-9) : Math.ceil(value);
     }
     get target() { return this.targets[this.lane]; }
-    get stars() {
-      if (!this.clear) return 0;
-      return 1 + Number(this.row.goal.type==='chain' ? this.triples>=this.row.reward.triples : this.best >= this.row.reward.chain) +
-        Number(100*this.lamp >= this.row.reward.lampPercent*this.max);
-    }
+    get stars() { return stars(this); }
     choose(i) {
       if (this.phase === 'fall' && Number.isInteger(i) && i>=0 && i<lanes.length) this.lane = Number(i);
     }
@@ -229,12 +225,57 @@
     };
   }
 
-  // 2〜5面。落下・連鎖・油・宝箱は Core.Game に任せ、到達時にだけ目標を判定。
+  // Only the seven-column adapter offers these rows. No legacy lanes or terrain.
+  const deepStages = [
+    [6,'灯りの水路','oil',18,'油を18個取る','油','油の列をねらおう。',1],
+    [7,'こだまの洞窟','triples',9,'3連鎖以上を9回','3連鎖','1本の連鎖で数えるのは1回だけ。',2],
+    [8,'結晶の広間','clusters',29,'5粒以上の塊を29組','5粒以上','同じ色が上下左右につながった所を掘ろう。',3],
+    [9,'技の鉱脈','skills',7,'必殺技を7回使う','必殺技','技のボタンが光ったら押そう。',4],
+    [10,'六つの光の地底湖','bands',5,'6区間のうち5区間で20連鎖','達成区間','50mごとに20連鎖以上を1回。続いた連鎖も有効。',5]
+  ].map(([id,name,type,count,text,label,hint,layer])=>({
+    id,name,status:'playable',background:'img/lay'+layer+'.webp',
+    mechanics:{friend:id},goal:{type,count,text,label,hint},
+    reward:{chain:12,lampPercent:60}
+  }));
+
+  function stars(g) {
+    if (!g.clear) return 0;
+    return 1 + Number(g.row.goal.type==='chain' ? g.triples>=g.row.reward.triples : g.best>=g.row.reward.chain) +
+      Number(100*g.lamp >= g.row.reward.lampPercent*g.max);
+  }
+  function digResult(row,run) {
+    const result={row,phase:'done',clear:run.clear,best:run.best,lamp:run.lamp,
+      max:run.lampMax,saved:run.got.length,depth:run.depth,tally:run.tally||0,
+      triples:run.triples||0,cracks:run.cracks||0,large:run.large||0};
+    result.stars=stars(result);
+    return result;
+  }
+
+  // 2〜10面。落下・連鎖・油・宝箱は Core.Game に任せ、到達時にだけ目標を判定。
   function digGame(Core, goal) {
     return class Dig extends rescueGame(Core, null) {
       triples = 0;
       cracks = 0;
       large = 0;
+      tally = 0;
+      bands = 0;
+      emit(k,e) {
+        super.emit(k,e);
+        // Use actual effects, not taps. A failed skill or a spent oil cell gives no credit.
+        if (this.over) return;
+        switch (goal.type) {
+          case 'oil': if (k==='oil') this.tally++; break;
+          case 'triples': if (k==='gem' && e.combo===3) this.tally++; break;
+          case 'clusters': if (k==='cluster' && e.n>=5) this.tally++; break;
+          case 'skills': if (k==='skill') this.tally++; break;
+          case 'bands':
+            if (k==='gem' && e.combo>=20 && this.depth<rescueDepth) {
+              const bit=1<<Math.floor(this.depth/50);
+              if (!(this.bands&bit)) { this.bands|=bit; this.tally++; }
+            }
+            break;
+        }
+      }
       gen(to) {
         if (goal.type !== 'large') return super.gen(to);
         // 369m版が作った3×3の位置を最初の行で覚える。9粒すべてで1個。
@@ -279,13 +320,14 @@
         this.clear=goal.type==='chain' ? this.best>=goal.count :
           goal.type==='lamp' ? lit :
           goal.type==='crack' ? this.cracks>=goal.count :
-          goal.type==='large' && this.large>=goal.count && lit;
+          goal.type==='large' ? this.large>=goal.count && lit :
+          this.tally>=goal.count;
         this.over=true;
         this.emit('over',{clear:this.clear});
       }
     };
   }
-  const api = {digGame, rescueGame, rescueDepth, active, waves, spread, Run, lanes, seasonStage};
+  const api = {deepStages, digResult, digGame, rescueGame, rescueDepth, active, waves, spread, Run, lanes, seasonStage};
   if (typeof module !== 'undefined') module.exports = api;
   else root.Excavation = api;
 })(globalThis);
