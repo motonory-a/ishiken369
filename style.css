@@ -531,3 +531,11 @@ body.at-home:not(.logo-out) .logo-img{opacity:0;transform:translateY(-8px);point
 .stock-link:not(:empty){margin:12px 0 20px;padding:16px;background:#fff;border:1px solid #eee0cb;border-radius:16px}
 [data-stock-stone]:not(:empty){overflow-wrap:anywhere}
 [data-stock-stone] .btn{max-width:100%;white-space:normal;line-height:1.55;margin:8px 0}
+
+/* 図鑑入口と相談リンク */
+.mq-c{min-width:44px}
+.btn.line{background:#007638;border-color:#007638;color:#fff;min-height:44px;font-size:14px}
+.line-soft,.entry small,.h-hint,.ft-note,.ft-copy{font-size:14px}
+.line-soft,.line-soft a{color:#634374}
+#faq summary,.faq-links a{min-height:44px;box-sizing:border-box}
+.faq-links a{display:inline-flex;align-items:center}
