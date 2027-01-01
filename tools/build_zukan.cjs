@@ -311,7 +311,7 @@ ${intro(c).map(t => `<p>${esc(t)}</p>`).join("\n")}
     <dt>仲間</dt><dd>${esc(c.group)}</dd>
     ${note ? `<dt>${c.n > 200 ? "特徴" : "石のメモ"}</dt><dd>${esc(note)}</dd>` : ""}
   </dl></div>
-  ${w.length ? `<p class="zk-wish">いしけん！では、${esc(c.color)}の石を「${w.map(esc).join("」「")}」の言い伝えで紹介しています。くわしくは<a href="${R}zukan/color/${COLOR_SLUG[c.color]}/">${esc(c.color)}の石の一覧</a>へ。</p>` : ""}
+  ${w.length ? `<p class="zk-wish">いしけん！では、${esc(c.color)}の石を「${w.map(esc).join("」「")}」のテーマで紹介しています。くわしくは<a href="${R}zukan/color/${COLOR_SLUG[c.color]}/">${esc(c.color)}の石の一覧</a>へ。</p>` : ""}
   ${ph ? `<p class="ph-credit">写真：${esc(ph.by)}（<a href="${esc(ph.url)}" target="_blank" rel="noopener">${esc(ph.lic)}</a>・ウィキメディア・コモンズ）。写真は同じ種類の石の一例です。</p>` : ""}
   ${/加工石と人工素材/.test(c.group) ? `<div class="note-art">この子の担当は「加工石と人工素材」の仲間です。人の手で加工した石や、人の手でつくった素材が入っています。</div>` : ""}
 </div>
@@ -386,7 +386,7 @@ ${noColor.length ? `<h2 class="sec-t">色分けがまだの子</h2><p class="mut
       p, title: `${k}の石と部員（${list.length}人）｜いしけん！図鑑`,
       desc: `${k}の石を担当する部員${list.length}人の一覧です。${list.slice(0, 4).map(c => c.stone).join("、")}など。それぞれの石と担当の子のページへ進めます。`,
       h1: `${k}の石`, crumb: [["ホーム", ""], ["図鑑", "zukan/"], ["色で探す", "zukan/color/"], [`${k}の石`, p]],
-      lead: () => `<p>${k}の石を担当する部員は${list.length}人です。</p>` + ws.map(w => `<p><b>言い伝え「${esc(w)}」</b>　${esc(WISH[w].t)}</p>`).join("") + (ws.length ? `<p class="muted">言い伝えは昔から伝わるお話です。効果を約束するものではありません。</p>` : ""),
+      lead: () => `<p>${k}の石を担当する部員は${list.length}人です。</p>` + ws.map(w => `<p><b>テーマ「${esc(w)}」</b>　${esc(WISH[w].t)}</p>`).join("") + (ws.length ? `<p class="muted">言い伝えは昔から伝わるお話です。効果を約束するものではありません。</p>` : ""),
       sections: [{ title: `${k}の石の子`, list }]
     }));
   }
