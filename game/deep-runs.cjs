@@ -14,7 +14,7 @@ function chooseColumn(g,id) {
 }
 module.exports=chooseColumn;
 if(require.main===module){
-  const Core=require('./core'),E=require('./stage-core'),rows=require('./stages.json').concat(E.deepStages||[]);
+  const Core=require('./core'),E=require('./stage-core'),rows=require('./stages.json').concat(E.deepStages||[],E.moreStages||[]);
   const assert=require('node:assert/strict');
   const count=Number(process.argv[2]||100);
   const runs=[];
@@ -30,7 +30,7 @@ if(require.main===module){
         if(frame%42===0){
           const col=chooseColumn(g,id);
           if(col>=0&&g.aim!==col){g.aim=col;g.aimed=true}
-          if(g.gauge>=100&&(id===9||(id===14&&g.lamp*5<=g.lampMax*4)||(id===19&&!(g.bands&(1<<Math.floor(g.depth/50)))))){g.useSkill();slow=.1}
+          if(g.gauge>=100&&(id===9||(id===25&&g.pair)||((id===30)&&!(g.bands&(1<<Math.floor(g.depth/50))))||(id===14&&g.lamp*5<=g.lampMax*4)||(id===19&&!(g.bands&(1<<Math.floor(g.depth/50)))))){g.useSkill();slow=.1}
         }
         const dt=(slow>0 ? .18 : 1)/120;slow-=1/60;
         for(let i=0;i<2;i++)g.update(dt,g.steer());

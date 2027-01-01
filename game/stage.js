@@ -181,7 +181,7 @@
     return '';
   }
   // 単独の季節見本には369m版の画面が含まれない。季節の面は土台が1でも現行のまま。
-  const digRow = row => !row.event && row.id>=1 && row.id<=20 && !!window.stageDig &&
+  const digRow = row => !row.event && row.id>=1 && row.id<=30 && !!window.stageDig &&
     (row.id===1 ? !!Excavation.rescueGame : !!Excavation.digGame);
   const digHints = {
     rescue:'光る原石の列へ！', chain:'同じ色をまとめて掘ろう。',
@@ -197,6 +197,10 @@
     const left=' ・ あと'+Math.max(0,Excavation.rescueDepth-g.p.r)+'m';
     if (goal.label) {
       const n=Math.min(g.tally,goal.count);
+      if(goal.more){
+        const tip=n>=goal.count?'達成':Excavation.moreProgress(g,goal.type);
+        return goal.label+' '+n+'／'+goal.count+'　'+tip;
+      }
       if (goal.type==='bands' && n<goal.count) {
         const zone=Math.min(5,Math.floor(g.depth/50));
         return '区間 '+n+'／'+goal.count+' ・ '+(g.bands&(1<<zone)?'達成済み':'あと'+((zone+1)*50-g.depth)+'mで20連鎖');
@@ -557,7 +561,7 @@
   async function boot(){
     const sync=syncClock();
     rows = window.stageOffline || await readJSON('stages.json');
-    if (!window.stageOffline && window.stageDig) rows=rows.concat(Excavation.deepStages);
+    if (!window.stageOffline && window.stageDig) rows=rows.concat(Excavation.deepStages,Excavation.moreStages||[]);
     try {
       const table=window.stageOffline ? window.seasonOffline || [] : await readJSON('seasons.json');
       // A previous worker or local fallback may still return a multi-event table.

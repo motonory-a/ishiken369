@@ -248,6 +248,75 @@
     reward:{chain:12,lampPercent:60}
   }));
 
+  const moreStages = [
+    [21,"行き来の鉱脈","ferry",13,"左右の端を交互に13回","端の交代","左右どちらかの端で結晶を取ったら、反対の端をねらおう。",1,["The Crossing","Switch edges 13 times","Collect a gem on one edge, then one on the other. Middle columns do not reset the count.","Switches"]],
+    [22,"油の目印","oilrock",15,"油のあと硬い岩を15回","油と岩","油を取ったら硬い岩を1つ掘ろう。次はまた油から。",2,["Lantern Quarry","Break rock after oil 15 times","Pick up oil, then break one hard rock. Get more oil for the next pair.","Pairs"]],
+    [23,"小川の合流点","twin",5,"左右で塊を5組","左右の組","中央を除く左右で5粒以上の塊を1つずつ掘ると1組。",3,["Two Streams","Pair 5 left and right groups","Start a group of at least 5 gems on each side. The middle column does not count.","Pairs"]],
+    [24,"地底の七色橋","rainbow",4,"4色集める区間を4つ","4色の区間","50mごとに違う色の結晶を4色集めよう。",4,["Rainbow Bridge","Find 4 colors in 4 sections","Gather four different gem colors within each 50 m section.","Sections"]],
+    [25,"灯りのリレー","refill",7,"油を取って技を7回","油から技","油を取ったら技を1回。次の技の前に、また油を取ろう。",5,["Lamp Relay","Use a skill after oil 7 times","Get oil before each skill. Oil cannot be saved for extra uses.","Skills"]],
+    [26,"中央の鼓動","midchain",40,"10連鎖から中央で40粒","中央の粒","10連鎖以上の間に中央の列の結晶を集めよう。",6,["Center Beat","Collect 40 center gems at chain 10+","Gems in the center column count from the tenth gem in a chain.","Center gems"]],
+    [27,"深層の水路","deepoil",9,"地下150mから油を9個","深層の油","地下150m以深で油をねらおう。手前の油も灯りは回復するよ。",1,["Deep Springs","Collect 9 oil drops from 150 m","Oil before 150 m still restores light. Only oil from 150 m onward counts.","Deep oil"]],
+    [28,"岩の門","rockzone",5,"岩と油の区間を5つ","岩と油","同じ50m区間で硬い岩を3個掘り、油も1つ取ろう。順番は自由。",2,["Stone Gates","Clear 5 rock and oil sections","Break 3 hard rocks and collect oil in the same 50 m section, in either order.","Sections"]],
+    [29,"きらめく階段","stepchain",30,"10粒ごとに1段、計30段","階段","連鎖が10、20、30…に届くたびに1段。途切れても段は残るよ。",4,["Crystal Steps","Climb 30 steps in runs of 10 gems","Every chain of 10, 20, 30 and so on adds a step. You keep the steps when a chain ends.","Steps"]],
+    [30,"六つの灯台","lighthouse",5,"全7列と技の区間を5つ","灯台","50mごとに全7列の結晶と技1回で点灯。どちらが先でもいいよ。",6,["Six Beacons","Light 5 beacons","In each 50 m section, collect gems in all 7 columns and use a skill. Either order works.","Beacons"]]
+  ].map(([id,name,type,count,text,label,hint,layer,en])=>({
+    id,name,status:"playable",background:"img/lay"+layer+".webp",en,
+    mechanics:{friend:id},goal:{type,count,text,label,hint,more:true},reward:{chain:12,lampPercent:60}
+  }));
+
+  // 進捗はその局の実際の発掘イベントで更新。50m境界では未達の分だけ捨てる。
+  function moreProgress(g,type,en=false) {
+    const text=(ja,english)=>en?english:ja;
+    const m=g.pair||0;
+    if(type==='ferry')return m===0?text('端へ','Edge'):m===1?text('次は右','Right'):text('次は左','Left');
+    if(type==='oilrock')return m?text('岩へ','Rock'):text('油へ','Oil');
+    if(type==='refill')return m?text('技へ','Skill'):text('油へ','Oil');
+    if(type==='twin')return m===0?text('両側','Both'):m===1?text('右の塊','Right'):text('左の塊','Left');
+    if(type==='midchain'||type==='stepchain')return text('連鎖 ','Chain ')+g.combo;
+    if(type==='deepoil')return g.depth<150?text('あと','In ')+(150-g.depth)+'m':text('油へ','Oil');
+    const zone=Math.min(5,Math.floor(g.depth/50)), z=g.section===zone;
+    if(g.bands&(1<<zone))return text('達成済み','Done');
+    if(type==='rainbow')return text('色 ','Colors ')+(z?g.shades.size:0)+'/4';
+    if(type==='rockzone')return !z||!g.hasOil?text('油へ','Oil'):text('岩 ','Rocks ')+Math.min(3,g.rocksHere)+'/3';
+    if(type==='lighthouse')return !z||!g.hasSkill?text('技へ','Skill'):text('残り列 ','Need ')+
+      Array.from('1234567').filter((_,i)=>!(g.columns&(1<<i))).join('');
+    return '';
+  }
+  function updateMore(g,type,k,e) {
+    if(type==='ferry' && k==='gem' && (e.c===0||e.c===6)){
+      const end=e.c===0?1:2;
+      if(g.pair && end!==g.pair)g.tally++;
+      g.pair=end;
+    } else if(type==='oilrock'||type==='refill'){
+      if(k==='oil')g.pair=1;
+      if(g.pair && (type==='oilrock'?k==='dig'&&e.t==='S':k==='skill')){g.tally++;g.pair=0}
+    } else if(type==='twin'&&k==='cluster'&&e.n>=5&&e.c!==3){
+      g.pair|=e.c<3?1:2;
+      if(g.pair===3){g.tally++;g.pair=0}
+    } else if(type==='midchain'&&k==='gem'&&e.c===3&&e.combo>=10)g.tally++;
+    else if(type==='deepoil'&&k==='oil'&&g.depth>=150)g.tally++;
+    else if(type==='stepchain'&&k==='gem'&&e.combo>0&&e.combo%10===0)g.tally++;
+    else if((type==='rainbow'||type==='rockzone'||type==='lighthouse')&&g.depth<rescueDepth){
+      const zone=Math.floor(g.depth/50);
+      if(g.section!==zone){
+        g.section=zone;g.shades.clear();g.rocksHere=0;g.columns=0;g.hasSkill=g.hasOil=false;
+      }
+      if(g.bands&(1<<zone))return;
+      if(type==='rainbow'){
+        if(k==='gem')g.shades.add(e.col);
+        if(g.shades.size>=4)g.countZone();
+      }else if(type==='rockzone'){
+        if(k==='oil')g.hasOil=true;
+        if(k==='dig'&&e.t==='S')g.rocksHere++;
+        if(g.hasOil&&g.rocksHere>=3)g.countZone();
+      }else{
+        if(k==='skill')g.hasSkill=true;
+        if(k==='gem')g.columns|=1<<e.c;
+        if(g.columns===127&&g.hasSkill)g.countZone();
+      }
+    }
+  }
+
   function stars(g) {
     if (!g.clear) return 0;
     return 1 + Number(g.row.goal.type==='chain' ? g.triples>=g.row.reward.triples : g.best>=g.row.reward.chain) +
@@ -261,7 +330,7 @@
     return result;
   }
 
-  // 2〜20面。落下・連鎖・油・宝箱は Core.Game に任せ、到達時にだけ目標を判定。
+  // 2〜30面。落下・連鎖・油・宝箱は Core.Game に任せ、到達時にだけ目標を判定。
   function digGame(Core, goal) {
     return class Dig extends rescueGame(Core, null) {
       triples = 0;
@@ -281,6 +350,7 @@
         super.emit(k,e);
         // Use actual effects, not taps. A failed skill or a spent oil cell gives no credit.
         if (this.over) return;
+        if(goal.more)return updateMore(this,goal.type,k,e);
         switch (goal.type) {
           case 'oil': if (k==='oil') this.tally++; break;
           case 'triples': if (k==='gem' && e.combo===3) this.tally++; break;
@@ -367,7 +437,7 @@
       }
     };
   }
-  const api = {deepStages, digResult, digGame, rescueGame, rescueDepth, active, waves, spread, Run, lanes, seasonStage};
+  const api = {moreStages,moreProgress,deepStages, digResult, digGame, rescueGame, rescueDepth, active, waves, spread, Run, lanes, seasonStage};
   if (typeof module !== 'undefined') module.exports = api;
   else root.Excavation = api;
 })(globalThis);
