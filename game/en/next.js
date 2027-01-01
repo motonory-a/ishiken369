@@ -62,9 +62,12 @@
   }
   function seasonInfo(result) {
     if (!row.season) return;
-    const {gem,min}=row.season;
-    if (result && result.triples>=min) keepsakes.add(index);
-    const status=result && result.triples>=min ? gem+' を見つけた！' : '3連鎖以上を'+min+'回で「'+gem+'」';
+    const {gem,min,earn}=row.season;
+    const byGoal=earn==='target';
+    const found=result && (byGoal ? result.tally>=row.goal.count : result.triples>=min);
+    const condition=byGoal ? '目標達成で' : '3連鎖以上を'+min+'回で';
+    if (found) keepsakes.add(index);
+    const status=found ? gem+' を見つけた！' : condition+'「'+gem+'」';
     add('small',status+(result ? '（試遊）' : ''));
     const {chain,lampPercent}=row.reward;
     add('small','星の条件　クリア ・ '+chain+'連鎖以上 ・ 灯り'+lampPercent+'%以上');
@@ -94,6 +97,7 @@
     g = new Dig({seed:Date.now(),color:'透明',found:new Set([1])});
     g.easy=true; g.drain=rescue ? .82 : .78; g.aim=3;
     slow=elapsed=0;
+    if (row.season?.line) $('banner').style.borderBottom='3px solid '+row.season.line;
     $('lay').textContent=name[0];
     Draw.face(1);
     play();
@@ -111,6 +115,7 @@
     if(type==='seven'||type==='skillzones'){
       const zone=Math.min(5,Math.floor(g.depth/50));
       const mask=g.section===zone?g.columns:0;
+      if(n>=count)return name[3]+' '+count+'/'+count+(w.lang==='ja'?' 達成':' Done');
       const text=g.bands&(1<<zone)?(w.lang==='ja'?'達成':'Done'):type==='seven'?
         (w.lang==='ja'?'残り列 ':'Need ')+Array.from('1234567').filter((v,i)=>!(mask&(1<<i))).join(''):(w.lang==='ja'?'技を使おう':'Use skill');
       return name[3]+' '+n+'/'+count+' · '+text;
