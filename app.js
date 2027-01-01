@@ -77,7 +77,7 @@ function pic(c, cls="", full=false){
   const src = full ? mainSrc(c) : bustSrc(c);
   const style = `--c1:${colorOf(c)}55;--c2:${colorOf(c)}cc`;
   const ph = `<div class="ph"${src?' hidden':''}><i></i><b>${esc(c.name.slice(0,1))}</b></div>`;
-  const im = src ? `<img src="${esc(src)}" alt="${esc(c.name)}（${esc(c.stone)}）" loading="lazy" decoding="async" onerror="this.nextElementSibling.hidden=false;this.remove()">` : "";
+  const im = src ? `<img src="${esc(src)}" alt="${esc(c.name)}（${esc(c.stone)}）" loading="lazy" decoding="async" onerror="if(!this.dataset.retried && this.src.endsWith('/187.webp')){this.dataset.retried=1;this.src+='?retry=1'}else{this.nextElementSibling.hidden=false;this.remove()}">` : "";
   return `<div class="pic ${cls}" style="${style}">${im}${ph}</div>`;
 }
 function heart(c){ const on = store.get().includes(c.n); return `<button class="heart${on?' on':''}" data-oshi="${c.n}" aria-label="${esc(c.name)}を推しに登録" aria-pressed="${on}"><i></i></button>`; }
@@ -507,14 +507,26 @@ function stones(){
   for(const c of C){ if(!m.has(c.stone)) m.set(c.stone, []); m.get(c.stone).push(c); }
   return [...m.entries()].map(([name,list])=>({name, list, color:list[0].color, rep:list[0]}));
 }
+// 鉱物名の漢字部分だけを読み替える。表示名・掲載順は変えない。
+const stoneReading = {
+  水晶:'すいしょう',北投石:'ほくとうせき',黒蝶真珠:'くろちょうしんじゅ',白蝶真珠:'しろちょうしんじゅ',
+  赤:'あか',合成:'ごうせい',桜石:'さくらいし',菊花石:'きっかせき',姫川薬石:'ひめかわやくせき',
+  糸魚川翡翠:'いといがわひすい',日本式双晶水晶:'にほんしきそうしょうすいしょう',佐渡赤玉石:'さどあかだまいし',
+  神居古潭石:'かむいこたんせき',十和田石:'とわだいし',天眼石:'てんがんせき',隕石:'いんせき',
+  白:'しろ',淡水:'たんすい',自然銅:'しぜんどう',自然銀:'しぜんぎん',化石:'かせき'
+};
+const kana = s=>s.normalize('NFKC').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const reading = name=>kana(name).replace(/[一-龥]+/g,k=>stoneReading[k]||k);
+let stoneBack = '';
 const SS = {q:"", color:"", wish:"", month:""};
 function vStones(){
   return `
   <h1 class="ribbon">石から探す</h1>
-  <label class="search"><span aria-hidden="true">🔍</span><input id="sq" type="search" placeholder="石の名前で検索（例：水晶、アメジスト）" value="${esc(SS.q)}"></label>
+  <label class="search"><span aria-hidden="true">🔍</span><input aria-label="石の名前・読み（部員名は対象外）" id="sq" type="search" placeholder="石の名前で検索（例：水晶、アメジスト）" value="${esc(SS.q)}"></label>
   <div class="card filters">
     <div class="lbl">色で探す</div>
-    <div class="colors">${COLOR_ORDER.map(k=>`<button class="cdot${SS.color===k?' on':''}" data-sc="${k}" title="${k}" aria-label="${k}" style="background:${k==="虹"?"conic-gradient(#f4a5c4,#f1cf55,#79c99a,#86d0e8,#a07ae0,#f4a5c4)":COLOR[k]}"></button>`).join("")}</div>
+    <p>石の読みでも検索できます。スイなどの<a href="#/girls">部員名はこちら</a></p>
+    <div class="colors">${COLOR_ORDER.map(k=>`<button class="cdot${SS.color===k?' on':''}" data-sc="${k}" title="${k}" aria-label="${k}" aria-pressed="${SS.color===k}" style="--dot:${k==="虹"?"conic-gradient(#f4a5c4,#f1cf55,#79c99a,#86d0e8,#a07ae0,#f4a5c4)":COLOR[k]}">${esc(k)}</button>`).join("")}</div>
     <div class="lbl">願い事で探す（色別テーマ）</div>
     <div class="chips">${Object.keys(WISH).map(w=>`<button class="chip${SS.wish===w?' on':''}" data-sw="${w}">${w}</button>`).join("")}</div>
     <div class="lbl">誕生日の月で探す</div>
@@ -524,9 +536,9 @@ function vStones(){
 }
 function renderStones(){
   const q = SS.q.trim();
-  let r = stones().filter(s => (!q || s.name.includes(q)) && (!SS.color || s.color===SS.color) && (!SS.wish || WISH[SS.wish].c.includes(s.color)) && (!SS.month || s.list.some(c=>dateNum(c)>=SS.month*100 && dateNum(c)<SS.month*100+100)));
+  let r = stones().filter(s => (!q || kana(s.name).includes(kana(q)) || reading(s.name).includes(kana(q))) && (!SS.color || s.color===SS.color) && (!SS.wish || WISH[SS.wish].c.includes(s.color)) && (!SS.month || s.list.some(c=>dateNum(c)>=SS.month*100 && dateNum(c)<SS.month*100+100)));
   const el = document.getElementById("slist"); if(!el) return;
-  el.innerHTML = `<div class="count-row"><span>全 <b>${r.length}</b> 種類の石</span>${(SS.color||SS.wish||SS.month)?`<button class="chip" id="sclear">条件をクリア</button>`:""}</div>
+  el.innerHTML = `<div class="count-row"><span>全 <b>${r.length}</b> 種類の石${SS.color?"・"+esc(SS.color):""}</span>${SS.q?`<button class="chip" id="clearQuery">検索語だけ消す</button>`:""}${(SS.q||SS.color||SS.wish||SS.month)?`<button class="chip" id="sclear">すべて解除</button>`:""}</div>
   ${SS.wish? `<p class="muted">${esc(WISH[SS.wish].t)}</p>`:""}
   ${r.length? `<div class="grid3">${r.map(s=>`<a class="scard" href="#/stone/${encodeURIComponent(s.name)}"><div class="stone-img" style="--sc:${colorOf(s.rep)};background:linear-gradient(160deg,#fff,${colorOf(s.rep)}55)"></div>${pic(s.rep,"face")}<b>${esc(s.name)}</b></a>`).join("")}</div>`:`<p class="center muted">該当する石がありません。条件を変えてみてね。</p>`}`;
 }
@@ -880,7 +892,12 @@ function route(){
   const c = p==="girl" && BY.get(+a);
   document.title = p==="manga" ? "4コマ漫画｜いしけん！〜天然石研究部〜" : c ? `${c.name}（${c.stone}）｜いしけん！〜天然石研究部〜` : homeTitle;
   if(location.hash==="#faq") document.getElementById("faq").scrollIntoView();
-  else if(!route.keep) window.scrollTo(0,0);
+  else if(p==="stones" && !route.keep && stoneBack){
+    const card=Array.from(app.querySelectorAll(".scard")).find(a=>a.hash===stoneBack);
+    if(card){card.focus({preventScroll:true});card.scrollIntoView({block:"center"});}
+    else window.scrollTo(0,0);
+    stoneBack="";
+  }else if(!route.keep) window.scrollTo(0,0);
   route.keep = false;
 }
 function rerender(){ const y = scrollY; route.keep = true; route(); scrollTo(0,y); }
@@ -1058,6 +1075,7 @@ async function share(text){
   try{ await navigator.clipboard.writeText(`${text}\n${url}`); toast("リンクをコピーしました"); }catch(e){ toast(url); }
 }
 document.addEventListener("click", e=>{
+  const stone=e.target.closest(".scard"); if(stone) stoneBack=stone.hash;
   const t = e.target.closest("button"); if(!t) return;
   const d = t.dataset;
   if(d.trial!==undefined){ showSample(t); return; }
@@ -1068,7 +1086,8 @@ document.addEventListener("click", e=>{
   if(d.sc){ SS.color = SS.color===d.sc? "": d.sc; rerender(); return; }
   if(d.sw){ SS.wish = SS.wish===d.sw? "": d.sw; rerender(); return; }
   if(d.sm){ SS.month = SS.month==d.sm? "": +d.sm; rerender(); return; }
-  if(t.id==="sclear"){ SS.color=SS.wish=SS.month=""; rerender(); return; }
+  if(t.id==="clearQuery"){ SS.q=""; rerender(); document.getElementById("sq").focus(); return; }
+  if(t.id==="sclear"){ SS.q=SS.color=SS.wish=SS.month=""; rerender(); return; }
   if(d.ans!==undefined){ QS.ans[QS.i] = +d.ans; QS.i++; route(); return; }
   if(t.id==="qback"){ QS.i = Math.max(-1,QS.i-1); route(); return; }
   if(t.id==="qretry"){ QUIZ = pickQuiz(); QS.i = -1; QS.ans = []; route(); return; }

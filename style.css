@@ -539,3 +539,11 @@ body.at-home:not(.logo-out) .logo-img{opacity:0;transform:translateY(-8px);point
 .line-soft,.line-soft a{color:#634374}
 #faq summary,.faq-links a{min-height:44px;box-sizing:border-box}
 .faq-links a{display:inline-flex;align-items:center}
+.months{grid-template-columns:repeat(6,minmax(0,1fr))}
+.months .chip{min-width:0;min-height:44px;padding-inline:1px}
+@media(max-width:480px){.months{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#sq{min-height:44px;min-width:0}
+.colors{flex-wrap:wrap;overflow:visible}
+.colors .cdot{border-radius:12px;width:auto;min-width:44px;min-height:44px;height:auto;padding:4px 6px;background:white;color:inherit}
+.cdot:before{content:"";display:inline-block;vertical-align:middle;margin-right:4px;width:16px;height:16px;border-radius:50%;border:1px solid #888;background:var(--dot)}
+#slist .count-row{flex-wrap:wrap;gap:6px}
