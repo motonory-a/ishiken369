@@ -567,6 +567,7 @@
     addEventListener('online',syncClock);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncClock()});
     menu();
+    document.getElementById("loadingStage")?.remove();
     if (!window.stageOffline && navigator.serviceWorker?.controller && navigator.onLine) prepareOffline();
     // Refresh the list across midnight in Japan, including after a background tab wakes.
     let ids=available().map(r=>r.id).join(',');
@@ -577,5 +578,5 @@
     },1000);
     requestAnimationFrame(frame);
   }
-  boot().catch(()=>{mine.textContent='ステージを読み込めません。もう一度開いてください。'});
+  boot().catch(()=>{mine.innerHTML='<p>ステージを読み込めません。</p><a href="?stage=1">読み込み直す</a>';document.getElementById('loadingStage')?.remove()});
 })();
