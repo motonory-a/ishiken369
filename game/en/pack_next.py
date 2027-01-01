@@ -8,7 +8,7 @@ import re
 
 HERE = Path(__file__).resolve().parent
 GAME = HERE.parent
-EN = dict(lang="en", title="Crystal Dig", series="FIELD GUIDE   /   01–10",
+EN = dict(lang="en", title="Crystal Dig", series="FIELD GUIDE   /   01–20",
           intro="Tap a column to dig. Slide to steer. Collect oil to keep your lamp lit.",
           reach="Reach 300 m and meet the goal.", note="Offline preview · Progress lasts until you close this page.",
           menu="Choose a stage", start="Start digging", pause="Pause", paused="Paused", resume="Resume",
@@ -27,7 +27,68 @@ EN = dict(lang="en", title="Crystal Dig", series="FIELD GUIDE   /   01–10",
               ["Crystal Hall","Break 29 groups of 5 or more","Dig into matching gems joined along their edges.","Groups"],
               ["Prism Vein","Use your skill 7 times","Gems charge your skill. Tap Use skill as soon as it lights up.","Skills"],
               ["Lake of Six Lights","Reach a chain of 20 in 5 sections","Each 50 m is a section. Keep a chain of 20 or more going as you cross into the next one.","Sections"]
-          ])
+          ] + [
+    [
+        "Outer Banks",
+        "Collect 78 gems in the two outer columns",
+        "Aim for either edge. Gems in a group count too.",
+        "Edge gems"
+    ],
+    [
+        "Crystal Heart",
+        "Start 5 groups in the middle column",
+        "Start each group of five or more in the center column.",
+        "Center"
+    ],
+    [
+        "Three Hues",
+        "Collect 18 sets of three colors",
+        "Find three distinct colors. A completed set starts a new one.",
+        "Sets"
+    ],
+    [
+        "Second Wind",
+        "Use a skill 2 times at 80% light or less",
+        "Wait until your lamp is at 80% or lower before tapping.",
+        "Low light"
+    ],
+    [
+        "Oil Trail",
+        "Collect 11 oil drops during chains of 10 or more",
+        "Pick up oil while your chain is still active.",
+        "Chain oil"
+    ],
+    [
+        "Boulder Valley",
+        "Break 16 groups of at least 8 gems",
+        "Follow large groups of matching gems.",
+        "Big groups"
+    ],
+    [
+        "Stone Passage",
+        "Break 38 hard rocks",
+        "Drill into hard rocks or catch them in a blast.",
+        "Rocks"
+    ],
+    [
+        "Deep Glow",
+        "Hit a chain of 15 below 150 m, 3 times",
+        "Reach the fifteenth gem at 150 m or deeper.",
+        "Deep chains"
+    ],
+    [
+        "Prism Stations",
+        "Use a skill in 6 sections",
+        "Each 50 m section counts once. Save the next charge.",
+        "Sections"
+    ],
+    [
+        "Seven Currents",
+        "Collect gems in all 7 columns in 5 sections",
+        "Groups count. Cover every column before the next 50 m section.",
+        "Sections"
+    ]
+])
 TEXT = {"個！":"! ", "さいこう！！":"Brilliant!", "すごい！":"Great!", "いいね！":"Nice!", "個":"×",
         "共鳴！":"Echo!", "ランプ回復":"Light up!", "いたっ！":"Ouch!"}
 BONUSES = dict(drill="Turbo drill", lamp="Big lamp", magnet="Magnet", chain="Long chain",

@@ -102,10 +102,19 @@
       if (state==='play' && Draw.S) Draw.reset(g.p.y);
     }));
   }
-  const light = () => Math.floor(100*g.lamp/g.lampMax);
+  // The low-light challenge must not show 80% while 80.9% is still too high.
+  const light = () => (row.goal.type==='dim' ? Math.ceil : Math.floor)(100*g.lamp/g.lampMax);
   function progress() {
     const {type,count,lampPercent} = row.goal;
     const n = {rescue:g.got.length,chain:g.best,crack:g.cracks,large:g.large}[type] ?? g.tally;
+    if(type==='palette')return name[3]+' '+n+'/'+count+(w.lang==='ja'?' ・ 今回 ':' · Colors ')+g.shades.size+'/3';
+    if(type==='seven'||type==='skillzones'){
+      const zone=Math.min(5,Math.floor(g.depth/50));
+      const mask=g.section===zone?g.columns:0;
+      const text=g.bands&(1<<zone)?(w.lang==='ja'?'達成':'Done'):type==='seven'?
+        (w.lang==='ja'?'残り列 ':'Need ')+Array.from('1234567').filter((v,i)=>!(mask&(1<<i))).join(''):(w.lang==='ja'?'技を使おう':'Use skill');
+      return name[3]+' '+n+'/'+count+' · '+text;
+    }
     return name[3]+' '+(count ? n+'/'+count : light()+'% / '+lampPercent+'%') +
       (type==='large' ? ' · '+w.oil+' ≥ '+lampPercent+'%' : '');
   }
