@@ -416,7 +416,7 @@ ${noColor.length ? `<h2 class="sec-t">色分けがまだの子</h2><p class="mut
     }));
   }
   for (const c of C) out.push(memberPage(c));
-  return require("./intl.cjs").translate(out,C,SITE);
+  return require("./reading1190.cjs")(require("./intl.cjs").translate(out,C,SITE),esc);
 }
 
 /* ---------- 書き出し ---------- */
