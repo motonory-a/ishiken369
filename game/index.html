@@ -1,5 +1,19 @@
 <!DOCTYPE html>
-<html lang="ja"><head><!-- Google tag (gtag.js) -->
+<html lang="ja"><head><!-- 人数を数える(Google アナリティクス)。?ga=0 を一度付けた端末と手元の試しは数えない。読めなくても遊びは変わらない -->
+<script>(function(w,d,ID,GAME){w.gaCount=function(){};try{
+var l=location,q=l.search,m={};try{q+='&'+w.parent.location.search}catch(e){}
+function get(k){try{var v=localStorage.getItem(k);if(v!==null)return v}catch(e){}return m[k]}
+function put(k,v){m[k]=v;try{localStorage.setItem(k,v)}catch(e){}}
+var asked=/[?&]ga=0(&|$)/.test(q);if(asked)put('ga-off','1');
+if(asked||get('ga-off')==='1'||!/^https?:$/.test(l.protocol)||/^(localhost|127\..*|0\.0\.0\.0|10\..*|192\.168\..*|172\.(1[6-9]|2\d|3[01])\..*|\[?::1\]?)$|\.(localhost|test|local)$/.test(l.hostname)){w['ga-disable-'+ID]=true;return}
+w.dataLayer=w.dataLayer||[];w.gtag=w.gtag||function(){w.dataLayer.push(arguments)};
+w.gaCount=function(name){try{var k='ga-n-'+GAME,n=+get(k)||0;if(name==='game_start')put(k,String(++n));var t=name==='game_open'?n+1:Math.max(n,1);
+w.gtag('event',name,{game:GAME,lang:d.documentElement.lang||'ja',play_no:t<2?'1':t<4?'2-3':'4+'})}catch(e){}};
+d.addEventListener('click',function(e){try{var a=e.target.closest('a[href]');if(!a)return;var x=new URL(a.href,l.href);
+if(/(^|\.)(base\.shop|thebase\.in|play\.google\.com|apps\.apple\.com)$/.test(x.hostname)||GAME!=='tuner'&&/\/tuner\/(index\.html)?$/.test(x.pathname))w.gaCount('store_click')}catch(e){}},true);
+d.addEventListener('DOMContentLoaded',function(){w.gaCount('game_open')});
+}catch(e){}})(window,document,'G-CX2WH9VGQ5','ishiken-kira');</script>
+<!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CX2WH9VGQ5"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CX2WH9VGQ5',{allow_google_signals:false,allow_ad_personalization_signals:false});</script>
 <meta name="robots" content="noindex">
@@ -106,6 +120,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
  <div class="row"><button class="sec" id="bzuk">部員図鑑<small></small></button><button class="sec" id="bup">強化<small></small></button><button class="sec" id="bnote">部活ノート<small></small></button></div>
  <div class="row"><button class="sec" id="bhow">あそびかた</button><button class="sec" id="bmus"></button></div>
  <p class="foot" id="foot"></p>
+ <p class="foot" style="font-size:11px;line-height:1.35">人数を数えるためGoogleアナリティクス（Cookie）を使っています。<br><span lang="en">We use Google Analytics (cookies) to count visitors.</span></p>
 </section>
 <style>
 .over{background:#120c20f0;display:grid;align-content:center;justify-items:center;gap:14px;text-align:center}
@@ -177,5 +192,5 @@ html.focus *,html.focus *::before,html.focus *::after{animation:none!important;t
 <script src="core.js?v=6"></script>
 <script src="sound.js?v=7"></script>
 <script src="draw.js?v=7"></script>
-<script src="ui.js?v=16"></script>
+<script src="ui.js?v=17"></script>
 </body></html>

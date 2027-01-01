@@ -21,7 +21,7 @@ if (new URLSearchParams(location.search).get('stage') === '1') {
   css.rel = 'stylesheet';
   css.href = 'stage.css';
   document.head.append(css);
-  for (const src of ['stage-core.js?v=16', 'season.js', 'stage.js?v=16']) {
+  for (const src of ['stage-core.js?v=16', 'season.js', 'stage.js?v=17']) {
     const script = document.createElement('script');
     script.async = false;
     script.src = src;
@@ -119,7 +119,7 @@ function start() {
   if (!mission || S.snd) Snd.init(); Snd.set(S.snd); seed = Date.now() % 2147483647; const m = by(S.mate);
   const Dig = mission ? mission.Game : Game;
   g = new Dig({ seed, chars: G, found: new Set(Object.keys(S.found).map(Number)), up: S.up, color: m.color, star: S.star || 0, gift: gifts().concat(S.oto.map(n => OTOMO[skillOf(by(n).color)])), coinMul: coinMul(), love: love(m.n) }); g.skin = S.skin || 0; Draw.mates(S.oto.map(n => [n, by(n).color])); st0 = { box: 0, fever: 0 }; setMode(); revQ = []; revT = overT = 0; $('got').className = ''; Snd.vload(vno(m.n) + '_5');
-  ga('game_start', { run: S.runs + 1 }); state = 'play'; held = once = null; acts = 0; slow = 0; preload = 0; lastL = -1; Draw.reset(-1); Draw.face(m.n); show(null);
+  if (!mission) window.gaCount?.('game_start'); state = 'play'; held = once = null; acts = 0; slow = 0; preload = 0; lastL = -1; Draw.reset(-1); Draw.face(m.n); show(null);
   $('skill').querySelector('i').style.cssText = faceCss(m.n); $('skn').textContent = ''; $('tip').hidden = true; tut = S.tips.tut ? -1 : 0; tx = mv = 0; $('skip').hidden = tut < 0; if (!tut) lesson();
   Snd.play('layer'); beat(); Snd.voice(vno(m.n) + '_5'); mission ? banner(mission.title || '仲間を1人助けよう', '地下' + mission.depth + 'm') : S.streak ? banner('つづけてボーナス', STREAK[S.streak - 1] + 'でスタート') : banner(LAYERS[0].name, '地下1階');
 }
@@ -169,6 +169,7 @@ function cards(dt) {
 }
 function resume() { state = 'play'; held = once = null; show(null); if (g.over) finish(); }
 let st0 = { box: 0, fever: 0 };
+let quit = false; // 「部室にもどる」でやめた回は、遊び終わりに数えない
 function finish() {
   if (mission) {
     if (state === 'stageMenu') return;
@@ -179,7 +180,7 @@ function finish() {
     leave(g.over ? g : null, S.snd);
     return;
   }
-  if (state === 'res') return; const newBest = g.depth > S.best, c = g.coins(); S.runs++; S.coins += c; S.best = Math.max(S.best, g.depth); S.combo = Math.max(S.combo, g.best); if (g.clear) { S.clears++; S.starMax = Math.min(9, Math.max(S.starMax || 0, (S.star || 0) + 1)); }
+  if (state === 'res') return; if (!quit) window.gaCount?.('game_finish'); quit = false; const newBest = g.depth > S.best, c = g.coins(); S.runs++; S.coins += c; S.best = Math.max(S.best, g.depth); S.combo = Math.max(S.combo, g.best); if (g.clear) { S.clears++; S.starMax = Math.min(9, Math.max(S.starMax || 0, (S.star || 0) + 1)); }
   const daily = dailyAdd({ gems: g.gems, girls: g.got.length, meter: g.depth, combo: g.best, deep: g.depth, ...st0 }), s0 = S.streak || 0; S.streak = g.depth >= 100 ? Math.min(3, s0 + 1) : 0;
   if (g.depth >= 100) for (const n of [S.mate, ...S.oto]) S.love[n] = (S.love[n] || 0) + 1; for (const n of g.got) S.love[n] = (S.love[n] || 0) + (S.found[n] > 1 ? 1 : 0);
   ga('game_end', { depth: g.depth, girls: g.got.length, clear: g.clear ? 1 : 0 }); const notes = checkNotes().map(([t, v]) => [`部活ノート「${t}」`, v]).concat(daily); save(); state = 'res'; Snd.speed(1); Snd.track(1); Snd.play(g.clear ? 'clear' : 'over');
@@ -294,7 +295,7 @@ function pause() { if (state !== 'play') return; state = 'pau'; held = once = nu
 const padText = () => $('bpad').textContent = easy() ? '操作を「ボタン」にする' : '操作を「さわるだけ」にする';
 $('bpad').onclick = () => { S.mode = easy() ? 'pad' : 'easy'; save(); padText(); setMode(); if (tut >= 0) { tut = 0; mv = 0; lesson(); } };
 $('skip').onclick = () => endLesson(false);
-$('bpau').onclick = pause; $('bres').onclick = () => { Snd.sleep(false); resume(); }; $('bend').onclick = () => { Snd.sleep(false); if (!mission) g.over = true; finish(); };
+$('bpau').onclick = pause; $('bres').onclick = () => { Snd.sleep(false); resume(); }; $('bend').onclick = () => { Snd.sleep(false); if (!mission) { g.over = true; quit = true; } finish(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); Snd.sleep(true); } else if (state !== 'pau') Snd.sleep(false); });
 // はじめて画面にさわった時から、部室の曲を流す
 st.addEventListener('pointerup', () => { if (!mission || S.snd) Snd.init(); if (state !== 'play' && state !== 'pau' && state !== 'res') Snd.track(0); }, true);
