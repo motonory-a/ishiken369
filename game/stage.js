@@ -181,7 +181,7 @@
     return '';
   }
   // 単独の季節見本には369m版の画面が含まれない。季節の面は土台が1でも現行のまま。
-  const digRow = row => !row.event && row.id>=1 && row.id<=10 && !!window.stageDig &&
+  const digRow = row => !row.event && row.id>=1 && row.id<=20 && !!window.stageDig &&
     (row.id===1 ? !!Excavation.rescueGame : !!Excavation.digGame);
   const digHints = {
     rescue:'光る原石の列へ！', chain:'同じ色をまとめて掘ろう。',
@@ -200,6 +200,15 @@
       if (goal.type==='bands' && n<goal.count) {
         const zone=Math.min(5,Math.floor(g.depth/50));
         return '区間 '+n+'／'+goal.count+' ・ '+(g.bands&(1<<zone)?'達成済み':'あと'+((zone+1)*50-g.depth)+'mで20連鎖');
+      }
+      if(goal.type==='dim')return '技 '+n+'／'+goal.count+'　灯り '+Math.ceil(100*g.lamp/g.lampMax)+'%（80%以下）';
+      if(goal.type==='palette')return '3色組 '+n+'／'+goal.count+'　今回 '+g.shades.size+'／3色';
+      if(goal.type==='seven'||goal.type==='skillzones'){
+        const zone=Math.min(5,Math.floor(g.depth/50));
+        const mask=g.section===zone?g.columns:0;
+        const extra=g.bands&(1<<zone)?'達成済み':goal.type==='seven'?
+          '残り列 '+Array.from('1234567').filter((v,i)=>!(mask&(1<<i))).join(''):'技を使おう';
+        return goal.label+' '+n+'／'+goal.count+'　'+extra;
       }
       return goal.label+' '+n+'／'+goal.count+left;
     }
@@ -567,6 +576,7 @@
     addEventListener('online',syncClock);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncClock()});
     menu();
+    document.getElementById("loadingStage")?.remove();
     if (!window.stageOffline && navigator.serviceWorker?.controller && navigator.onLine) prepareOffline();
     // Refresh the list across midnight in Japan, including after a background tab wakes.
     let ids=available().map(r=>r.id).join(',');
@@ -577,5 +587,5 @@
     },1000);
     requestAnimationFrame(frame);
   }
-  boot().catch(()=>{mine.textContent='ステージを読み込めません。もう一度開いてください。'});
+  boot().catch(()=>{mine.innerHTML='<p>ステージを読み込めません。</p><a href="?stage=1">読み込み直す</a>';document.getElementById('loadingStage')?.remove()});
 })();

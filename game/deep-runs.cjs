@@ -30,7 +30,7 @@ if(require.main===module){
         if(frame%42===0){
           const col=chooseColumn(g,id);
           if(col>=0&&g.aim!==col){g.aim=col;g.aimed=true}
-          if(id===9&&g.gauge>=100){g.useSkill();slow=.1}
+          if(g.gauge>=100&&(id===9||(id===14&&g.lamp*5<=g.lampMax*4)||(id===19&&!(g.bands&(1<<Math.floor(g.depth/50)))))){g.useSkill();slow=.1}
         }
         const dt=(slow>0 ? .18 : 1)/120;slow-=1/60;
         for(let i=0;i<2;i++)g.update(dt,g.steer());

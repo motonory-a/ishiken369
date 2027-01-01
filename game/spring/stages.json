@@ -1,0 +1,44 @@
+[
+  {
+    "id": "hina-2027",
+    "base": 2,
+    "name": "ひな壇の三色結晶",
+    "background": "img/lay1.webp",
+    "goal": {
+      "type": "triples",
+      "count": 3
+    },
+    "reward": {
+      "chain": 4,
+      "lampPercent": 60
+    },
+    "season": {
+      "gem": "ひし餅の結晶",
+      "min": 3,
+      "goal": "3連鎖以上を3回つくる",
+      "short": "3連鎖",
+      "hint": "結晶を続けて掘ると連鎖します。長くつながっても、ひと続きで1回です。"
+    }
+  },
+  {
+    "id": "hanami-2027",
+    "base": 4,
+    "name": "桜の下のひび岩",
+    "background": "img/lay3.webp",
+    "goal": {
+      "type": "crack",
+      "count": 3
+    },
+    "reward": {
+      "chain": 5,
+      "lampPercent": 50
+    },
+    "season": {
+      "gem": "花びらの結晶",
+      "min": 3,
+      "goal": "光でひび岩を3つ割る",
+      "short": "ひび岩",
+      "hint": "3連鎖ごとに光が出ます。硬い岩のすぐ隣にある結晶をねらいましょう。"
+    }
+  }
+]
