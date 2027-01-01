@@ -74,7 +74,11 @@ const replies=[[],['今日は青','窓ぎわで水晶'],['銀色かな','部活�
     const btn=k=>card.locator('[data-trial="'+k+'"]');
     const snapshot=await data(),outside=outgoing.length;
     assert.equal(await card.locator('input,textarea,a').count(),0);
+    assert.equal(await p.locator('[data-trial="open"]').count(),1);
+    assert.match(await btn('open').innerText(),/1往復/);
     await btn('open').press('Enter');
+    assert.match(await btn('open').innerText(),/閉じる/);
+    assert.match(await card.innerText(),/保存しません/);
     assert.equal(await card.locator('a').count(),0);
     assert.match(await card.innerText(),/用意した返事/);
     assert.equal(await card.locator('.opt').count(),2);
@@ -109,7 +113,8 @@ const replies=[[],['今日は青','窓ぎわで水晶'],['銀色かな','部活�
      if(process.env.SHOTS&&i===0)await card.screenshot({path:path.join(process.env.SHOTS,ua+n+'.png')});
      if(!i)await btn('again').click();
     }
-    await btn('close').click();
+    await btn(n%2?'close':'open').click();
+    assert.match(await btn('open').innerText(),/1往復/);
     assert.equal(await card.locator('a,.bubble').count(),0);
     assert.equal(await p.evaluate(()=>document.activeElement.dataset.trial),'open');
     await p.locator('[data-oshi-big]').click();
