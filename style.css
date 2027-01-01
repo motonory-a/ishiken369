@@ -531,3 +531,12 @@ body.at-home:not(.logo-out) .logo-img{opacity:0;transform:translateY(-8px);point
 .stock-link:not(:empty){margin:12px 0 20px;padding:16px;background:#fff;border:1px solid #eee0cb;border-radius:16px}
 [data-stock-stone]:not(:empty){overflow-wrap:anywhere}
 [data-stock-stone] .btn{max-width:100%;white-space:normal;line-height:1.55;margin:8px 0}
+
+.months{grid-template-columns:repeat(6,minmax(0,1fr))}
+.months .chip{min-width:0;min-height:44px;padding-inline:1px}
+@media(max-width:480px){.months{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#sq{min-height:44px;min-width:0}
+.colors{flex-wrap:wrap;overflow:visible}
+.colors .cdot{border-radius:12px;width:auto;min-width:44px;min-height:44px;height:auto;padding:4px 6px;background:white;color:inherit}
+.cdot:before{content:"";display:inline-block;vertical-align:middle;margin-right:4px;width:16px;height:16px;border-radius:50%;border:1px solid #888;background:var(--dot)}
+#slist .count-row{flex-wrap:wrap;gap:6px}
