@@ -6,6 +6,11 @@ if (new URLSearchParams(location.search).get('stage') === '1') {
   // 同じキャンバスを戻して使う。二重の読み込みや、再挑戦ごとのイベント登録はしない。
   const shell = Array.from(document.body.children).filter(el => el.tagName !== 'SCRIPT');
   for (const el of shell) el.remove();
+  const waiting=document.createElement('div');
+  waiting.id='loadingStage';
+  waiting.innerHTML='<p role="status">ステージを読み込んでいます…</p><button>読み込み直す</button>';
+  waiting.querySelector('button').onclick=()=>location.reload();
+  document.body.append(waiting);
   let play;
   window.stageDig = (mission, onReturn) => {
     css.disabled = true;
@@ -21,12 +26,12 @@ if (new URLSearchParams(location.search).get('stage') === '1') {
   css.rel = 'stylesheet';
   css.href = 'stage.css';
   document.head.append(css);
-  for (const src of ['stage-core.js?v=16', 'season.js', 'stage.js?v=16']) {
+  for (const src of ['stage-core.js?v=16', 'season.js', 'stage.js?v=1189']) {
     const script = document.createElement('script');
     script.async = false;
     script.src = src;
     window.stageScripts.push(script.src);
-    script.onerror = () => { document.body.textContent = '読み込めません。もう一度開いてください。'; };
+    script.onerror = () => { waiting.querySelector('p').textContent = '読み込めません。'; };
     document.body.append(script);
   }
 } else initDig(null);
@@ -169,7 +174,7 @@ function cards(dt) {
 }
 function resume() { state = 'play'; held = once = null; show(null); if (g.over) finish(); }
 let st0 = { box: 0, fever: 0 };
-function finish() {
+function finish(manual = false) {
   if (mission) {
     if (state === 'stageMenu') return;
     state = 'stageMenu';
@@ -185,15 +190,16 @@ function finish() {
   ga('game_end', { depth: g.depth, girls: g.got.length, clear: g.clear ? 1 : 0 }); const notes = checkNotes().map(([t, v]) => [`部活ノート「${t}」`, v]).concat(daily); save(); state = 'res'; Snd.speed(1); Snd.track(1); Snd.play(g.clear ? 'clear' : 'over');
   const afford = Object.keys(UPGRADES).some(k => S.up[k] < UP_MAX && S.coins >= upCost(S.up[k])), nl = LAYERS.find(l => l.to > g.depth), goal = [123, 246, 369].find(d => d > S.best);
   const star = g.got.length ? g.got.find(n => S.found[n] === 1) || g.got[g.got.length - 1] : 0; // 今回会えた子から1人(はじめて会えた子を優先)
-  $('res').innerHTML = `<h2>${g.clear ? 'みろくの間に到着！' : 'ランプが切れた！'}</h2><div class="dep big">${g.depth}<small>m</small></div><p class="ne">${newBest ? 'いちばん深い記録！' : `記録まで あと${S.best - g.depth}m`}</p>
+  $('res').innerHTML = `<h2>${manual ? 'ここまでの記録' : g.clear ? 'みろくの間に到着！' : 'ランプが切れた！'}</h2><div class="dep big">${g.depth}<small>m</small></div><p class="ne">${newBest ? 'いちばん深い記録！' : `記録まで あと${S.best - g.depth}m`}</p>
   ${g.got.length ? `<div class="fs">${g.got.map(n => `<div><i style="${faceCss(n)}"></i>${by(n).name}</div>`).join('')}</div>` : ''}
-  <dl class="tb"><dt>くだいた結晶</dt><dd>${g.gems}個</dd><dt>いちばん長い連鎖</dt><dd>${g.best}</dd><dt>もらった石のかけら</dt><dd>+${c}</dd>${notes.map(([t, v]) => `<dt>${t}</dt><dd>+${v}</dd>`).join('')}</dl>
+  <dl class="tb"><dt>くだいた結晶</dt><dd>${g.gems}個</dd><dt>いちばん長い連鎖</dt><dd>${g.best}</dd><dt>基本のかけら</dt><dd>+${c}</dd>${notes.map(([t, v]) => `<dt>${t}</dt><dd>+${v}</dd>`).join('')}<dt>かけら合計</dt><dd id="totalGain">+${notes.reduce((sum, [,v])=>sum+v,c)}</dd><dt>いまの所持数</dt><dd>${S.coins}</dd></dl>
   <div class="sk"><b>つづけてボーナス</b>${[1, 2, 3].map(i => `<i class="${i <= S.streak ? 'f' : ''}"></i>`).join('')}<span>${S.streak ? '次は「' + STREAK[S.streak - 1] + '」でスタート！' : '100mまでもぐると、次の回が有利になるよ'}</span></div>
   ${waiting() ? `<button class="gb" id="rgift">図鑑のごほうびが ${waiting()}個 とどいています</button>` : nextPrize() ? `<p class="ne">次の図鑑のごほうびまで あと${nextPrize()[0] - cnt()}人</p>` : ''}
   ${dailyHtml()}
   <p class="ne">${g.clear ? `裏ルート★${S.starMax}に挑戦できるよ(部室で選べます)` : goal ? `${goal}mで、特別な子が待っているよ` : g.depth < 330 && nl ? `あと${nl.to - g.depth}mで次の地層だったよ` : `部員図鑑 ${cnt()} / 369人`}</p>
   ${canMeet() && star ? `<button class="sec mt1" id="rmeet"><i style="${faceCss(star)}"></i><span>${meetText(by(star))}</span></button>` : ''}
   <button class="pri" id="again">もう一度もぐる</button><div class="row"><button class="sec" id="rup">${afford ? '強化できる' : '強化'}</button><button class="sec" id="rzuk">図鑑</button><button class="sec" id="rhome">部室へ</button></div>`;
+  if (manual) $('res').querySelector('h2').after($('rhome'));
   if ($('rmeet')) $('rmeet').onclick = () => meet(star, 'result');
   if ($('rgift')) $('rgift').onclick = () => { tab = waitG() ? 'gift' : 'team'; zuk(); }; $('again').onclick = start; $('rup').onclick = ups; $('rzuk').onclick = () => { tab = 'list'; zuk(); }; $('rhome').onclick = title; show('res');
 }
@@ -290,11 +296,14 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (KEYS[e.key] === held) { held = null; paint(); } });
 $('skill').onclick = skill;
-function pause() { if (state !== 'play') return; state = 'pau'; held = once = null; paint(); stick(null); pt = bp = null; padText(); $('pbn').textContent = Object.keys(g.bn).length ? 'いまの力：' + Object.keys(g.bn).map(k => BONUS[k].name + (g.bn[k] > 1 ? '×' + g.bn[k] : '')).join('、') : ''; show('pau'); Snd.sleep(true); }
-const padText = () => $('bpad').textContent = easy() ? '操作を「ボタン」にする' : '操作を「さわるだけ」にする';
+function pause() { if (state !== 'play') return; state = 'pau'; held = once = null; paint(); stick(null); pt = bp = null; padText(); $('bend').textContent = mission ? 'ステージ一覧へ' : '記録を見て部室へ'; $('pbn').textContent = Object.keys(g.bn).length ? 'いまの力：' + Object.keys(g.bn).map(k => BONUS[k].name + (g.bn[k] > 1 ? '×' + g.bn[k] : '')).join('、') : ''; show('pau'); Snd.sleep(true); }
+function padText() {
+  $('currentMode').textContent = easy() ? 'いま：さわるだけ' : 'いま：ボタン';
+  $('bpad').textContent = easy() ? 'ボタンに切り替える' : 'さわるだけに切り替える';
+}
 $('bpad').onclick = () => { S.mode = easy() ? 'pad' : 'easy'; save(); padText(); setMode(); if (tut >= 0) { tut = 0; mv = 0; lesson(); } };
 $('skip').onclick = () => endLesson(false);
-$('bpau').onclick = pause; $('bres').onclick = () => { Snd.sleep(false); resume(); }; $('bend').onclick = () => { Snd.sleep(false); if (!mission) g.over = true; finish(); };
+$('bpau').onclick = pause; $('bres').onclick = () => { Snd.sleep(false); resume(); }; $('bend').onclick = () => { Snd.sleep(false); if (!mission) g.over = true; finish(true); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); Snd.sleep(true); } else if (state !== 'pau') Snd.sleep(false); });
 // はじめて画面にさわった時から、部室の曲を流す
 st.addEventListener('pointerup', () => { if (!mission || S.snd) Snd.init(); if (state !== 'play' && state !== 'pau' && state !== 'res') Snd.track(0); }, true);
