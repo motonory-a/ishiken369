@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const z=require('../tools/build_zukan.cjs');
 const stories=require('../data/reading1190/stories.json');
-const selected=process.argv.includes('--guides');
+const selected=process.argv.includes('--guides') || require('node:fs').existsSync(require('node:path').join(__dirname,'../data/next268/guides-001.json'));
 const pages=new Map(z.pages());
 assert.equal(pages.size,1197);
 assert.equal(new Set(stories.map(r=>r.en)).size,369);
