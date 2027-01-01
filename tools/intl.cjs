@@ -26,7 +26,7 @@ function translate(ja,C,site,source=read){
   const id=Number(p.split('/')[1]),r=records.get(id);
   if(id&&!r)continue;
   const m=p.match(/birthday\/(\d+)/),color=p.match(/color\/([^/]+)/);
-  const title=r?(lang==='zh-hant'?'社員圖鑑 · ':'')+r.name+' · '+r.stone+' #'+id:L.title(p,m,color);
+  const title=r?(L.memberTitle||'')+r.name+' · '+r.stone+' #'+id:L.title(p,m,color);
   assert(title&&!titles.has(title)&&!/[ぁ-ヿ]/.test(title),title);titles.add(title);
   const linked=[...new Set([...h.matchAll(/href="[^"]*zukan\/(\d{3})\/"/g)].map(v=>+v[1]))];
   const ids=linked.filter(i=>records.has(i));
@@ -36,12 +36,13 @@ function translate(ja,C,site,source=read){
  for(const [p,{r,title,ids,image}] of pages){
   const url=site+lang+'/'+p,desc=esc(r?r.body.slice(0,155):L.desc(title));
   const link=(to,t)=>'<a href="'+site+lang+'/'+to+'">'+esc(t)+'</a>';
-  const links=Array.from(pages).filter(([q,v])=>!v.r&&q!==p&&q.split('/').length<=4).map(([q,v])=>link(q,v.title));
+  const label=t=>L.linkLabel?L.linkLabel(t):t;
+  const links=Array.from(pages).filter(([q,v])=>!v.r&&q!==p&&q.split('/').length<=4).map(([q,v])=>link(q,label(v.title)));
   const note=r&&stones.get(r.stoneJa);
   assert(!note||note.stone===r.stone);
   const para=s=>s.split('\n').map(x=>'<p>'+esc(x)+'</p>').join('');
   const details=r?'<img width="160" height="160" src="'+image+'" alt="'+esc(r.name)+'">'+para(r.body)+(note?'<h2>'+esc(note.stone)+'</h2>'+para(note.body):''):'';
-  const list=r?'':(['zukan/color/','zukan/birthday/'].includes(p)?Array.from(pages).filter(([q])=>q.startsWith(p)&&q!==p).map(([q,v])=>link(q,v.title)):ids.map(i=>link(member(i),records.get(i).name+' · '+records.get(i).stone))).map(l=>'<li>'+l+'</li>').join('');
+  const list=r?'':(['zukan/color/','zukan/birthday/'].includes(p)?Array.from(pages).filter(([q])=>q.startsWith(p)&&q!==p).map(([q,v])=>link(q,label(v.title))):ids.map(i=>link(member(i),records.get(i).name+' · '+records.get(i).stone))).map(l=>'<li>'+l+'</li>').join('');
   const head=ja[0][1].split('<head>')[1].split('</script>').slice(0,2).join('</script>')+'</script>';
   const ld=JSON.stringify({'@context':'https://schema.org','@type':r?'WebPage':'CollectionPage',name:title,url,inLanguage:tags[lang]}).replace(/</g,'\\u003c');
   const html='<!doctype html><html lang="'+tags[lang]+'"><head>'+head+'<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><meta name="description" content="'+desc+'"><link rel="canonical" href="'+url+'">'+Object.entries({title:esc(title),description:desc,url,image,type:r?'article':'website',locale:L.locale}).map(([k,v])=>'<meta property="og:'+k+'" content="'+v+'">').join('')+ '<script type="application/ld+json">'+ld+'</script><style>body{max-width:44rem;margin:auto;padding:1rem;line-height:1.7;overflow-wrap:anywhere;color:#322844;background:#fcfaff}a{color:#593a95;display:inline-block;padding:.55rem}img{object-fit:contain}</style></head><body><main><nav>'+links.join(' ')+'</nav><h1>'+esc(title)+'</h1>'+details+'<ul>'+list+'</ul></main></body></html>';
