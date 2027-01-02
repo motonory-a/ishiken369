@@ -261,6 +261,7 @@
 
   function start(row) {
     if (!available().includes(row)) return menu();
+    window.gaCount?.('game_start');
     if (digRow(row)) {
       game = null;
       mine.remove();
@@ -428,6 +429,7 @@
   function settle() {
     if(game.phase==='fall') return build();
     const layer=$('overlay');
+    if(!game.counted){game.counted=true;window.gaCount?.('game_finish')}
     phase='done';
     layer.hidden=false;
     layer.classList.remove('flash');
